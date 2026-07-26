@@ -1,0 +1,191 @@
+.note-list {
+  border-top: 1px solid rgba(153, 218, 255, 0.14);
+}
+
+.note-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 34px;
+  gap: 20px;
+  align-items: center;
+  min-height: 154px;
+  padding: 25px 4px;
+  border-bottom: 1px solid rgba(153, 218, 255, 0.12);
+  transition: background 160ms ease, padding 160ms ease;
+}
+
+.note-row:hover {
+  padding-right: 14px;
+  padding-left: 14px;
+  background: rgba(112, 229, 255, 0.025);
+}
+
+.note-sequence {
+  color: rgba(112, 229, 255, 0.54);
+  font: 400 11px/1.3 var(--font-mono);
+}
+
+.note-meta {
+  display: flex;
+  gap: 13px;
+  margin: 0 0 10px;
+  color: var(--text-dim);
+  font: 400 9px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.note-meta span {
+  color: var(--amber);
+}
+
+.note-main h2 {
+  margin: 0;
+  font: 400 clamp(18px, 2vw, 25px)/1.3 var(--font-display);
+}
+
+.note-main > p:last-child {
+  margin: 9px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.note-arrow {
+  color: var(--cyan);
+  font-size: 16px;
+}
+
+.notes-manifesto {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  margin-top: 42px;
+  padding: 27px 30px;
+  border: 1px solid rgba(255, 182, 107, 0.14);
+  background: linear-gradient(120deg, rgba(255, 182, 107, 0.045), rgba(139, 115, 255, 0.035));
+}
+
+.notes-manifesto > span {
+  color: var(--amber);
+  font: 400 50px/1 var(--font-display);
+}
+
+.notes-manifesto p {
+  max-width: 590px;
+  margin: 7px 0 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.contact-stack {
+  max-width: 780px;
+}
+
+.contact-intro {
+  padding-bottom: 43px;
+}
+
+.contact-list {
+  border-top: 1px solid rgba(153, 218, 255, 0.13);
+}
+
+.contact-list > a,
+.contact-placeholder {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 22px;
+  align-items: center;
+  min-height: 112px;
+  padding: 20px 5px;
+  border-bottom: 1px solid rgba(153, 218, 255, 0.12);
+}
+
+.contact-list > a {
+  transition: padding 160ms ease, background 160ms ease;
+}
+
+.contact-list > a:hover {
+  padding-right: 15px;
+  padding-left: 15px;
+  background: rgba(98, 230, 189, 0.03);
+}
+
+.contact-index {
+  color: var(--cyan);
+  font: 400 10px/1.4 var(--font-mono);
+}
+
+.contact-list small,
+.contact-list strong {
+  display: block;
+}
+
+.contact-list small {
+  margin-bottom: 7px;
+  color: var(--text-dim);
+  font: 400 9px/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.contact-list strong {
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 400;
+}
+
+.contact-list em {
+  color: var(--cyan);
+  font: 400 10px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.contact-placeholder {
+  opacity: 0.58;
+}
+
+.contact-placeholder em {
+  color: var(--text-dim);
+  font-size: 8px;
+}
+
+.availability-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 17px;
+  align-items: center;
+  margin-top: 42px;
+  padding: 19px 22px;
+  border: 1px solid rgba(98, 230, 189, 0.18);
+  background: rgba(98, 230, 189, 0.035);
+}
+
+.availability-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 16px rgba(98, 230, 189, 0.85);
+  animation: signal-pulse 2s ease-in-out infinite;
+}
+
+.availability-card p,
+.availability-card strong {
+  display: block;
+  margin: 0;
+}
+
+.availability-card p {
+  margin-bottom: 4px;
+  color: var(--text-dim);
+  font: 400 8px/1.4 var(--font-mono);
+  letter-spacing: 0.11em;
+}
+
+.availability-card strong {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+
+.availability-card > span:last-child {
+  color: var(--text-dim);
+  font: 400 9px/1.4 var(--font-mono);
+}

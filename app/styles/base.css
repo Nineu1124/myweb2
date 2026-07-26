@@ -1,0 +1,250 @@
+@font-face {
+  font-family: "zpix";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/zpix.ttf") format("truetype");
+}
+
+:root {
+  --space-1000: #02030a;
+  --space-950: #050815;
+  --space-900: #091126;
+  --space-800: #101b38;
+  --text-main: #eef7ff;
+  --text-soft: #a6b7ca;
+  --text-dim: #71849c;
+  --line: rgba(153, 218, 255, 0.22);
+  --line-hot: rgba(157, 235, 255, 0.68);
+  --glass: rgba(7, 14, 31, 0.7);
+  --cyan: #70e5ff;
+  --blue: #4d78ff;
+  --violet: #8b73ff;
+  --magenta: #dc6cff;
+  --amber: #ffb66b;
+  --mint: #62e6bd;
+  --focus: #c9f5ff;
+  --font-display: "zpix", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "zpix", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-body: "zpix", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  font-synthesis: none;
+  font-weight: 400;
+}
+
+html {
+  background: var(--space-1000);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--space-1000);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(112, 229, 255, 0.24);
+  color: #ffffff;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  z-index: 100;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--cyan);
+  border-radius: 999px;
+  background: #071226;
+  color: #ffffff;
+  font: 400 13px/1.5 var(--font-body);
+  transform: translate(-50%, -160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translate(-50%, 0);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(170, 222, 255, 0.018) 4px);
+  opacity: 0.7;
+}
+
+.hud-corners {
+  position: fixed;
+  inset: 16px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  opacity: 0.62;
+}
+
+.corner::after {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 14px rgba(112, 229, 255, 0.75);
+  content: "";
+}
+
+.corner.top-left {
+  top: 0;
+  left: 0;
+  border-top: 1px solid var(--line-hot);
+  border-left: 1px solid var(--line-hot);
+}
+
+.corner.top-left::after {
+  top: -2px;
+  left: -2px;
+}
+
+.corner.top-right {
+  top: 0;
+  right: 0;
+  border-top: 1px solid var(--line-hot);
+  border-right: 1px solid var(--line-hot);
+}
+
+.corner.top-right::after {
+  top: -2px;
+  right: -2px;
+}
+
+.corner.bottom-left {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid var(--line-hot);
+  border-left: 1px solid var(--line-hot);
+}
+
+.corner.bottom-left::after {
+  bottom: -2px;
+  left: -2px;
+}
+
+.corner.bottom-right {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid var(--line-hot);
+  border-bottom: 1px solid var(--line-hot);
+}
+
+.corner.bottom-right::after {
+  right: -2px;
+  bottom: -2px;
+}
+
+.github-link:focus-visible,
+.section-topbar a:focus-visible,
+.section-footer a:focus-visible,
+.back-link:focus-visible,
+.text-link:focus-visible,
+.contact-list a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@keyframes cursor-pulse {
+  0%,
+  48% {
+    opacity: 1;
+  }
+
+  49%,
+  100% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes planet-float {
+  0%,
+  100% {
+    transform: translate3d(0, -3px, 0);
+  }
+
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes ring-pulse {
+  0% {
+    opacity: 0.52;
+    transform: scale(0.85);
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes boot-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes core-breathe {
+  from {
+    opacity: 0.55;
+    transform: scale(0.72);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,20 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ring" x1="9" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#78F3FF"/>
+      <stop offset=".55" stop-color="#58AFFF"/>
+      <stop offset="1" stop-color="#9A7CFF"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#020819"/>
+  <path d="M32 6A26 26 0 0 1 52.2 15.6M57.5 27A26 26 0 0 1 51 49M39 57A26 26 0 0 1 14.4 51.2M7 38A26 26 0 0 1 12.8 15.2" stroke="url(#ring)" stroke-width="3" stroke-linecap="square"/>
+  <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-19 32 32)" stroke="#6EEBFF" stroke-width="1.5" opacity=".76"/>
+  <ellipse cx="32" cy="32" rx="10" ry="22" transform="rotate(24 32 32)" stroke="#8D7EFF" stroke-width="1.5" opacity=".7"/>
+  <path d="M22 43V21L42 43V21" stroke="#F7FDFF" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)"/>
+  <circle cx="47" cy="14" r="4" fill="#020819" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="47" cy="14" r="2" fill="#6EFFF0"/>
+</svg>

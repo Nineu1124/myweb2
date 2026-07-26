@@ -1,0 +1,210 @@
+# nineu 部署手册
+
+本项目是 Next.js 纯静态导出站。生产服务器只运行 Nginx，不需要 Node.js、PM2、Docker、数据库或 Strapi。对 2 vCPU、2 GiB 内存、40 GiB 云盘、200 Mbps 带宽的 Ubuntu 24.04 轻量服务器，这是最稳妥也最省资源的部署方式。
+
+## 架构
+
+```text
+本地开发 / 构建
+  npm ci
+  npm run build:static
+        ↓
+      out/
+        ↓ 上传
+/var/www/nineu/releases/<时间戳>/
+        ↓ 原子软链接
+/var/www/nineu/current
+        ↓
+      Nginx
+        ↓
+   HTTPS + 域名
+```
+
+静态站常驻内存主要来自 Nginx，通常远低于 100 MiB。2 GiB 内存足够，200 Mbps 带宽也足够个人站使用；图片较多时仍建议接入云厂商 CDN。
+
+## 一、本地构建
+
+首次部署先复制环境变量示例，并把域名改成真实的 HTTPS 地址；这会生成正确的分享链接元数据：
+
+```powershell
+Copy-Item .env.example .env.local
+# 编辑 .env.local 中的 NEXT_PUBLIC_SITE_URL
+```
+
+Windows PowerShell：
+
+```powershell
+npm ci
+npm run lint
+npm run build:static
+```
+
+构建成功后，部署目录是项目根目录下的 `out`。至少确认这些文件存在：
+
+```text
+out/index.html
+out/about/index.html
+out/projects/index.html
+out/notes/index.html
+out/contact/index.html
+out/archive/index.html
+out/og.png
+```
+
+不要把源码、`node_modules`、`.env` 或 `.git` 上传到网站目录，只上传 `out/` 内的文件。
+
+## 二、服务器首次初始化
+
+以下命令在 Ubuntu 24.04 上执行。先把 `deploy` 替换为你实际使用的 SSH 用户。
+
+```bash
+sudo apt update
+sudo apt install -y nginx certbot python3-certbot-nginx ufw
+sudo install -d -o deploy -g www-data -m 2755 /var/www/nineu
+sudo install -d -o deploy -g www-data -m 2755 /var/www/nineu/releases
+```
+
+云厂商安全组仅开放：
+
+- TCP 80
+- TCP 443
+- TCP 22，最好只允许你的固定 IP
+
+启用 UFW 前，先确认当前 SSH 端口已经放行，以免把自己锁在服务器外：
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 'Nginx Full'
+sudo ufw enable
+sudo ufw status verbose
+```
+
+如果 SSH 不是 22 端口，请先放行实际端口，再启用 UFW。
+
+## 三、上传一个新版本
+
+在服务器上创建版本目录，例如：
+
+```bash
+RELEASE=20260726T120000Z
+mkdir -p "/var/www/nineu/releases/$RELEASE"
+```
+
+从本地上传 `out/`。可以使用 WinSCP/SFTP，也可以在 WSL、Git Bash 或 CI 中使用 rsync：
+
+```bash
+rsync -az --delete out/ deploy@YOUR_SERVER_IP:/var/www/nineu/releases/20260726T120000Z/
+```
+
+上传后在服务器检查并原子切换：
+
+```bash
+BASE=/var/www/nineu
+RELEASE=20260726T120000Z
+TARGET="$BASE/releases/$RELEASE"
+
+test -s "$TARGET/index.html"
+ln -s "$TARGET" "$BASE/.current-$RELEASE"
+mv -Tf "$BASE/.current-$RELEASE" "$BASE/current"
+```
+
+`current` 与 `releases` 必须在同一文件系统上。不要直接覆盖正在提供服务的目录。
+
+## 四、域名与 HTTPS
+
+1. 把域名 A 记录指向服务器公网 IPv4。
+2. 没有正确配置 IPv6 时，不要添加 AAAA 记录。
+3. 先用一个最小的 HTTP Nginx 配置启动站点。
+4. 申请证书：
+
+```bash
+sudo certbot --nginx -d YOUR_DOMAIN -d www.YOUR_DOMAIN
+```
+
+没有 `www` 解析时，证书命令也不要带 `www`。
+
+证书成功后：
+
+1. 把项目里的 `deploy/nginx.conf` 上传到 `/etc/nginx/sites-available/nineu`。
+2. 将其中所有 `YOUR_DOMAIN` 替换为真实域名。
+3. 启用配置并验证：
+
+```bash
+sudo ln -s /etc/nginx/sites-available/nineu /etc/nginx/sites-enabled/nineu
+sudo nginx -t
+sudo systemctl reload nginx
+sudo systemctl status certbot.timer
+sudo certbot renew --dry-run
+```
+
+如果默认站点仍启用并与域名冲突，再移除 `/etc/nginx/sites-enabled/default` 的软链接。只有在 HTTPS 和自动续期验证成功后，才取消 Nginx 配置里 HSTS 那一行的注释。
+
+## 五、2 GiB Swap（建议）
+
+Swap 只用于应对偶发内存峰值，不代替真实内存。先检查：
+
+```bash
+swapon --show
+free -h
+```
+
+仅在没有现有 swap 且 `/swapfile` 不存在时执行：
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-nineu-swap.conf
+sudo sysctl --system
+swapon --show
+```
+
+## 六、更新与回滚
+
+发布更新时重复“本地构建 → 上传新 release → 切换 current”。建议保留最近 5 个版本。
+
+回滚示例：
+
+```bash
+BASE=/var/www/nineu
+OLD_RELEASE=20260725T090000Z
+
+test -s "$BASE/releases/$OLD_RELEASE/index.html"
+ln -s "$BASE/releases/$OLD_RELEASE" "$BASE/.rollback-$OLD_RELEASE"
+mv -Tf "$BASE/.rollback-$OLD_RELEASE" "$BASE/current"
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+清理旧版本前，先用 `realpath /var/www/nineu/current` 确认当前版本，永远不要删除它；删除目标必须验证位于 `/var/www/nineu/releases/` 下。
+
+## 七、上线验收
+
+```bash
+sudo nginx -t
+curl -I https://YOUR_DOMAIN/
+curl -I https://YOUR_DOMAIN/about/
+curl -I https://YOUR_DOMAIN/projects/
+curl -I https://YOUR_DOMAIN/archive/
+curl -I https://YOUR_DOMAIN/does-not-exist
+free -h
+df -h
+```
+
+预期：
+
+- 首页、四个栏目和档案控制台返回 200。
+- HTTP 自动跳转 HTTPS。
+- 不存在的 URL 返回 404，而不是伪装成首页 200。
+- `/_next/static/` 资源有长期缓存。
+- HTML 每次重新验证。
+- 证书续期测试通过。
+- 生产服务器没有 Node、数据库与构建进程常驻。
+
+## 八、备案与页脚
+
+你已经完成备案。正式上线前，把备案号补到站点页脚，并链接至工信部备案管理系统。若服务器在中国大陆，还需按云厂商要求完成公安联网备案或其他当地要求。
