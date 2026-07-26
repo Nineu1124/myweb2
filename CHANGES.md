@@ -225,9 +225,15 @@ out/               构建产物（gitignore，上传这个目录部署）
 × 每档 5 个滚动位置，同层文字重叠全部为 0；跨层项只剩 topbar 与
 archive-telemetry 两类，均已实测判定为「不透明遮盖」与「背景层在正文之下」（见台账 X-03/X-04）。
 
-**未修复项**见 `qa/DEFECTS.md` 的 O-01：`html` 上的 `scrollbar-gutter: stable` 在
-`overflow: hidden` 下按规范并不预留槽位，所以三处锁滚动生效时整页横跳 15px。
-属先于本班存在的全站问题，且三处锁都发生在近全屏遮罩之下，定级中低，按「提案后动手」排到下一轮首项。
+**一条自我更正**：本轮曾把「锁滚动时整页横跳 15px」记为遗留缺陷 O-01，
+依据是 `documentElement.clientWidth` 在锁生效时从 1425 变成 1440。**该结论是错的，已撤销**
+（见台账 X-05）：`clientWidth` 只是文档级测量值，不代表任何元素真的动了。
+在 `/archive/` 真实开合目录浮层逐元素复测，`.archive-stage` / `.archive-deep-dive` /
+`.archive-record-card` / `.archive-topbar` / `body` 的宽度差值**全部是 0.00**，
+固定定位探针也全程 1424.7 不动——`scrollbar-gutter: stable` 正按其注释所述工作。
+当初拟的三条修法（给 html 或 body 补 `padding-right` / `border-right`）实测反而会
+把在流内容从 1424.7 压到 1409.7，**制造**一次真实的 15px 缩窄。教训：
+判定位移必须量元素的 rect，不能量 `clientWidth`。
 
 **走查方法**（下一班可直接复用，见 `qa/DEFECTS.md` 末节）：本班浏览器面板未被显示，
 `document.visibilityState === 'hidden'` 导致截图无法合成、`document.timeline` 冻结、rAF 不触发、

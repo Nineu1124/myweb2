@@ -92,18 +92,17 @@ topbar / progress / statusbar / scroll-cue / directory-overlay **五件 chrome �
 
 ## 三、遗留（未修复，按价值排序）
 
-### O-01 锁滚动时页面横跳 15px（中低，先于本班存在）
+### ~~O-01 锁滚动时页面横跳 15px~~ —— **误报，已撤销**
 
-`base.css` 的 `html { scrollbar-gutter: stable }` 注释写明它就是为了「锁滚动时不横移」，
-但**规范上 `scrollbar-gutter` 只在 `overflow: scroll | auto` 时预留槽位，`hidden` 不预留**，
-而三处锁（`AccessTransitionProvider.tsx:163`、`ArchiveExperience.tsx:353`、
-`boot.css:3`）用的都是 `overflow: hidden`。实测 `clientWidth` 1425 → 1440。
+本班曾把它记为遗留缺陷，依据是 `documentElement.clientWidth` 在锁生效时 1425 → 1440。
+**该结论是错的。** `clientWidth` 是文档级测量值，不代表任何元素真的动了。
+在 `/archive/` @1440×900 真实开合目录浮层逐元素复测：`.archive-stage`、`.archive-deep-dive`、
+`.archive-record-card`、`.archive-topbar`、`body` 的宽度差值**全部为 0.00**，
+固定定位探针全程 1424.7 不动——`scrollbar-gutter: stable` 正按其注释所述工作，没有横跳。
 
-已实测排除两条想当然的修法：给 body 加 `scrollbar-gutter: stable` 无效（不从 body 传播）、
-把锁改挂 html 也无效（同样是 hidden）。**拟修**：锁生效前量
-`innerWidth - documentElement.clientWidth` 得槽宽，锁定期间补等宽 `padding-right`，
-解锁还原；三处共用一个 `app/_lib/` 小助手，`boot.css` 那处改由 BootSequence 的 JS 接管。
-属结构性改动，按「提案后动手」留了冷静期。三处锁都发生在近全屏遮罩之下，故未定为阻塞。
+更要紧的是：当初拟的三条修法（给 html 或 body 补 `padding-right` / `border-right`）
+实测会把在流内容从 1424.7 压到 1409.7，**反而制造**一次真实的 15px 缩窄。幸好留了冷静期没实施。
+**教训写进台账 X-05：判定位移必须量元素的 rect，不能量 `clientWidth`。**
 
 ### 对抗验证提出、经核为真但未处理的中低项（详见 `qa/DEFECTS.md` 与工作流输出）
 
@@ -148,7 +147,7 @@ topbar / progress / statusbar / scroll-cue / directory-overlay **五件 chrome �
 
 ## 五、给下一班的建议（按价值排序）
 
-1. **先修 `touch-action` 禁缩放**（可访问性，改动极小），再清 O-01。
+1. **先修 `touch-action` 禁缩放**（可访问性，改动极小）。台账已无未修复项（O-01 系误报，已撤销）。
 2. **然后做 A1**，notes 从空态变成一篇真文章是站点完成度上最大的一块。
 3. **动档案页样式前先读本报告第三节的结构性建议**，否则大概率再踩一次层叠顺序。
 4. **走查方法可直接复用**：`qa/DEFECTS.md` 末节记了本班摸索出来的一整套。

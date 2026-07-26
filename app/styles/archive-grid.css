@@ -822,7 +822,9 @@
     min-height: 200svh;
     overflow-x: clip;
     overflow-y: visible;
-    touch-action: pan-y;
+    /* pinch-zoom named explicitly — bare pan-y also blocks magnification.
+       Kept in sync with archive-experience.css, which loads later and wins. */
+    touch-action: pan-y pinch-zoom;
   }
 
   .archive-stage {
