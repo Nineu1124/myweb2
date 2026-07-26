@@ -1795,7 +1795,10 @@
   }
 
   .section-content .notes-manifesto {
-    grid-template-columns: 32px minmax(0, 1fr);
+    /* The quote glyph needs ~0.9x its font size of column (desktop is 70px for
+       78px). At 32px the 48px glyph overran the column and ate the whole gap,
+       landing flush against the first character of the quote. */
+    grid-template-columns: 43px minmax(0, 1fr);
     gap: 12px;
     margin-top: 46px;
     padding: 26px 20px;

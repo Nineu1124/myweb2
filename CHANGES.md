@@ -144,6 +144,64 @@ out/               构建产物（gitignore，上传这个目录部署）
 
 首载 1.42MB（天文+日志共 +20KB），out/ 3.2MB。
 
+### 第零轮：缺陷清零与全站体检
+
+站主报告了两处缺陷，本轮把它们连同体检新发现的问题一起清零。0-1 / 0-2 已各自成 commit
+（详细根因见 `git log`），此处补记全轮：
+
+**0-1 轨道进近转场**：`--r-end` 用「视口对角线的一半」算舷窗半径，但圆心是被点击的行星而非
+视口中心——偏心恰恰是这个转场的全部意义。1440×900 实测四颗行星所需半径 1400/1520/1295/922px，
+旧公式一律给 853px，覆盖率仅 61/56/66/93%，观感是「传送门开到一半就不开了」。改取到四个视口角的
+最大距离。同批修掉：相位机可卡死在 `routing` 且 target 为空的吸收态（落入后全站不可点击只能刷新）、
+`approach.css` 的 reduced-motion 块被相位规则整体压过等于一条没生效、release 首帧进度条从满格弹回零。
+
+**0-2 航行日志文字堆叠**：两处「定位脱离布局流又不预留空间」——桌面 `.ship-log` 绝对定位直接压在
+`.system-bars` 上（实测重叠 21×9px）；移动 `.ship-log-compact` 固定定位压在 NOTES 行星图上。
+改为分别由 `.hud-left` 网格与 `.mobile-dock` 网格预留空间，并抽出 `--dock-h` 消除高度硬编码耦合。
+
+**0-3 全站体检**（本节新增）：按第十一节矩阵走查 7 条路由 × 3 档视口 + 交互态，建立
+`qa/DEFECTS.md` 台账。新发现并修复两个缺陷：
+
+- **档案页深潜层在所有视口均无法抵达**（严重）。`.archive-deep-dive` 装着四个世界的
+  records/projects/notes/links 全部真实内容（1027–2084px 高），却完全位于视口之外且不可达：
+  页面不能纵向滚动，页内也没有任何可滚动容器——而屏幕上的 `.archive-scroll-cue` 仍写着
+  **SCROLL TO EXPLORE**，界面在指示一个不存在的操作。
+  根因是两套布局模型互相打架且只有一条声明穿透：`archive-grid.css`（先加载）是滚动叙事模型
+  （容器 `relative` + `min-height:200svh`、背景 `fixed`、舞台 `100svh`），
+  `archive-experience.css`（**后加载，同特异性即胜出**）留着一套更早的单屏模型
+  （容器 `fixed`+`inset:0`+`overflow:hidden`、背景 `absolute`、舞台 `height:100%`）。
+  定位与 overflow 全被单屏模型接管，唯独 `min-height:200svh` 在后者中无对应声明而穿透生效，
+  于是容器成了「被钉在视口、却被拉到 2 倍视口高、再把溢出裁掉」的杂交体，深潜层被永久封死。
+  判定滚动叙事才是设计意图的证据有三：topbar / progress / statusbar / scroll-cue /
+  directory-overlay **五件 chrome 早已各自 `position: fixed`**（只有页面在其下滚动时才成立）；
+  `onWheel` 只截获横向 delta 做世界切换、纵向一律放行给原生滚动；`.archive-visual` 被
+  archive-grid.css 声明为 `fixed` 正是为了让背景在滚动时钉住。
+  修法是让后加载的文件不再与先加载的对打：三条基础规则改回滚动叙事模型，并在移动块内显式重述
+  `.archive-stage{height:auto;min-height:100svh}`——因本文件后加载，基础值会盖过 archive-grid.css
+  的媒体块，不重述则移动端舞台被钉死在 844px 而其内容需要 1053px。
+  修完三档实测：文档高 1927 / 2453 / 3137px，舞台与深潜层首尾相接（gap 0），
+  滚动到底部后背景仍钉在视口，文字重叠 0。
+  接班时工作区里还躺着上一班未提交的同源改动（只删了 stage 的内层滚动条却没动容器），
+  那会让移动端约 2900px 内容彻底失联；该改动的原始意图（消除记录卡浮在深潜层之上的四处碰撞）
+  由容器回归正常流后自然达成，故并入本次结构性修复。
+
+- **notes 引文装饰引号与正文零间距**（`/notes/` @390）。移动断点把引号字号从 78px 缩到 48px（×0.62），
+  却把网格列从 70px 缩到 32px（×0.46）；该字形 ink 右缘在 origin+0.94em，48px 时需要约 45px 列宽，
+  溢出部分正好吃掉整条 12px gap，引号与首字「写」贴死。列宽改 43px（恢复桌面 70/78≈0.9 的比例），
+  实测间距回到 10px。
+
+**未修复项**见 `qa/DEFECTS.md` 的 O-01：`html` 上的 `scrollbar-gutter: stable` 在
+`overflow: hidden` 下按规范并不预留槽位，所以三处锁滚动生效时整页横跳 15px。
+属先于本班存在的全站问题，且三处锁都发生在近全屏遮罩之下，定级中低，按「提案后动手」排到下一轮首项。
+
+**走查方法**（下一班可直接复用，见 `qa/DEFECTS.md` 末节）：本班浏览器面板未被显示，
+`document.visibilityState === 'hidden'` 导致截图无法合成、`document.timeline` 冻结、rAF 不触发、
+CSS 动画停在 `currentTime: 0`——`animation-fill-mode: both` 且首帧 opacity:0 的入场动画会让整页
+量出来是「全透明」，**这是环境假象不是缺陷**。改用「先把有限动画 finish 到终态、无限动画 pause，
+再做几何审计」，并用 `Range.getClientRects()` 的 ink box 而非元素 border box 判定重叠
+（后者会把 40px 触控目标的内边距算成重叠），ink box 还需减去尾随 letter-spacing
+（否则 `width:1ch` 的等宽字格必然误报——已实测 SteadyDigits 的字形像素实际留 2.9–4.9px 空隙）。
+
 ## 五、字体子集化管线
 
 zpix 是全量 CJK 像素字体，母本 819KB（woff2）。站点实际只用到约 600 个字符：
