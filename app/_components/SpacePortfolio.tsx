@@ -1098,10 +1098,11 @@ export default function SpacePortfolio() {
           CONSOLE
         </button>
         <a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">GITHUB ↗</a>
+        {/* Same readout, mobile rail — .cockpit-hud is display:none under
+            800px. It lives inside the dock so the dock's grid reserves its
+            row; positioned freely it landed on the mission grid above. */}
+        <ShipLog variant="compact" />
       </div>
-
-      {/* Same readout, mobile rail — .cockpit-hud is display:none under 800px. */}
-      <ShipLog variant="compact" />
 
         <footer className="micro-footer">
           <p>DRAG TO SHIFT VIEW</p>

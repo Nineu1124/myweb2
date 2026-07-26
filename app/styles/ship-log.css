@@ -1,16 +1,23 @@
 /* SHIP'S LOG — a telemetry readout, not a notification.
-   The HUD variant sits in the empty upper area of .hud-left, directly above
-   .system-bars and on the same 118px left rail, so it reads as one more
-   instrument. .cockpit-hud is pointer-events:none, so the button opts back in.
-   The compact variant carries the same line on mobile, where .cockpit-hud is
-   display:none. */
+   The HUD variant is a real row of .hud-left's grid, between the telemetry
+   deck and the footer, so the layout reserves its space and it can never land
+   on top of another instrument. It was absolutely positioned once; at 1440px
+   that dropped it straight onto the IDEA/BUILD/SHIP/LINK bars.
+   `relative` keeps it in flow while still being the containing block for
+   .ship-log-panel. .cockpit-hud is pointer-events:none, so the button opts
+   back in. The compact variant carries the same line on mobile, where
+   .cockpit-hud is display:none. */
 
 .ship-log {
-  position: absolute;
-  bottom: 170px;
-  left: 118px;
+  position: relative;
   z-index: 3;
+  /* Own full-width row of the HUD grid at every breakpoint — .hud-left is a
+     3-column grid on wide viewports and 1 column here, and spanning all of
+     them is what guarantees the log never shares a cell with an instrument. */
+  grid-column: 1 / -1;
+  justify-self: start;
   max-width: min(340px, 38vw);
+  margin-top: 10px;
   opacity: 0;
   transform: translateY(4px);
   transition:
@@ -148,13 +155,6 @@
   letter-spacing: 0.04em;
 }
 
-/* Narrow desktop: the pilot mark and external links already drop out here, so
-   the log follows the left rail back to the gutter edge. */
-@media (max-width: 1120px) and (min-width: 801px) {
-  .ship-log-hud {
-    left: 0;
-  }
-}
 
 /* The HUD is hidden on mobile; the compact line rides above the dock instead. */
 .ship-log-compact {
@@ -166,13 +166,13 @@
     display: none;
   }
 
+  /* A row of the dock's own grid: the dock reserves the space, so the log can
+     never overlap the mission grid sitting above it. */
   .ship-log-compact {
-    position: fixed;
-    right: max(18px, env(safe-area-inset-right));
-    bottom: calc(88px + env(safe-area-inset-bottom) + 10px);
-    left: max(18px, env(safe-area-inset-left));
-    z-index: 36;
+    position: relative;
+    grid-column: 1 / -1;
     display: block;
+    margin-top: 2px;
     max-width: none;
   }
 
