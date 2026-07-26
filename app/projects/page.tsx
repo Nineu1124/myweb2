@@ -4,12 +4,14 @@ import SectionShell from "../_components/SectionShell";
 export const metadata: Metadata = {
   title: "PROJECTS",
   description: "浏览 nineu 的项目作品、演示与源码。",
+  openGraph: { title: "PROJECTS · nineu", description: "从概念、代码到可以被体验的作品。" },
 };
 
-const PROJECTS = [
-  { number: "01", title: "PROJECT ALPHA", tone: "alpha", description: "在这里放项目简介、核心价值和你的职责。" },
-  { number: "02", title: "PROJECT BETA", tone: "beta", description: "在这里放项目截图、在线演示地址和技术说明。" },
-  { number: "03", title: "PROJECT GAMMA", tone: "gamma", description: "在这里放开源仓库、成果数据或复盘文章。" },
+// The first dock holds this site itself — a real, inspectable project. The
+// other two docks are honestly empty rather than dressed as fake projects.
+const UPCOMING = [
+  { number: "02", tone: "beta", status: "IN ORBIT", note: "下一个作品正在轨道上组装。" },
+  { number: "03", tone: "gamma", status: "DRAFTING", note: "一个还没定名的念头，正在推演。" },
 ] as const;
 
 export default function ProjectsPage() {
@@ -18,7 +20,7 @@ export default function ProjectsPage() {
       index="N-02"
       title="PROJECTS"
       kicker="REALITY PROTOTYPES"
-      description="从概念、代码到可以被体验的作品。项目素材暂以原创占位视觉呈现。"
+      description="从概念、代码到可以被体验的作品。"
       tone="projects"
     >
       <div className="content-stack">
@@ -33,24 +35,47 @@ export default function ProjectsPage() {
         </div>
 
         <div className="project-grid">
-          {PROJECTS.map((project) => (
-            <article key={project.number} className="project-card">
-              <div className={"project-visual visual-" + project.tone} aria-hidden="true">
+          <article className="project-card">
+            <div className="project-visual visual-alpha" aria-hidden="true">
+              <span className="visual-grid" />
+              <span className="visual-orb" />
+              <span className="visual-code">01</span>
+            </div>
+            <div className="project-body">
+              <p className="project-meta">
+                <span>N-01</span>
+                <span>SHIPPED</span>
+              </p>
+              <h2>NINEU PERSONAL RAY</h2>
+              <p>
+                你正在乘坐的这艘船。纯静态导出的个人站：真实天文驱动的星图、
+                轨道进近转场、本地航行日志与一整套像素驾驶舱——全部开源。
+              </p>
+              <div className="project-actions">
+                <a href="https://nineuu.xyz" target="_blank" rel="noreferrer">
+                  在线演示 ↗
+                </a>
+                <a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">
+                  源码 ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          {UPCOMING.map((slot) => (
+            <article key={slot.number} className="project-card">
+              <div className={"project-visual visual-" + slot.tone} aria-hidden="true">
                 <span className="visual-grid" />
                 <span className="visual-orb" />
-                <span className="visual-code">{project.number}</span>
+                <span className="visual-code">{slot.number}</span>
               </div>
               <div className="project-body">
                 <p className="project-meta">
-                  <span>N-{project.number}</span>
-                  <span>PLACEHOLDER</span>
+                  <span>N-{slot.number}</span>
+                  <span>{slot.status}</span>
                 </p>
-                <h2>{project.title}</h2>
-                <p>{project.description}</p>
-                <div className="project-actions">
-                  <span>演示地址 / 待补充</span>
-                  <span>源码 / 待补充</span>
-                </div>
+                <h2>DOCK {slot.number}</h2>
+                <p>{slot.note}</p>
               </div>
             </article>
           ))}

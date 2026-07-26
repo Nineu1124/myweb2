@@ -10,9 +10,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
 import "../styles/archive-grid.css";
+import { markPort } from "../_lib/ship-log";
 import { useAccessTransition } from "./AccessTransitionContext";
 import NineuEmblem from "./NineuEmblem";
 import { WORLDS, type WorldLink } from "./worlds";
@@ -199,6 +199,7 @@ export default function ArchiveExperience() {
   const reducedMotionRef = useRef(false);
   const wheelAccumulatorRef = useRef(0);
   const wheelLockedRef = useRef(false);
+  const compactQueryRef = useRef<MediaQueryList | null>(null);
   const wheelTimerRef = useRef<number | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -256,6 +257,12 @@ export default function ArchiveExperience() {
     if (url.searchParams.get("world") === activeWorld.id) return;
     url.searchParams.set("world", activeWorld.id);
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [activeWorld.id, queryResolved]);
+
+  // The world actually settled on becomes the ship's log's last port of call.
+  useEffect(() => {
+    if (!queryResolved) return;
+    markPort(activeWorld.id);
   }, [activeWorld.id, queryResolved]);
 
   const renderParallax = useCallback(function renderParallaxFrame() {
@@ -342,8 +349,16 @@ export default function ArchiveExperience() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    // Lock both elements, not just body. route-scroll.css gives
+    // `html:has(.archive-experience)` overflow-y:auto on this route, which makes
+    // the root element the scroll container — and once the root is not `visible`,
+    // body's overflow no longer propagates to the viewport, so locking body alone
+    // does nothing. Harmless where body is still the propagation source.
+    const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40);
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -356,6 +371,7 @@ export default function ArchiveExperience() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousRootOverflow;
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -435,8 +451,7 @@ export default function ArchiveExperience() {
     selectWorld(activeIndex + (dx < 0 ? 1 : -1));
   };
 
-  const onWheel = (event: ReactWheelEvent<HTMLElement>) => {
-    if (menuOpen || window.matchMedia("(max-width: 720px)").matches) return;
+  const onWheel = (event: WheelEvent) => {
     const horizontalDelta =
       Math.abs(event.deltaX) > Math.abs(event.deltaY) * 0.72
         ? event.deltaX
@@ -445,7 +460,10 @@ export default function ArchiveExperience() {
           : 0;
     if (horizontalDelta === 0) return;
 
+    // Always claim horizontal scrolls — even with the directory open, a
+    // trackpad swipe must not turn into browser back/forward navigation.
     event.preventDefault();
+    if (menuOpen || compactQueryRef.current?.matches) return;
     if (wheelLockedRef.current) return;
     wheelAccumulatorRef.current += horizontalDelta;
     if (Math.abs(wheelAccumulatorRef.current) < 56) return;
@@ -459,6 +477,26 @@ export default function ArchiveExperience() {
       wheelLockedRef.current = false;
     }, reducedMotionRef.current ? 80 : 920);
   };
+
+  const onWheelRef = useRef(onWheel);
+  useEffect(() => {
+    onWheelRef.current = onWheel;
+  });
+
+  useEffect(() => {
+    compactQueryRef.current = window.matchMedia("(max-width: 720px)");
+  }, []);
+
+  // React delegates wheel as a passive listener, which ignores preventDefault()
+  // and lets horizontal trackpad scrolls trigger browser back/forward. Bind a
+  // non-passive native listener instead.
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const handler = (event: WheelEvent) => onWheelRef.current(event);
+    node.addEventListener("wheel", handler, { passive: false });
+    return () => node.removeEventListener("wheel", handler);
+  }, []);
 
   return (
     <main
@@ -482,7 +520,6 @@ export default function ArchiveExperience() {
         swipeStartRef.current = null;
       }}
       onPointerLeave={onPointerLeave}
-      onWheel={onWheel}
     >
       <div className="archive-visual" aria-hidden="true">
         <div className="archive-scene-track">
@@ -588,7 +625,13 @@ export default function ArchiveExperience() {
             <b>TERMINAL_{String(activeIndex + 1).padStart(2, "0")}</b>
             <small>LIVE</small>
           </header>
-          <pre>{activeWorld.terminal.join("\n")}</pre>
+          <pre className="terminal-type" key={activeWorld.id}>
+            {activeWorld.terminal.map((line, index) => (
+              <span key={line} style={{ "--line-index": index } as CSSProperties}>
+                {line}
+              </span>
+            ))}
+          </pre>
         </section>
       </section>
 

@@ -26,7 +26,9 @@ test("exports every public route as standalone HTML", async () => {
 
   await access(outputUrl("og.png"));
   await access(outputUrl("favicon.svg"));
-  await access(outputUrl("fonts/zpix.ttf"));
+  await access(outputUrl("robots.txt"));
+  await access(outputUrl("sitemap.xml"));
+  await access(outputUrl("fonts/zpix.woff2"));
   await access(outputUrl("hero-nineu-pixel.webp"));
   await access(outputUrl("nineu-archive-operator.webp"));
   await access(outputUrl("planet-about-pixel.webp"));
@@ -54,9 +56,10 @@ test("home export contains the brand, navigation and public links", async () => 
   assert.match(html, /hero-nineu-pixel\.webp/);
   assert.match(html, /cockpit-hud/);
   assert.match(html, /mobile-mission-grid/);
-  assert.match(html, /fonts\/zpix\.ttf/);
+  assert.match(html, /fonts\/zpix\.woff2/);
   assert.match(html, /nineu 世界控制台/);
-  assert.match(html, /IDEA ENGINE/);
+  assert.match(html, /boot-sequence/);
+  assert.match(html, /ACCESS SYSTEM/);
   assert.match(html, /planet-about-pixel\.webp/);
   assert.match(html, /planet-projects-pixel\.webp/);
   assert.match(html, /planet-notes-pixel\.webp/);
@@ -103,11 +106,12 @@ test("source no longer references the disposable starter preview", async () => {
 });
 
 test("interactive source includes the console, world switch and cross-route archive access flow", async () => {
-  const [home, consoleSource, archive, accessProvider, layout] = await Promise.all([
+  const [home, consoleSource, archive, accessProvider, approach, layout] = await Promise.all([
     readFile(new URL("app/_components/SpacePortfolio.tsx", root), "utf8"),
     readFile(new URL("app/_components/WorldConsole.tsx", root), "utf8"),
     readFile(new URL("app/_components/ArchiveExperience.tsx", root), "utf8"),
     readFile(new URL("app/_components/AccessTransitionProvider.tsx", root), "utf8"),
+    readFile(new URL("app/_components/ApproachTransition.tsx", root), "utf8"),
     readFile(new URL("app/layout.tsx", root), "utf8"),
   ]);
 
@@ -118,8 +122,11 @@ test("interactive source includes the console, world switch and cross-route arch
   assert.match(consoleSource, /aria-selected/);
   assert.match(consoleSource, /activeWorld\.consoleImage/);
   assert.match(consoleSource, />ACCESS</);
-  assert.match(consoleSource, /data-phase/);
-  assert.match(accessProvider, /HoneycombTransition/);
+  assert.match(approach, /data-phase/);
+  // The jump must carry the clicked element, not just cover the screen.
+  assert.match(approach, /origin\?\.sprite/);
+  assert.match(approach, /approach-porthole/);
+  assert.match(accessProvider, /ApproachTransition/);
   assert.match(accessProvider, /"seal"/);
   assert.match(accessProvider, /"loading"/);
   assert.match(accessProvider, /"routing"/);

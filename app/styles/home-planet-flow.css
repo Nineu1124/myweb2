@@ -1,4 +1,5 @@
-/* Planet navigation: transparent pixel sprites, click briefing and routed departure. */
+/* Planet navigation: transparent pixel sprites and click briefings. Planet
+   departure routes through the shared grid transition (WorldConsole.tsx). */
 
 .planet-navigation .mission-node {
   z-index: 8;
@@ -85,7 +86,7 @@
   opacity: 0;
   filter: none;
   transform: scale(0.84);
-  transition: opacity 170ms ease, transform 260ms cubic-bezier(0.2, 0.85, 0.2, 1);
+  transition: opacity 170ms ease, transform 260ms var(--ease-out);
 }
 
 .planet-navigation .locator-corner,
@@ -116,6 +117,19 @@
   box-shadow: none;
   filter: none;
   transform: none;
+}
+
+/* Press feedback must be redeclared here: this file loads after
+   experience.css, so its reset above would otherwise flatten :active and the
+   site's primary navigation would feel dead on click. */
+.planet-navigation .mission-node > a:active .mission-art {
+  transform: scale(0.955);
+  transition-duration: var(--t-press);
+}
+
+.planet-navigation .mission-node > a:active .mission-locator {
+  transform: scale(0.94);
+  transition-duration: var(--t-press);
 }
 
 .planet-navigation .mission-node > a:hover .mission-art img,
@@ -180,7 +194,7 @@
   width: clamp(310px, 22vw, 400px);
   color: #eefbff;
   pointer-events: auto;
-  animation: briefing-arrive 380ms cubic-bezier(0.16, 0.86, 0.2, 1) both;
+  animation: briefing-arrive 380ms var(--ease-out) both;
 }
 
 .planet-briefing.briefing-right {
@@ -449,97 +463,6 @@
   font-size: 20px;
 }
 
-.planet-departure {
-  position: fixed;
-  inset: 0;
-  z-index: 160;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: rgba(0, 3, 16, 0.04);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 80ms linear, visibility 0s linear 900ms;
-}
-
-.planet-departure[data-active="true"] {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 80ms linear, visibility 0s;
-}
-
-.departure-pixels {
-  position: absolute;
-  inset: -8%;
-  background:
-    linear-gradient(90deg, rgba(0, 4, 17, 0.96) 0 45%, transparent 45% 55%, rgba(0, 4, 17, 0.96) 55%),
-    linear-gradient(rgba(0, 4, 17, 0.97) 0 45%, transparent 45% 55%, rgba(0, 4, 17, 0.97) 55%),
-    repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb, var(--departure-accent) 34%, transparent) 31px 32px),
-    repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--departure-accent) 34%, transparent) 31px 32px);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-  clip-path: inset(50% 50% 50% 50%);
-}
-
-.planet-departure[data-active="true"] .departure-pixels {
-  animation: departure-pixel-wipe 820ms steps(12, end) both;
-}
-
-.departure-core {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  color: #fff;
-  opacity: 0;
-}
-
-.planet-departure[data-active="true"] .departure-core {
-  animation: departure-core-lock 760ms steps(8, end) both;
-}
-
-.departure-core::before {
-  width: 100px;
-  height: 100px;
-  border: 1px solid var(--departure-accent);
-  border-radius: 50%;
-  background:
-    var(--departure-image) center / 64% no-repeat,
-    radial-gradient(circle, color-mix(in srgb, var(--departure-accent) 16%, transparent), transparent 70%);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--departure-accent) 32%, transparent);
-  image-rendering: pixelated;
-  content: "";
-}
-
-.departure-core > span {
-  position: absolute;
-  top: -14px;
-  width: 128px;
-  height: 128px;
-  border: 1px dashed color-mix(in srgb, var(--departure-accent) 64%, transparent);
-  border-radius: 50%;
-  animation: departure-orbit 2.4s steps(16, end) infinite;
-}
-
-.departure-core > i {
-  width: min(240px, 50vw);
-  height: 2px;
-  background: repeating-linear-gradient(90deg, var(--departure-accent) 0 8px, transparent 8px 12px);
-  box-shadow: 0 0 8px var(--departure-accent);
-}
-
-.departure-core > b {
-  font: 500 clamp(20px, 2vw, 32px)/1 var(--font-display);
-  letter-spacing: 0.16em;
-}
-
-.departure-core > small {
-  color: color-mix(in srgb, var(--departure-accent) 78%, white);
-  font: 500 10px/1.4 var(--font-mono);
-  letter-spacing: 0.12em;
-}
-
 @keyframes planet-pixel-drift {
   0% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(2px, -2px, 0); }
@@ -561,22 +484,6 @@
   0%, 20% { transform: translateX(0) skewX(-14deg); opacity: 0; }
   38% { opacity: 0.35; }
   70%, 100% { transform: translateX(820%) skewX(-14deg); opacity: 0; }
-}
-
-@keyframes departure-pixel-wipe {
-  0% { clip-path: inset(50% 50% 50% 50%); }
-  34% { clip-path: inset(26% 22% 26% 22%); }
-  64%, 100% { clip-path: inset(0); }
-}
-
-@keyframes departure-core-lock {
-  0%, 18% { opacity: 0; transform: scale(0.72); }
-  38%, 78% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.08); }
-}
-
-@keyframes departure-orbit {
-  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 1500px) and (min-width: 801px) {
@@ -706,13 +613,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .planet-navigation .mission-art img,
-  .briefing-scan,
-  .departure-core > span {
+  .briefing-scan {
     animation: none !important;
-  }
-
-  .planet-departure[data-active="true"] .departure-pixels,
-  .planet-departure[data-active="true"] .departure-core {
-    animation-duration: 80ms !important;
   }
 }

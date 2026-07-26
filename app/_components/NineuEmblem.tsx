@@ -1,6 +1,6 @@
 type NineuEmblemProps = {
   className?: string;
-  variant?: "telemetry" | "loader" | "brand" | "boot";
+  variant?: "telemetry" | "loader" | "brand";
 };
 
 export default function NineuEmblem({

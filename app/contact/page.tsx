@@ -4,6 +4,7 @@ import SectionShell from "../_components/SectionShell";
 export const metadata: Metadata = {
   title: "CONTACT",
   description: "联系 nineu，或查看社交账号。",
+  openGraph: { title: "CONTACT · nineu", description: "一起把想法往前推进。" },
 };
 
 export default function ContactPage() {
@@ -20,7 +21,7 @@ export default function ContactPage() {
           <p className="content-label">COMMUNICATION CHANNEL</p>
           <h2>一起把想法往前推进。</h2>
           <p className="lead-copy">
-            这里将放置邮箱、社交账号与合作说明。当前 GitHub 已接入，其他联系方式等待你补充。
+            GitHub 信道全时开放；邮箱与社交信道正在部署，上线后会在此点亮。
           </p>
         </section>
 
@@ -38,18 +39,18 @@ export default function ContactPage() {
             <span className="contact-index">02</span>
             <span>
               <small>EMAIL</small>
-              <strong>等待补充</strong>
+              <strong>信道部署中</strong>
             </span>
-            <em>OFFLINE</em>
+            <em>SOON</em>
           </div>
 
           <div className="contact-placeholder">
             <span className="contact-index">03</span>
             <span>
               <small>SOCIAL</small>
-              <strong>等待补充</strong>
+              <strong>信道部署中</strong>
             </span>
-            <em>OFFLINE</em>
+            <em>SOON</em>
           </div>
         </div>
 

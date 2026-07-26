@@ -87,7 +87,7 @@
   filter: none;
   opacity: 0.86;
   transform: scale(1.01);
-  transition: opacity 220ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 220ms ease, transform 520ms var(--ease-out);
 }
 
 .console-performance.is-switching .dossier-visual img {
@@ -182,7 +182,7 @@
 }
 
 .console-performance.is-entering .world-orb {
-  animation: console-perf-node-arrival 540ms cubic-bezier(0.16, 0.84, 0.18, 1.12) both;
+  animation: console-perf-node-arrival 540ms var(--ease-out-back) both;
   animation-delay: calc(90ms + var(--enter-order) * 175ms);
 }
 
@@ -192,7 +192,7 @@
 }
 
 .console-performance.is-entering [data-enter-stage="dossier"] {
-  animation: console-perf-dossier-arrival 570ms cubic-bezier(0.18, 0.78, 0.18, 1) 790ms both;
+  animation: console-perf-dossier-arrival 570ms var(--ease-out) 790ms both;
 }
 
 .console-performance.is-entering .world-contours,
@@ -424,9 +424,9 @@
     scale: 1;
     transform-origin: top left;
     transition:
-      top 520ms cubic-bezier(0.2, 0.82, 0.22, 1),
-      left 520ms cubic-bezier(0.2, 0.82, 0.22, 1),
-      scale 520ms cubic-bezier(0.2, 0.82, 0.22, 1),
+      top 520ms var(--ease-out),
+      left 520ms var(--ease-out),
+      scale 520ms var(--ease-out),
       opacity 260ms ease;
     will-change: transform;
   }

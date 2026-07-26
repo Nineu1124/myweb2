@@ -656,10 +656,16 @@
     height: 28px;
   }
 
+  /* Single source of truth for the bottom dock's height. Both the dock and
+     everything that has to sit clear of it read this one number. */
+  :root {
+    --dock-h: calc(105px + env(safe-area-inset-bottom));
+  }
+
   .mobile-mission-grid {
     position: fixed;
     right: max(16px, env(safe-area-inset-right));
-    bottom: calc(104px + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-h) + 16px);
     left: max(16px, env(safe-area-inset-left));
     z-index: 34;
     display: block;
@@ -762,8 +768,11 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    height: calc(88px + env(safe-area-inset-bottom));
-    padding: 0 max(18px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(18px, env(safe-area-inset-left));
+    /* Height is declared once as --dock-h and consumed by both the dock and
+       the mission grid that must clear it, so the two can never drift apart.
+       Rows: 66px clock badge + 5px gap + 22px ship-log line + 12px padding. */
+    min-height: var(--dock-h);
+    padding: 6px max(18px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     border-top: 2px solid rgba(243, 243, 243, 0.82);
     background:
       linear-gradient(90deg, rgba(21, 91, 144, 0.22), transparent 36%, transparent 64%, rgba(22, 93, 143, 0.2)),

@@ -20,7 +20,7 @@
     radial-gradient(circle at 14% 9%, var(--section-accent-soft), transparent 30%),
     radial-gradient(circle at 83% 23%, rgba(88, 74, 190, 0.12), transparent 34%),
     linear-gradient(148deg, #02030b 0%, #05091a 48%, #02030b 100%);
-  animation: section-page-in 700ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+  animation: section-page-in 700ms var(--ease-out) both;
 }
 
 .section-projects {
@@ -122,7 +122,7 @@
   border-bottom: 1px solid rgba(176, 226, 255, 0.1);
   background: linear-gradient(180deg, rgba(1, 3, 13, 0.82), rgba(1, 3, 13, 0.14));
   backdrop-filter: blur(8px);
-  animation: section-topbar-in 720ms 90ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+  animation: section-topbar-in 720ms 90ms var(--ease-out) both;
 }
 
 .mini-brand {
@@ -258,7 +258,7 @@
   overflow: hidden;
   border-right: 1px solid var(--section-line);
   background: #020611;
-  animation: section-media-reveal 1s 120ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+  animation: section-media-reveal 1s 120ms var(--ease-out) both;
 }
 
 .section-hero-media > img {
@@ -269,7 +269,7 @@
   object-position: var(--section-image-position, center);
   filter: saturate(0.8) contrast(1.08) brightness(0.83);
   transform: scale(1.045);
-  animation: section-media-settle 1.7s 90ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+  animation: section-media-settle 1.7s 90ms var(--ease-out) both;
 }
 
 .section-about .section-hero-media > img {
@@ -414,7 +414,7 @@
   background:
     linear-gradient(135deg, rgba(3, 8, 24, 0.72), rgba(2, 4, 15, 0.94)),
     radial-gradient(circle at 15% 48%, var(--section-accent-soft), transparent 52%);
-  animation: section-copy-in 900ms 260ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+  animation: section-copy-in 900ms 260ms var(--ease-out) both;
 }
 
 .section-hero-copy::before {
@@ -729,9 +729,13 @@
   transition: background-color 180ms ease, padding-left 180ms ease;
 }
 
-.section-content .timeline-list li:hover {
-  padding-left: 28px;
-  background: linear-gradient(90deg, var(--section-accent-faint), transparent);
+/* Gated on a real hovering pointer: on a touchscreen :hover latches after a
+   tap, and an indent that never springs back reads as a rendering glitch. */
+@media (hover: hover) {
+  .section-content .timeline-list li:hover {
+    padding-left: 28px;
+    background: linear-gradient(90deg, var(--section-accent-faint), transparent);
+  }
 }
 
 .section-content .timeline-list > li > span {
@@ -829,7 +833,7 @@
   border-color: var(--section-line);
   background: rgba(3, 8, 23, 0.82);
   box-shadow: 0 22px 55px rgba(0, 0, 12, 0.2);
-  transition: border-color 220ms ease, transform 260ms cubic-bezier(0.16, 0.8, 0.22, 1), box-shadow 220ms ease;
+  transition: border-color 220ms ease, transform 260ms var(--ease-out), box-shadow 220ms ease;
 }
 
 .section-content .project-card:hover {
@@ -927,14 +931,16 @@
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
-.section-content .note-row:hover {
-  padding-left: 30px;
-  background: linear-gradient(90deg, var(--section-accent-faint), transparent 76%);
-}
+@media (hover: hover) {
+  .section-content .note-row:hover {
+    padding-left: 30px;
+    background: linear-gradient(90deg, var(--section-accent-faint), transparent 76%);
+  }
 
-.section-content .note-row:hover::before {
-  opacity: 1;
-  transform: scaleY(1);
+  .section-content .note-row:hover::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 
 .section-content .note-sequence {
@@ -1008,6 +1014,10 @@
   color: rgba(234, 242, 252, 0.88);
   font-size: clamp(19px, 2vw, 30px);
   line-height: 1.65;
+  /* 27 CJK characters against this measure broke 25 + 2 at 768px — a two-character
+     orphan line, which the walkthrough standard counts as a wrap failure. Balanced
+     it is 14 + 13. Browsers without support just wrap as before. */
+  text-wrap: balance;
 }
 
 .section-content .contact-stack {
@@ -1207,7 +1217,7 @@
   visibility: hidden;
   transition:
     opacity 420ms ease,
-    transform 520ms cubic-bezier(0.16, 0.8, 0.22, 1),
+    transform 520ms var(--ease-out),
     visibility 0s linear 520ms;
 }
 
@@ -1740,8 +1750,10 @@
     padding: 25px 5px;
   }
 
-  .section-content .timeline-list li:hover {
-    padding-left: 10px;
+  @media (hover: hover) {
+    .section-content .timeline-list li:hover {
+      padding-left: 10px;
+    }
   }
 
   .section-content .skill-grid {
@@ -1764,8 +1776,10 @@
     padding: 28px 5px;
   }
 
-  .section-content .note-row:hover {
-    padding-left: 10px;
+  @media (hover: hover) {
+    .section-content .note-row:hover {
+      padding-left: 10px;
+    }
   }
 
   .section-content .note-arrow {
@@ -1785,7 +1799,10 @@
   }
 
   .section-content .notes-manifesto {
-    grid-template-columns: 32px minmax(0, 1fr);
+    /* The quote glyph needs ~0.9x its font size of column (desktop is 70px for
+       78px). At 32px the 48px glyph overran the column and ate the whole gap,
+       landing flush against the first character of the quote. */
+    grid-template-columns: 43px minmax(0, 1fr);
     gap: 12px;
     margin-top: 46px;
     padding: 26px 20px;

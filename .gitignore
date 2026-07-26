@@ -17,12 +17,12 @@
 
 # next.js
 /.next/
-/.vinext/
 /out/
 
 # misc
 .DS_Store
 *.pem
+*.zip
 
 # debug
 npm-debug.log*
@@ -42,10 +42,7 @@ yarn-error.log*
 # typescript
 next-env.d.ts
 *.tsbuildinfo
-/dist/
-/.wrangler/
-/outputs/
-/work/
 
-# local Codex development logs
-/.openai/*.log
+
+# generated at build time by scripts/subset-font.mjs (master: assets/zpix.woff2)
+/public/fonts/zpix.woff2

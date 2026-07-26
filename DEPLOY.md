@@ -20,7 +20,19 @@
    HTTPS + 域名
 ```
 
-静态站常驻内存主要来自 Nginx，通常远低于 100 MiB。2 GiB 内存足够，200 Mbps 带宽也足够个人站使用；图片较多时仍建议接入云厂商 CDN。
+静态站常驻内存主要来自 Nginx，通常远低于 100 MiB。2 GiB 内存足够，200 Mbps 带宽也足够个人站使用。
+
+**当前实测容量**（每次发布前用第七节的命令复核）：
+
+| 指标 | 实测 |
+| --- | --- |
+| `out/` 总体积 | 约 3.2 MB |
+| 首页首次访问传输量（未压缩） | 约 1.42 MB |
+| 200 Mbps 下的冷访问承载 | 约 17 次/秒（回访命中缓存后高一到两个数量级） |
+| Nginx 常驻内存 | < 100 MiB |
+| 磁盘占用（保留 5 个版本 + 日志） | < 1 GiB，远低于 40 GiB |
+
+所有动画与天文计算都在访客浏览器里运行，服务器只负责发送静态文件——**扩容与否只取决于带宽，不取决于站点特效的复杂度**。
 
 ## 一、本地构建
 
@@ -48,7 +60,11 @@ out/projects/index.html
 out/notes/index.html
 out/contact/index.html
 out/archive/index.html
+out/404.html
 out/og.png
+out/robots.txt
+out/sitemap.xml
+out/fonts/zpix.woff2
 ```
 
 不要把源码、`node_modules`、`.env` 或 `.git` 上传到网站目录，只上传 `out/` 内的文件。
@@ -95,8 +111,10 @@ mkdir -p "/var/www/nineu/releases/$RELEASE"
 从本地上传 `out/`。可以使用 WinSCP/SFTP，也可以在 WSL、Git Bash 或 CI 中使用 rsync：
 
 ```bash
-rsync -az --delete out/ deploy@YOUR_SERVER_IP:/var/www/nineu/releases/20260726T120000Z/
+rsync -az --delete --chmod=D755,F644 out/ deploy@YOUR_SERVER_IP:/var/www/nineu/releases/20260726T120000Z/
 ```
+
+`--chmod=D755,F644` 确保从 Windows（WSL/Git Bash）上传时权限位可控，避免出现 www-data 读不到（600）或权限过宽（777）的文件。
 
 上传后在服务器检查并原子切换：
 
@@ -106,9 +124,11 @@ RELEASE=20260726T120000Z
 TARGET="$BASE/releases/$RELEASE"
 
 test -s "$TARGET/index.html"
-ln -s "$TARGET" "$BASE/.current-$RELEASE"
+ln -sfn "$TARGET" "$BASE/.current-$RELEASE"
 mv -Tf "$BASE/.current-$RELEASE" "$BASE/current"
 ```
+
+`ln -sfn` 在上次发布中断残留同名临时链接时也能继续，不会报错中断。
 
 `current` 与 `releases` 必须在同一文件系统上。不要直接覆盖正在提供服务的目录。
 
@@ -174,15 +194,45 @@ BASE=/var/www/nineu
 OLD_RELEASE=20260725T090000Z
 
 test -s "$BASE/releases/$OLD_RELEASE/index.html"
-ln -s "$BASE/releases/$OLD_RELEASE" "$BASE/.rollback-$OLD_RELEASE"
+ln -sfn "$BASE/releases/$OLD_RELEASE" "$BASE/.rollback-$OLD_RELEASE"
 mv -Tf "$BASE/.rollback-$OLD_RELEASE" "$BASE/current"
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-清理旧版本前，先用 `realpath /var/www/nineu/current` 确认当前版本，永远不要删除它；删除目标必须验证位于 `/var/www/nineu/releases/` 下。
+清理旧版本前，先用 `realpath /var/www/nineu/current` 确认当前版本，永远不要删除它；删除目标必须验证位于 `/var/www/nineu/releases/` 下。只保留最近 5 个版本的安全清理命令：
+
+```bash
+cd /var/www/nineu/releases && ls -1t | tail -n +6 | grep -vx "$(basename "$(realpath ../current)")" | xargs -r rm -rf --
+```
 
 ## 七、上线验收
+
+### 7.1 本地预检（上传之前做，最便宜的一道关）
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build:static && node --test tests/rendered-html.test.mjs
+```
+
+三条全绿后测量首载体积（与第一节的容量表核对，异常增长说明混入了未压缩资产）：
+
+```bash
+node -e "const fs=require('fs');const h=fs.readFileSync('out/index.html','utf8');const r=new Set();for(const m of h.matchAll(/(?:src|href)=\"([^\"]+)\"/g)){const u=m[1];if(u.startsWith('/')&&!u.startsWith('//'))r.add(u.split('?')[0]);}let t=fs.statSync('out/index.html').size;for(const p of r){try{t+=fs.statSync('out'+p).size}catch(e){}}console.log((t/1048576).toFixed(2)+' MB')"
+```
+
+再起本地静态服务，按真实产物走一遍（不是看 dev）：
+
+```bash
+npx http-server out -p 8123 --silent
+```
+
+至少确认：首页星图可拖拽、点击行星的进近转场能落到内页、控制台能进档案、
+404 正常、1440/768/390 三档宽度无文字重叠或溢出。详细走查矩阵见
+[AUTOPILOT.md](./AUTOPILOT.md) 第十一节。
+
+### 7.2 服务器验收
 
 ```bash
 sudo nginx -t
@@ -208,3 +258,30 @@ df -h
 ## 八、备案与页脚
 
 你已经完成备案。正式上线前，把备案号补到站点页脚，并链接至工信部备案管理系统。若服务器在中国大陆，还需按云厂商要求完成公安联网备案或其他当地要求。
+
+## 九、可选性能调优
+
+以下都不是上线必需，站点变慢或流量上涨时再做。
+
+在 `/etc/nginx/nginx.conf` 的 `events`/`http` 块中：
+
+```nginx
+events {
+    worker_connections 2048;   # Ubuntu 默认 768，静态站可放宽
+}
+
+http {
+    open_file_cache max=2000 inactive=30s;
+    open_file_cache_valid 60s;
+}
+```
+
+想进一步压缩文本资源，可安装 Brotli 模块（比 gzip 再省 15-20%）：
+
+```bash
+sudo apt install -y libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static
+```
+
+然后在站点配置中加 `brotli on; brotli_comp_level 5; brotli_static on;`，`brotli_types` 与 `gzip_types` 保持一致。
+
+防止单个 IP 拖满 200 Mbps 带宽，可在 `http` 块加 `limit_conn_zone $binary_remote_addr zone=perip:10m;`，站点 `server` 块加 `limit_conn perip 30;`。

@@ -19,7 +19,15 @@ export default function SignalNotice({
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (window.sessionStorage.getItem(storageKey) === "dismissed") {
+    // sessionStorage throws when the browser blocks all storage; treat that
+    // as "not dismissed" instead of letting the whole tree crash.
+    let stored: string | null = null;
+    try {
+      stored = window.sessionStorage.getItem(storageKey);
+    } catch {
+      stored = null;
+    }
+    if (stored === "dismissed") {
       return;
     }
 
@@ -33,12 +41,13 @@ export default function SignalNotice({
       hideTimers.add(hideTimer);
     };
 
-    const initialTimer = window.setTimeout(reveal, 1450);
-    const cycleTimer = window.setInterval(reveal, 30000);
+    // Shown once per visit, after the page's own landing choreography has
+    // finished talking. It used to re-fire every 30s for the whole session —
+    // a panel that says the same thing forever is just an interruption.
+    const initialTimer = window.setTimeout(reveal, 2600);
 
     return () => {
       window.clearTimeout(initialTimer);
-      window.clearInterval(cycleTimer);
       hideTimers.forEach((timer) => window.clearTimeout(timer));
     };
   }, [storageKey]);
@@ -46,7 +55,11 @@ export default function SignalNotice({
   const dismiss = () => {
     setVisible(false);
     setDismissed(true);
-    window.sessionStorage.setItem(storageKey, "dismissed");
+    try {
+      window.sessionStorage.setItem(storageKey, "dismissed");
+    } catch {
+      // Storage unavailable — the notice simply reappears next session.
+    }
   };
 
   if (dismissed) return null;
