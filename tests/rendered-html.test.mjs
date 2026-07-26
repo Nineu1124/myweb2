@@ -8,6 +8,7 @@ const routes = [
   ["about/index.html", "ABOUT"],
   ["projects/index.html", "PROJECTS"],
   ["notes/index.html", "NOTES"],
+  ["notes/how-this-ship-was-built/index.html", "这艘船是怎么造出来的"],
   ["contact/index.html", "CONTACT"],
   ["archive/index.html", "WORLD DIRECTORY"],
 ];
@@ -40,6 +41,32 @@ test("exports every public route as standalone HTML", async () => {
   await access(outputUrl("archive-fog-v2.webp"));
   await access(outputUrl("archive-chess-v2.webp"));
   await access(outputUrl("404.html"));
+});
+
+test("notes index links its published entry, and the entry is a real article", async () => {
+  const index = await readFile(outputUrl("notes/index.html"), "utf8");
+  // The published row must be a real link, not an arrow that goes nowhere.
+  assert.match(index, /href="\/notes\/how-this-ship-was-built\/?"/);
+  assert.match(index, /2026\.07\.27/);
+
+  const article = await readFile(outputUrl("notes/how-this-ship-was-built/index.html"), "utf8");
+  const text = article.replace(/<[^>]+>/g, " ");
+  // Figures quoted in the piece have to match what the build actually produces.
+  // The subset size is self-referential — writing this article grew it — so the
+  // number in the copy is checked against the real artefact, not trusted.
+  const { statSync } = await import("node:fs");
+  const subsetBytes = statSync(new URL("out/fonts/zpix.woff2", root)).size;
+  assert.match(text, new RegExp(subsetBytes.toLocaleString("en-US")));
+  assert.match(text, /838,668/);
+  assert.match(text, /245,960/);
+  assert.match(text, /39,738/);
+  assert.ok(text.length > 3000, `article body looks too short: ${text.length}`);
+
+  // Back-link points at the section, not the orbital index.
+  assert.match(article, /href="\/notes\/?"/);
+
+  const sitemap = await readFile(outputUrl("sitemap.xml"), "utf8");
+  assert.match(sitemap, /notes\/how-this-ship-was-built\//);
 });
 
 test("home export contains the brand, navigation and public links", async () => {

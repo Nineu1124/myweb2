@@ -976,6 +976,28 @@
   line-height: 1.75;
 }
 
+/* Long (CJK) hero titles. The default hero size assumes one short English word;
+   at 1440 a 10-character title broke 4 / 5 / 1 in the 457px title column — a
+   single stranded character. Dropping to 72px and balancing gives 5 / 5.
+   id + class so it outranks the base rule wherever that lives. */
+#section-title.is-long-title {
+  font-size: clamp(30px, 5vw, 72px);
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+/* A published entry is the whole row, so the hit target is the row rather than a
+   "read more" at the end of it. Channels stay <article> and keep no arrow. */
+.section-content .note-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-content .note-row-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
 .section-content .note-arrow {
   display: grid;
   width: 42px;
