@@ -103,7 +103,13 @@
 
 .flight-heading {
   position: absolute;
-  top: 5.4%;
+  /* Percentage of .scene-camera, which is ~1.19x the viewport and centred on it,
+     so the top ~9.5% of the camera is always cropped above the fold. At 5.4% the
+     readout's first line ("天球 // …° · 地点") sat entirely outside the viewport at
+     every height measured (-40px at 1008 tall, -45px at 800) — half a live
+     instrument permanently unreadable. 12% clears the crop from 633px to 1440px
+     tall with margin to spare. */
+  top: 12%;
   left: 50%;
   z-index: 8;
   display: grid;
@@ -2486,9 +2492,14 @@
 }
 
 @media (min-width: 801px) {
+  /* Every .cockpit-hud sizing rule in this file is a FLOOR, not a cap — see the
+     note in home.css. A fixed `height` cannot grow for its own content, so once
+     the ship-log row joined .hud-left the left and right columns spilled out the
+     bottom onto .micro-footer and printed through it. The box is anchored by
+     `bottom`, so any extra height grows upward, away from the footer. */
   .cockpit-hud {
     bottom: 46px;
-    height: clamp(230px, 24vh, 310px);
+    min-height: clamp(230px, 24vh, 310px);
   }
 
   .hud-left,
@@ -2587,7 +2598,7 @@
 @media (max-height: 820px) and (min-width: 801px) {
   .cockpit-hud {
     bottom: 36px;
-    height: 224px;
+    min-height: 224px;
   }
 
   .hud-spine {
@@ -2949,7 +2960,7 @@
     bottom: 35px;
     left: clamp(34px, 3.9vw, 78px);
     grid-template-columns: minmax(0, 1fr) var(--console-size) minmax(0, 1fr);
-    height: clamp(244px, 25vh, 326px);
+    min-height: clamp(244px, 25vh, 326px);
   }
 
   .hud-left,
@@ -3283,7 +3294,7 @@
     left: 26px;
     --console-size: 224px;
     grid-template-columns: minmax(0, 1fr) var(--console-size) minmax(0, 1fr);
-    height: 226px;
+    min-height: 226px;
   }
 
   .hud-left,
@@ -3397,7 +3408,7 @@
 @media (max-height: 820px) and (min-width: 1121px) {
   .cockpit-hud {
     bottom: 31px;
-    height: 218px;
+    min-height: 218px;
   }
 
   .telemetry-deck,
