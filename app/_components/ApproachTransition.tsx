@@ -184,7 +184,17 @@ export default function ApproachTransition({
   const originX = origin ? origin.x + origin.width / 2 : window.innerWidth / 2;
   const originY = origin ? origin.y + origin.height / 2 : window.innerHeight / 2;
   const startRadius = origin ? Math.max(origin.width, origin.height) / 2 : 60;
-  const endRadius = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 4;
+  // Distance to the farthest viewport corner FROM THE JUMP ORIGIN. Half the
+  // viewport diagonal is only enough when the circle is centred, and this one
+  // is deliberately not — it opens from the planet you clicked. Using the
+  // centred figure left the far corner permanently unopened.
+  const endRadius =
+    Math.max(
+      Math.hypot(originX, originY),
+      Math.hypot(window.innerWidth - originX, originY),
+      Math.hypot(originX, window.innerHeight - originY),
+      Math.hypot(window.innerWidth - originX, window.innerHeight - originY),
+    ) + 4;
 
   const vars: CSSProperties = {
     "--ox": `${originX}px`,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LogoMark from "./_components/LogoMark";
+import LostLogNote from "./_components/LostLogNote";
 import "./styles/not-found.css";
 
 export const metadata: Metadata = {
@@ -44,6 +45,8 @@ export default function NotFound() {
           <i aria-hidden="true" />
           呼叫救援信标 → 返回母舰
         </Link>
+
+        <LostLogNote />
       </section>
 
       <p className="lost-footnote" aria-hidden="true">

@@ -77,7 +77,7 @@ export default function AccessTransitionProvider({
   useEffect(() => {
     if (phase === "idle" || phase === "routing") return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Must stay in sync with the phase choreography in app/styles/warp.css.
+    // Must stay in sync with the phase choreography in app/styles/approach.css.
     const duration = reducedMotion
       ? phase === "loading"
         ? 220
@@ -89,6 +89,11 @@ export default function AccessTransitionProvider({
           : 760;
 
     const timer = window.setTimeout(() => {
+      // Re-check the live phase: a popstate cancel can land between this
+      // timer being scheduled and firing, and advancing anyway would strand
+      // the machine in routing with no target — an absorbing state that
+      // leaves the whole site inert until reload.
+      if (phaseRef.current !== phase) return;
       if (phase === "seal") {
         setPhase("loading");
       } else if (phase === "loading") {
@@ -132,6 +137,16 @@ export default function AccessTransitionProvider({
   }, [busy]);
 
   useEffect(() => {
+    // Routing without a destination has no way to finish on its own: nothing
+    // navigates, so nothing mounts, so markTargetReady is never called. Bail
+    // out rather than leave the route layer inert forever.
+    if (phase === "routing" && !target) {
+      const escape = window.setTimeout(() => {
+        phaseRef.current = "idle";
+        setPhase("idle");
+      }, 0);
+      return () => window.clearTimeout(escape);
+    }
     if (phase !== "routing" || !target) return;
     router.push(target.href);
     // Destinations call markTargetReady on mount; this only covers the case

@@ -20,7 +20,19 @@
    HTTPS + 域名
 ```
 
-静态站常驻内存主要来自 Nginx，通常远低于 100 MiB。2 GiB 内存足够，200 Mbps 带宽也足够个人站使用；图片较多时仍建议接入云厂商 CDN。
+静态站常驻内存主要来自 Nginx，通常远低于 100 MiB。2 GiB 内存足够，200 Mbps 带宽也足够个人站使用。
+
+**当前实测容量**（每次发布前用第七节的命令复核）：
+
+| 指标 | 实测 |
+| --- | --- |
+| `out/` 总体积 | 约 3.2 MB |
+| 首页首次访问传输量（未压缩） | 约 1.42 MB |
+| 200 Mbps 下的冷访问承载 | 约 17 次/秒（回访命中缓存后高一到两个数量级） |
+| Nginx 常驻内存 | < 100 MiB |
+| 磁盘占用（保留 5 个版本 + 日志） | < 1 GiB，远低于 40 GiB |
+
+所有动画与天文计算都在访客浏览器里运行，服务器只负责发送静态文件——**扩容与否只取决于带宽，不取决于站点特效的复杂度**。
 
 ## 一、本地构建
 
@@ -195,6 +207,32 @@ cd /var/www/nineu/releases && ls -1t | tail -n +6 | grep -vx "$(basename "$(real
 ```
 
 ## 七、上线验收
+
+### 7.1 本地预检（上传之前做，最便宜的一道关）
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build:static && node --test tests/rendered-html.test.mjs
+```
+
+三条全绿后测量首载体积（与第一节的容量表核对，异常增长说明混入了未压缩资产）：
+
+```bash
+node -e "const fs=require('fs');const h=fs.readFileSync('out/index.html','utf8');const r=new Set();for(const m of h.matchAll(/(?:src|href)=\"([^\"]+)\"/g)){const u=m[1];if(u.startsWith('/')&&!u.startsWith('//'))r.add(u.split('?')[0]);}let t=fs.statSync('out/index.html').size;for(const p of r){try{t+=fs.statSync('out'+p).size}catch(e){}}console.log((t/1048576).toFixed(2)+' MB')"
+```
+
+再起本地静态服务，按真实产物走一遍（不是看 dev）：
+
+```bash
+npx http-server out -p 8123 --silent
+```
+
+至少确认：首页星图可拖拽、点击行星的进近转场能落到内页、控制台能进档案、
+404 正常、1440/768/390 三档宽度无文字重叠或溢出。详细走查矩阵见
+[AUTOPILOT.md](./AUTOPILOT.md) 第十一节。
+
+### 7.2 服务器验收
 
 ```bash
 sudo nginx -t

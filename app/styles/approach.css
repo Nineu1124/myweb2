@@ -213,6 +213,12 @@
   opacity: 0;
 }
 
+/* Hold the bar full: without this the range readout snaps back to empty on the
+   first release frame, while the readout itself is still fully opaque. */
+.approach[data-phase="release"] .approach-range i {
+  transform: scaleX(1);
+}
+
 @keyframes approach-void-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -265,26 +271,36 @@
 
 /* No travel and no streaks — the porthole is simply already open on the
    destination, then fades. The stage readout still names where you landed. */
+/* Every rule here has to outrank the phase rules above, which are (0,3,0);
+   a media query adds no weight of its own, so the earlier (0,2,0) versions of
+   these were silently ignored and the reduced-motion path still animated. */
 @media (prefers-reduced-motion: reduce) {
-  .approach .approach-void {
+  .approach[data-phase] .approach-void,
+  .approach[data-phase] .approach-readout {
     animation: none;
     opacity: 1;
   }
 
-  .approach .approach-porthole {
+  .approach[data-phase] .approach-porthole {
     animation: none;
     clip-path: none;
     opacity: 1;
   }
 
-  .approach .approach-readout {
+  .approach[data-phase] .approach-target,
+  .approach[data-phase] .approach-lock {
     animation: none;
-    opacity: 1;
+    opacity: 0;
+  }
+
+  .approach[data-phase] .approach-range i {
+    animation: none;
+    transform: scaleX(1);
   }
 
   .approach[data-phase="release"] .approach-void,
   .approach[data-phase="release"] .approach-porthole,
   .approach[data-phase="release"] .approach-readout {
-    animation: approach-handoff 120ms linear both;
+    animation: approach-handoff 100ms linear both;
   }
 }

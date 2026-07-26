@@ -4,7 +4,13 @@
 
 nineu 的个人网站。首页是一张原创宇宙星图，四颗内容星球分别进入 ABOUT、PROJECTS、NOTES 和 CONTACT，中央控制台可进入四个主题世界的档案。站点使用真实路由、纯静态导出和移动端纵向回退，不依赖数据库或服务端运行时。
 
-品牌标志「第九颗像素」：3×3 九宫格中的第九颗像素离开格子进入轨道——想法脱离网格、变成现实。这一叙事贯穿 favicon、开机序列、页面转场与分享封面。项目详情与改动记录见 [CHANGES.md](./CHANGES.md)。
+品牌标志「第九颗像素」：3×3 九宫格中的第九颗像素离开格子进入轨道——想法脱离网格、变成现实。这一叙事贯穿 favicon、开机序列与分享封面。项目详情与改动记录见 [CHANGES.md](./CHANGES.md)；自主维护流程见 [AUTOPILOT.md](./AUTOPILOT.md)。
+
+三件让这个站与众不同的事：
+
+- **真实的天空**——星图按访客所在时区的真实地方恒星时旋转，星空亮度由当地太阳高度角决定，HUD 显示真实月相。仪表上没有一个编造的数字。
+- **轨道进近转场**——页面跳转是一次降落：锁定你点击的行星 → 拉近 → 舷窗撑开 → 目的地照片以 24/96/384px 三级贴图分级解析出来，终点正是目的页自己的主视觉。
+- **航行日志**——站点记得你来过几次、去过哪些坐标，全部只写在你自己的浏览器里，可随时一键清除。
 
 ## 页面
 
@@ -23,14 +29,15 @@ nineu 的个人网站。首页是一张原创宇宙星图，四颗内容星球�
 ## 技术栈
 
 - Next.js 16 / React 19 / TypeScript
-- 静态导出：`output: "export"`
+- 静态导出：`output: "export"`——产物是纯静态文件，服务器只跑 Nginx
 - zpix 像素字体构建期自动子集化（819KB → 约 24KB）
-- CSS 渐变与原创星球视觉
-- Canvas 2D 程序化星尘与彗星
+- 零依赖天文计算（`app/_lib/sky.ts`：儒略日 / 恒星时 / 太阳高度角 / 月相）
+- Canvas 2D 程序化星尘、彗星与进近星流
+- 本地航行日志（`app/_lib/ship-log.ts`，localStorage，不上传）
 - Pointer Events 桌面拖拽 + 待机自动漂移
-- 全站统一的九宫格品牌转场与开机序列
+- 动效 token 体系（4 条语义曲线 + 5 档时长）
 - 响应式移动端内容节点
-- `prefers-reduced-motion` 低动效支持
+- `prefers-reduced-motion` 全局守卫 + 逐组件降级
 - Ubuntu 24.04 + Nginx 静态部署
 - 首页藏有一个彩蛋（提示：飞船代号）
 
@@ -73,12 +80,16 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 - 首页星球与文案：`app/_components/SpacePortfolio.tsx`
 - 内页共用框架与着陆日志：`app/_components/SectionShell.tsx`
 - 四个世界的档案数据：`app/_components/worlds.ts`
-- 世界控制台与九宫格转场：`app/_components/WorldConsole.tsx`
+- 世界控制台：`app/_components/WorldConsole.tsx`
+- 轨道进近转场：`app/_components/ApproachTransition.tsx`、`app/styles/approach.css`、
+  相位机 `app/_components/AccessTransitionProvider.tsx`、到达图映射 `app/_lib/arrival.ts`
+- 真实天空：`app/_lib/sky.ts`（数学）、`app/_components/SkyReadout.tsx`（HUD 读数）
+- 航行日志：`app/_lib/ship-log.ts`（存储）、`ShipLog.tsx`（读出）、`ShipLogMark.tsx`（打点）
 - 开机序列：`app/_components/BootSequence.tsx`
 - 操作说明层：`app/_components/InstructionOverlay.tsx`
 - 404 页：`app/not-found.tsx`
 - ABOUT / PROJECTS / NOTES / CONTACT：`app/<栏目>/page.tsx`
-- 色板和排版：`app/styles/base.css`
+- 色板、排版与动效 token：`app/styles/base.css`
 - 首页、星球、内页、特效与响应式样式：`app/styles/`
 - 品牌标志：`app/_components/LogoMark.tsx`、`public/logo-mark.svg`、`public/logo-lockup.svg`
 - 分享图：`public/og.png`（1200×630）
