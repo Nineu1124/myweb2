@@ -55,11 +55,13 @@
   will-change: transform;
 }
 
+/* The world slides with ease-in-out: it starts and ends on screen, so pure
+   deceleration would make it look like it was already moving before you asked. */
 .archive-experience.is-query-ready .archive-scene-track {
   opacity: 1;
   transition:
-    transform 920ms cubic-bezier(0.18, 0.78, 0.18, 1),
-    opacity 180ms ease;
+    transform var(--t-scene) var(--ease-in-out),
+    opacity var(--t-small) ease;
 }
 
 .archive-scene {
@@ -404,7 +406,9 @@
   clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 32px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
   opacity: 0;
   transform: translate3d(var(--archive-card-x), var(--archive-card-y), 0);
-  animation: archive-record-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  /* Waits until the world it describes is most of the way there — arriving
+     first inverted the reading order and stole focus from the scene. */
+  animation: archive-record-in var(--t-medium) var(--ease-out) 420ms forwards;
   backdrop-filter: blur(12px);
   will-change: transform;
 }
@@ -588,7 +592,10 @@
   box-shadow: 0 18px 54px rgba(0, 0, 0, 0.38);
   opacity: 0;
   transform: translate3d(var(--archive-ui-x), var(--archive-ui-y), 0);
-  animation: archive-terminal-in 480ms 110ms ease forwards;
+  animation: archive-terminal-in var(--t-medium) var(--ease-out) 540ms forwards;
+  /* Typing waits for the panel that holds it; the shared .terminal-type delay
+     assumes the panel is already in place. */
+  --terminal-type-offset: 660ms;
   backdrop-filter: blur(9px);
 }
 

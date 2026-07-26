@@ -9,8 +9,6 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import type { AccessTransitionPhase } from "./AccessTransitionContext";
-import NineuEmblem from "./NineuEmblem";
 import { WORLDS, getWorld, type WorldId } from "./worlds";
 
 type WorldConsoleProps = {
@@ -524,68 +522,5 @@ export function WorldConsole({
         </p>
       </div>
     </section>
-  );
-}
-
-export function HoneycombTransition({
-  phase,
-  worldId,
-}: {
-  phase: AccessTransitionPhase;
-  worldId: WorldId;
-}) {
-  const world = getWorld(worldId);
-  if (phase === "idle") return null;
-
-  return (
-    <div
-      className="honeycomb-transition"
-      data-phase={phase}
-      style={{ "--world-accent": world.accent } as CSSProperties}
-      role="status"
-      aria-live="assertive"
-      aria-label={`正在接入${world.name}`}
-    >
-      <div className="access-void" aria-hidden="true">
-        <span className="access-binary" />
-        <span className="access-scan" />
-      </div>
-
-      <div className="access-loader">
-        <NineuEmblem variant="loader" />
-        <strong>{world.name}</strong>
-        <p>[LOADING] → ACCESS ARCHIVE SYSTEM…</p>
-        <span className="loader-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
-        <small>N-1124 // IDEA · BUILD · SHIP · REALITY</small>
-      </div>
-
-      <HexField />
-    </div>
-  );
-}
-
-function HexField() {
-  const rows = 10;
-  const columns = 18;
-
-  return (
-    <div className="hex-field" aria-hidden="true">
-      {Array.from({ length: rows }, (_, row) => (
-        <span className="hex-row" key={row}>
-          {Array.from({ length: columns }, (_, column) => {
-            const distance =
-              Math.abs(column - (columns - 1) / 2) * 13 +
-              Math.abs(row - (rows - 1) / 2) * 24;
-            return (
-              <i
-                className="hex-cell"
-                key={column}
-                style={{ "--hex-delay": `${Math.round(distance)}ms` } as CSSProperties}
-              />
-            );
-          })}
-        </span>
-      ))}
-    </div>
   );
 }

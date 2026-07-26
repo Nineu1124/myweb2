@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { BUILD_DATE_DOT } from "../_lib/build-info";
+import RouteReady from "./RouteReady";
+import ShipLogMark from "./ShipLogMark";
 import SignalNotice from "./SignalNotice";
 
 type SectionTone = "about" | "projects" | "notes" | "contact";
@@ -28,6 +31,7 @@ type SectionConfig = {
   noticeTitle: string;
   noticeMessage: string;
   noticeCode: string;
+  landing: string[];
 };
 
 const SECTIONS: Record<SectionTone, SectionConfig> = {
@@ -36,7 +40,7 @@ const SECTIONS: Record<SectionTone, SectionConfig> = {
     title: "ABOUT",
     index: "N-01",
     image: "/nineu-archive-operator.webp",
-    imageAlt: "站在轨道观测站中的探索者占位视觉",
+    imageAlt: "站在轨道观测站中的像素风探索者插画",
     imagePosition: "38% center",
     channel: "IDENTITY / ORIGIN",
     coordinate: "112.4 / PERSONA",
@@ -44,15 +48,20 @@ const SECTIONS: Record<SectionTone, SectionConfig> = {
     contentLabel: "PERSONAL SIGNAL",
     contentTitle: "身份、轨迹与构建工具",
     noticeTitle: "IDENTITY TRACE FOUND",
-    noticeMessage: "检测到一条尚未完成的个人轨迹。真实履历可随时接入当前节点。",
+    noticeMessage: "身份信标校验通过。本节点记录舰长的轨迹、能力图谱与当前航向。",
     noticeCode: "SYS-N01",
+    landing: [
+      "> land /world/horizon --pad N-01",
+      "[ok] 大气层进入完成 // 视野清晰",
+      "$ open profile.node",
+    ],
   },
   projects: {
     href: "/projects/",
     title: "PROJECTS",
     index: "N-02",
     image: "/archive-fog-v2.webp",
-    imageAlt: "雾中环形工程设施占位视觉",
+    imageAlt: "雾中环形工程设施的像素风插画",
     imagePosition: "43% center",
     channel: "PROTOTYPE / OUTPUT",
     coordinate: "204.8 / BUILDLAB",
@@ -60,15 +69,20 @@ const SECTIONS: Record<SectionTone, SectionConfig> = {
     contentLabel: "SELECTED OUTPUT",
     contentTitle: "从想法到可以体验的作品",
     noticeTitle: "BUILD QUEUE ONLINE",
-    noticeMessage: "原型舱已连接。项目截图、演示地址与源码可按节点逐步替换。",
+    noticeMessage: "原型舱已连接。首个入坞作品：本站 nineuu.xyz，源码公开可查。",
     noticeCode: "SYS-N02",
+    landing: [
+      "> land /world/fog --pad N-02",
+      "[ok] 穿越迷雾 // 原型舱在望",
+      "$ open build.bay",
+    ],
   },
   notes: {
     href: "/notes/",
     title: "NOTES",
     index: "N-03",
     image: "/archive-soup-v2.webp",
-    imageAlt: "蓝色知识引擎与轨道装置占位视觉",
+    imageAlt: "蓝色知识引擎与轨道装置的像素风插画",
     imagePosition: "42% center",
     channel: "ARCHIVE / MEMORY",
     coordinate: "088.6 / SIGNAL",
@@ -76,15 +90,20 @@ const SECTIONS: Record<SectionTone, SectionConfig> = {
     contentLabel: "SIGNAL ARCHIVE",
     contentTitle: "保存过程，也保存未完成的念头",
     noticeTitle: "NEW FRAGMENT DETECTED",
-    noticeMessage: "记忆缓存正在等待第一篇正式记录。草稿频道保持开放。",
+    noticeMessage: "记忆缓存在线。首篇航行记录正在撰写，草稿频道保持开放。",
     noticeCode: "SYS-N03",
+    landing: [
+      "> land /world/soup --pad N-03",
+      "[ok] 灵感浓度检测 // 92%",
+      "$ open idea.archive",
+    ],
   },
   contact: {
     href: "/contact/",
     title: "CONTACT",
     index: "N-04",
     image: "/archive-chess-v2.webp",
-    imageAlt: "两位探索者在紫色星际装置前建立连接的占位视觉",
+    imageAlt: "两位探索者在紫色星际装置前建立连接的像素风插画",
     imagePosition: "38% center",
     channel: "UPLINK / RENDEZVOUS",
     coordinate: "024.7 / NETWORK",
@@ -92,8 +111,13 @@ const SECTIONS: Record<SectionTone, SectionConfig> = {
     contentLabel: "OPEN CHANNEL",
     contentTitle: "让一次对话成为下一段航程",
     noticeTitle: "INCOMING CHANNEL",
-    noticeMessage: "公共通信链路在线。GitHub 已接入，其余联系方式等待授权。",
+    noticeMessage: "公共通信链路在线。GitHub 信道全时开放，欢迎建立连接。",
     noticeCode: "SYS-N04",
+    landing: [
+      "> land /world/chess --pad N-04",
+      "[ok] 对接完成 // 信道开放",
+      "$ open uplink.channel",
+    ],
   },
 };
 
@@ -121,10 +145,13 @@ export default function SectionShell({
   return (
     <main
       id="main-content"
+      tabIndex={-1}
       className={`section-page section-${tone}`}
       style={sectionStyle}
       data-section={tone}
     >
+      <RouteReady />
+      <ShipLogMark port={tone} />
       <a className="skip-link" href="#section-content">
         跳到正文
       </a>
@@ -168,7 +195,7 @@ export default function SectionShell({
           <span className="section-media-grid" aria-hidden="true" />
           <span className="section-media-scan" aria-hidden="true" />
           <figcaption>
-            <span>{index} / VISUAL PLACEHOLDER</span>
+            <span>{index} / FIELD CAPTURE</span>
             <span>FRAME 1124-A</span>
           </figcaption>
           <div className="section-frame-data" aria-hidden="true">
@@ -186,6 +213,14 @@ export default function SectionShell({
           <div className="section-channel">
             <span><i aria-hidden="true" /> {config.state}</span>
             <span>{config.channel}</span>
+          </div>
+
+          <div className="section-landing terminal-type" aria-hidden="true">
+            {config.landing.map((line, lineIndex) => (
+              <span key={line} style={{ "--line-index": lineIndex } as CSSProperties}>
+                {line}
+              </span>
+            ))}
           </div>
 
           <div className="section-title-block">
@@ -210,7 +245,7 @@ export default function SectionShell({
             </div>
             <div>
               <dt>SYNC</dt>
-              <dd>2026.07.26</dd>
+              <dd>{BUILD_DATE_DOT}</dd>
             </div>
           </dl>
 
@@ -251,7 +286,7 @@ export default function SectionShell({
         <span>NINEU / PERSONAL SPACE / {index}</span>
         <div>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
-            ICP 备案号 / 待补充 ↗
+            ICP 备案 ↗
           </a>
           <a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">
             GITHUB ↗

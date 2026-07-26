@@ -1,3 +1,5 @@
+import { BUILD_DATE_DOT } from "../_lib/build-info";
+
 export type WorldId = "soup" | "horizon" | "fog" | "chess";
 
 export type WorldLink = {
@@ -46,7 +48,7 @@ export const WORLDS: readonly WorldRecord[] = [
     detail:
       "这里保存技术笔记、设计推演与仍在生长的念头。每一条记录都从“如果……”开始，最后落到可以动手验证的下一步。",
     metric: "IDEA DENSITY 92%",
-    date: "2026.07.26",
+    date: BUILD_DATE_DOT,
     accent: "#38d8ff",
     accentRgb: "56, 216, 255",
     glyph: "✦",
@@ -82,7 +84,7 @@ export const WORLDS: readonly WorldRecord[] = [
     detail:
       "个人介绍、履历与技术栈组成一张动态航图。比起罗列标签，我更在意如何学习、如何取舍，以及怎样把复杂问题拆成清晰行动。",
     metric: "TRAJECTORY 08.4 AU",
-    date: "2026.07.26",
+    date: BUILD_DATE_DOT,
     accent: "#67e7c5",
     accentRgb: "103, 231, 197",
     glyph: "◉",
@@ -118,7 +120,7 @@ export const WORLDS: readonly WorldRecord[] = [
     detail:
       "项目、实验与未完成作品的档案室。保留问题、过程、失败和迭代，因为真正有价值的结果，往往来自穿过迷雾之后留下的方法。",
     metric: "PROTOTYPE SYNC 76%",
-    date: "2026.07.26",
+    date: BUILD_DATE_DOT,
     accent: "#f0c85a",
     accentRgb: "240, 200, 90",
     glyph: "⌬",
@@ -154,7 +156,7 @@ export const WORLDS: readonly WorldRecord[] = [
     detail:
       "邮箱、社交账号与协作入口在这里汇合。欢迎带着问题、想法或一个尚未命名的计划来找我，我们可以一起判断下一步。",
     metric: "LINK STATUS ONLINE",
-    date: "2026.07.26",
+    date: BUILD_DATE_DOT,
     accent: "#ff5fa8",
     accentRgb: "255, 95, 168",
     glyph: "◇",

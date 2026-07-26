@@ -48,7 +48,11 @@ out/projects/index.html
 out/notes/index.html
 out/contact/index.html
 out/archive/index.html
+out/404.html
 out/og.png
+out/robots.txt
+out/sitemap.xml
+out/fonts/zpix.woff2
 ```
 
 不要把源码、`node_modules`、`.env` 或 `.git` 上传到网站目录，只上传 `out/` 内的文件。
@@ -95,8 +99,10 @@ mkdir -p "/var/www/nineu/releases/$RELEASE"
 从本地上传 `out/`。可以使用 WinSCP/SFTP，也可以在 WSL、Git Bash 或 CI 中使用 rsync：
 
 ```bash
-rsync -az --delete out/ deploy@YOUR_SERVER_IP:/var/www/nineu/releases/20260726T120000Z/
+rsync -az --delete --chmod=D755,F644 out/ deploy@YOUR_SERVER_IP:/var/www/nineu/releases/20260726T120000Z/
 ```
+
+`--chmod=D755,F644` 确保从 Windows（WSL/Git Bash）上传时权限位可控，避免出现 www-data 读不到（600）或权限过宽（777）的文件。
 
 上传后在服务器检查并原子切换：
 
@@ -106,9 +112,11 @@ RELEASE=20260726T120000Z
 TARGET="$BASE/releases/$RELEASE"
 
 test -s "$TARGET/index.html"
-ln -s "$TARGET" "$BASE/.current-$RELEASE"
+ln -sfn "$TARGET" "$BASE/.current-$RELEASE"
 mv -Tf "$BASE/.current-$RELEASE" "$BASE/current"
 ```
+
+`ln -sfn` 在上次发布中断残留同名临时链接时也能继续，不会报错中断。
 
 `current` 与 `releases` 必须在同一文件系统上。不要直接覆盖正在提供服务的目录。
 
@@ -174,13 +182,17 @@ BASE=/var/www/nineu
 OLD_RELEASE=20260725T090000Z
 
 test -s "$BASE/releases/$OLD_RELEASE/index.html"
-ln -s "$BASE/releases/$OLD_RELEASE" "$BASE/.rollback-$OLD_RELEASE"
+ln -sfn "$BASE/releases/$OLD_RELEASE" "$BASE/.rollback-$OLD_RELEASE"
 mv -Tf "$BASE/.rollback-$OLD_RELEASE" "$BASE/current"
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-清理旧版本前，先用 `realpath /var/www/nineu/current` 确认当前版本，永远不要删除它；删除目标必须验证位于 `/var/www/nineu/releases/` 下。
+清理旧版本前，先用 `realpath /var/www/nineu/current` 确认当前版本，永远不要删除它；删除目标必须验证位于 `/var/www/nineu/releases/` 下。只保留最近 5 个版本的安全清理命令：
+
+```bash
+cd /var/www/nineu/releases && ls -1t | tail -n +6 | grep -vx "$(basename "$(realpath ../current)")" | xargs -r rm -rf --
+```
 
 ## 七、上线验收
 
@@ -208,3 +220,30 @@ df -h
 ## 八、备案与页脚
 
 你已经完成备案。正式上线前，把备案号补到站点页脚，并链接至工信部备案管理系统。若服务器在中国大陆，还需按云厂商要求完成公安联网备案或其他当地要求。
+
+## 九、可选性能调优
+
+以下都不是上线必需，站点变慢或流量上涨时再做。
+
+在 `/etc/nginx/nginx.conf` 的 `events`/`http` 块中：
+
+```nginx
+events {
+    worker_connections 2048;   # Ubuntu 默认 768，静态站可放宽
+}
+
+http {
+    open_file_cache max=2000 inactive=30s;
+    open_file_cache_valid 60s;
+}
+```
+
+想进一步压缩文本资源，可安装 Brotli 模块（比 gzip 再省 15-20%）：
+
+```bash
+sudo apt install -y libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static
+```
+
+然后在站点配置中加 `brotli on; brotli_comp_level 5; brotli_static on;`，`brotli_types` 与 `gzip_types` 保持一致。
+
+防止单个 IP 拖满 200 Mbps 带宽，可在 `http` 块加 `limit_conn_zone $binary_remote_addr zone=perip:10m;`，站点 `server` 块加 `limit_conn perip 30;`。

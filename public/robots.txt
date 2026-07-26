@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# Next.js 静态导出附带的 RSC 文本载荷，无需被收录
+Disallow: /*.txt$
+
+Sitemap: https://nineuu.xyz/sitemap.xml

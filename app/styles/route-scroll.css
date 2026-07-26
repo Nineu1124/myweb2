@@ -8,7 +8,9 @@
   html:has(.section-page),
   body:has(.section-page),
   html:has(.archive-experience),
-  body:has(.archive-experience) {
+  body:has(.archive-experience),
+  html:has(.lost-space),
+  body:has(.lost-space) {
     width: 100%;
     height: auto;
     min-height: 100%;
