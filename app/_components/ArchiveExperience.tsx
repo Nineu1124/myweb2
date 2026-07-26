@@ -349,8 +349,16 @@ export default function ArchiveExperience() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    // Lock both elements, not just body. route-scroll.css gives
+    // `html:has(.archive-experience)` overflow-y:auto on this route, which makes
+    // the root element the scroll container — and once the root is not `visible`,
+    // body's overflow no longer propagates to the viewport, so locking body alone
+    // does nothing. Harmless where body is still the propagation source.
+    const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40);
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -363,6 +371,7 @@ export default function ArchiveExperience() {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousRootOverflow;
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
     };

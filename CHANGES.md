@@ -190,6 +190,35 @@ out/               构建产物（gitignore，上传这个目录部署）
   溢出部分正好吃掉整条 12px gap，引号与首字「写」贴死。列宽改 43px（恢复桌面 70/78≈0.9 的比例），
   实测间距回到 10px。
 
+**对抗验证与返工**：按手册第九节第 3 步，对上述改动跑了一轮 3 维度 reviewer
+（层叠正确性 / 滚动与可访问性 / 视觉与预算）+ 对每条 high 逐条 adversarial refute。
+6 条 high 里 3 条被驳倒（与本轮改动无关或不可能发生），**4 条未被驳倒且全部属实**，
+当轮返工修完：
+
+- **scroll-cue 是第四处两文件杂交**。前面修了 `.archive-experience` / `.archive-visual` /
+  `.archive-stage` 三个选择器，漏了 `.archive-scroll-cue`：archive-grid.css 要它
+  absolute 随第一屏滚走，本文件又改回 fixed + bottom，于是 top 与 bottom 同时非 auto、
+  height 被 UA 反解成 8px（1440×1200 下正好 0px），10px 的字撑破自己的行；
+  更糟的是它就此钉死在视口上，滚到底时「SCROLL TO EXPLORE」还挂在深潜层文字上，
+  一句已经不成立的指示。改回 absolute 后高度回到自然的 10px，也随第一屏滚走。
+- **固定 HUD 没有底色**。单屏模型时代 HUD 背后永远是固定背景板，改成滚动叙事后
+  两屏内容从裸字下穿过：390×844 实测 `nineu` 压 `NOTE FRAGMENTS`、`MENU` 压 `MEMORY / LOG`。
+  给 `.archive-topbar` 全宽度加渐变 scrim，`.archive-statusbar` 只在桌面加
+  （移动端本就有 dock 底色）。**只用渐变不用 backdrop-filter**——常驻层禁用项。
+- **短视口带的碰撞**。`min-width:721px` 且 `max-height:680px`（实测 1280×633 的
+  1920×1080@150%、1366×657 的 1366×768，都是常见配置，且不在手册规定的三档内）：
+  舞台 720px 下限高过视口，把 `bottom:38px` 的终端推进固定 statusbar 的带里，
+  statusbar 文字直接画在终端日志上。由 statusbar 的 scrim 一并解决。
+- **目录浮层在移动端锁不住背景滚动**。组件只设 `body.style.overflow='hidden'`；
+  桌面上 html 是 visible、body 的 overflow 会传播到视口所以有效，但本路由被
+  route-scroll.css 的 `html:has(.archive-experience){overflow-y:auto}` 命中，
+  根元素成了滚动容器，body 的 overflow 不再传播，锁完全失效——
+  同样是页面真能滚之后才暴露。改为同时锁根元素与 body。
+
+返工后回归：**五档视口**（1280×633 / 1366×657 / 1440×900 / 768×1024 / 390×844）
+× 每档 5 个滚动位置，同层文字重叠全部为 0；跨层项只剩 topbar 与
+archive-telemetry 两类，均已实测判定为「不透明遮盖」与「背景层在正文之下」（见台账 X-03/X-04）。
+
 **未修复项**见 `qa/DEFECTS.md` 的 O-01：`html` 上的 `scrollbar-gutter: stable` 在
 `overflow: hidden` 下按规范并不预留槽位，所以三处锁滚动生效时整页横跳 15px。
 属先于本班存在的全站问题，且三处锁都发生在近全屏遮罩之下，定级中低，按「提案后动手」排到下一轮首项。

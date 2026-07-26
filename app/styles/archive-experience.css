@@ -662,8 +662,17 @@
 }
 
 .archive-scroll-cue {
-  position: fixed;
-  bottom: clamp(88px, 9vh, 118px);
+  /* Belongs to screen one and scrolls away with it — archive-grid.css:78 says so
+     (`position: absolute; top: calc(100svh - …); bottom: auto`) and this file used
+     to override it back to `fixed` + `bottom`. That left top AND bottom both set
+     on a height:auto box, so the UA solved the height instead: 8px at 1440x900,
+     3.8px at 768x1024, exactly 0 at 1440x1200, with the 10px label overflowing its
+     own row. It also parked "SCROLL TO EXPLORE" over the deep-dive forever — an
+     instruction that is false the moment you have scrolled, and the fourth
+     instance of the same two-file collision this file already lost three times. */
+  position: absolute;
+  top: calc(100svh - clamp(96px, 9vh, 118px));
+  bottom: auto;
   left: 50%;
   z-index: 18;
   display: grid;
@@ -778,6 +787,47 @@
   color: rgba(205, 222, 232, 0.56);
   font: 400 clamp(10px, 0.58vw, 12px)/1.2 var(--font-mono, monospace);
   letter-spacing: 0.1em;
+}
+
+/* The desktop HUD is bare text over what used to be a single fixed screen. Now
+   that two screens scroll underneath it, stage and deep-dive copy runs straight
+   through it — worst at viewport heights under 720px, where the stage's 720px
+   floor pushes .archive-terminal down into the statusbar band (measured
+   text-on-text at 1280x633 and 1366x657, both ordinary 1080p/768p laptops once
+   Windows scaling is applied). The mobile docks already solve this with an
+   opaque bar; give the desktop bars the same scrim. Gradient only — no
+   backdrop-filter, which is on the banned list for persistent layers. */
+/* The topbar is bare text at every width and it is the one piece of chrome that
+   must stay pinned (it owns the back link and the directory). Measured text-on-
+   text without this: "nineu" through "NOTE FRAGMENTS" and "MENU" through
+   "MEMORY / LOG" at 390x844, and the same class of hit at 1280x633. */
+.archive-topbar::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * clamp(28px, 3.2vw, 58px) - 10px);
+  right: calc(-1 * clamp(34px, 4.5vw, 86px));
+  bottom: -26px;
+  left: calc(-1 * clamp(34px, 4.5vw, 86px));
+  z-index: -1;
+  background: linear-gradient(180deg, #03040b 0 54%, rgba(3, 4, 11, 0.74) 79%, transparent);
+  pointer-events: none;
+}
+
+/* The bottom bar only needs one on desktop — the mobile block below already
+   docks it as an opaque bar. Gradient only: backdrop-filter is on the banned
+   list for persistent layers. */
+@media (min-width: 721px) and (hover: hover) {
+  .archive-statusbar::before {
+    content: "";
+    position: absolute;
+    top: -26px;
+    right: calc(-1 * clamp(34px, 4.5vw, 86px));
+    bottom: -20px;
+    left: calc(-1 * clamp(34px, 4.5vw, 86px));
+    z-index: -1;
+    background: linear-gradient(0deg, #03040b 0 54%, rgba(3, 4, 11, 0.74) 79%, transparent);
+    pointer-events: none;
+  }
 }
 
 .archive-statusbar > span:nth-child(2) {
