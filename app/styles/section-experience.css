@@ -1014,6 +1014,10 @@
   color: rgba(234, 242, 252, 0.88);
   font-size: clamp(19px, 2vw, 30px);
   line-height: 1.65;
+  /* 27 CJK characters against this measure broke 25 + 2 at 768px — a two-character
+     orphan line, which the walkthrough standard counts as a wrap failure. Balanced
+     it is 14 + 13. Browsers without support just wrap as before. */
+  text-wrap: balance;
 }
 
 .section-content .contact-stack {
