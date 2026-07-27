@@ -429,8 +429,13 @@ function useLocalClock() {
 function SteadyDigits({ value, className }: { value: string; className?: string }) {
   return (
     <span className={`steady-digits${className ? ` ${className}` : ""}`} aria-hidden="true">
+      {/* Only the glyphs genuinely narrower than a digit get the narrow cell.
+          Measured in zpix as a ratio of 1ch: ":" 0.714, "." 0.571 — but "/" and
+          "-" are 1.000, exactly a digit's advance. Feeding those two through the
+          0.62ch cell squeezed them to 62% of the room they need, and the date
+          readout's "/" collided with the digits on both sides. */}
       {value.split("").map((glyph, index) => (
-        <i key={index} data-sep={/[:/.-]/.test(glyph) ? "true" : undefined}>
+        <i key={index} data-sep={/[:.]/.test(glyph) ? "true" : undefined}>
           {glyph}
         </i>
       ))}

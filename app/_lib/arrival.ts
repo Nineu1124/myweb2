@@ -14,6 +14,10 @@ export const ARRIVALS: Record<string, Arrival> = {
   "/projects/": { art: "/archive-fog-v2.webp", position: "43% center" },
   "/notes/": { art: "/archive-soup-v2.webp", position: "42% center" },
   "/contact/": { art: "/archive-chess-v2.webp", position: "38% center" },
+  // W-00 has no field capture — the porthole resolves into the brand mark
+  // itself: the ninth pixel that left the grid IS the unnamed world's canon,
+  // and the destination page renders the same mark as its visual.
+  "/archive/w00/": { art: "/logo-mark.svg", position: "50% 50%" },
 };
 
 const ARCHIVE_ARRIVALS: Record<string, Arrival> = {

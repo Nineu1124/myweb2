@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import SectionShell from "../_components/SectionShell";
 
 export const metadata: Metadata = {
@@ -7,11 +8,22 @@ export const metadata: Metadata = {
   openGraph: { title: "NOTES · nineu", description: "把探索过程沉淀成下一次可以复用的坐标。" },
 };
 
-// A designed empty state, not three fake articles: the archive states what it
-// will hold and shows one honest in-progress entry, with no dead arrows
-// pretending to be links.
+// Published entries carry a real date and a real destination. Channels below
+// them describe what the archive will hold — they stay arrow-less so nothing
+// looks clickable that isn't.
+const NOTES = [
+  {
+    slug: "how-this-ship-was-built",
+    tag: "BUILD",
+    date: "2026.07.27",
+    title: "这艘船是怎么造出来的",
+    summary:
+      "7.2MB 的字体如何变成 29KB、像素画为什么不该按摄影编码、星图怎么按真实恒星时旋转，" +
+      "以及在 2GB 内存的机器上，帧预算为什么比字节预算更值钱。",
+  },
+] as const;
+
 const CHANNELS = [
-  { tag: "BUILD", note: "一个问题如何被拆解、验证与解决" },
   { tag: "IDEA", note: "从灵感、原型到真实作品的过程" },
   { tag: "LOG", note: "阶段复盘与不受格式限制的随笔" },
 ] as const;
@@ -35,9 +47,26 @@ export default function NotesPage() {
         </div>
 
         <div className="note-list">
+          {NOTES.map((note, index) => (
+            <Link key={note.slug} className="note-row note-row-link" href={`/notes/${note.slug}/`}>
+              <span className="note-sequence">0{index + 1}</span>
+              <div className="note-main">
+                <p className="note-meta">
+                  <span>{note.tag}</span>
+                  <span>{note.date}</span>
+                </p>
+                <h2>{note.title}</h2>
+                <p>{note.summary}</p>
+              </div>
+              <span className="note-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </Link>
+          ))}
+
           {CHANNELS.map((channel, index) => (
             <article key={channel.tag} className="note-row">
-              <span className="note-sequence">0{index + 1}</span>
+              <span className="note-sequence">0{NOTES.length + index + 1}</span>
               <div className="note-main">
                 <p className="note-meta">
                   <span>{channel.tag}</span>

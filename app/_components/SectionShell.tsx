@@ -14,6 +14,10 @@ type SectionShellProps = {
   description: string;
   tone: SectionTone;
   children: ReactNode;
+  /** Sub-pages (an article under /notes/, say) point back at their own section
+   *  rather than all the way out to the orbital index. */
+  backHref?: string;
+  backLabel?: string;
 };
 
 type SectionConfig = {
@@ -133,6 +137,8 @@ export default function SectionShell({
   description,
   tone,
   children,
+  backHref = "/",
+  backLabel = "ORBITAL INDEX",
 }: SectionShellProps) {
   const config = SECTIONS[tone];
   const activeIndex = NAV_ITEMS.findIndex((item) => item.tone === tone);
@@ -206,8 +212,8 @@ export default function SectionShell({
         </figure>
 
         <div className="section-hero-copy">
-          <Link className="back-link" href="/">
-            <span aria-hidden="true">←</span> ORBITAL INDEX
+          <Link className="back-link" href={backHref}>
+            <span aria-hidden="true">←</span> {backLabel}
           </Link>
 
           <div className="section-channel">
@@ -226,7 +232,12 @@ export default function SectionShell({
           <div className="section-title-block">
             <p className="section-index">{index} / CONTENT NODE</p>
             <p className="section-kicker">{kicker}</p>
-            <h1 id="section-title">{title}</h1>
+            {/* The hero size is tuned for one short English word (PROJECTS is the
+                longest at 8). A CJK article title at that size wraps to three
+                lines with a single character stranded on the last one. */}
+            <h1 id="section-title" className={title.length > 8 ? "is-long-title" : undefined}>
+              {title}
+            </h1>
             <p className="section-description">{description}</p>
           </div>
 

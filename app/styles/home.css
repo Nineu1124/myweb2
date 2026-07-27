@@ -279,7 +279,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(230px, 20vw, 360px) minmax(0, 1fr);
   align-items: end;
-  height: clamp(215px, 23vh, 296px);
+  /* A floor, not a cap. This was `height`, which meant the box could not grow
+     for its own content: once the ship-log row joined .hud-left, the left and
+     right columns needed 289px against the 252px this resolves to at 1008px
+     tall, so both spilled ~37px out the bottom and landed on .micro-footer
+     (fixed, z-27, no background) — "第 N 次靠港" printed straight through
+     "DRAG TO SHIFT VIEW", and the ICP/GITHUB links through the HUD glyphs.
+     Anchored by `bottom`, so the extra height grows upward, away from it. */
+  min-height: clamp(215px, 23vh, 296px);
   pointer-events: none;
 }
 

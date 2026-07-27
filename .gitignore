@@ -46,3 +46,6 @@ next-env.d.ts
 
 # generated at build time by scripts/subset-font.mjs (master: assets/zpix.woff2)
 /public/fonts/zpix.woff2
+
+# Unrelated project plan parked in this directory by the owner; not part of the site.
+/shiori-plan.md

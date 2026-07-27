@@ -32,6 +32,12 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <head>
+        {/* The font is the one resource every route renders, so its preload
+            belongs here. Page LCP images do NOT: the home hero used to be
+            preloaded from this file, which shipped 242KB of never-rendered
+            image to every inner page a visitor landed on directly. Each page
+            now declares its own (home in page.tsx, sections via React's
+            auto-preload for fetchPriority="high" images). */}
         <link
           rel="preload"
           href="/fonts/zpix.woff2"
@@ -39,7 +45,6 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="preload" href="/hero-nineu-pixel.webp" as="image" type="image/webp" />
         <noscript>
           <style>{`.boot-sequence{display:none}`}</style>
         </noscript>

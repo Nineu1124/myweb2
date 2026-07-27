@@ -7,5 +7,12 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <SpacePortfolio />;
+  return (
+    <>
+      {/* Home's LCP is the cockpit hero. React hoists this into <head>; it
+          lives here (not in layout) so inner pages never fetch it. */}
+      <link rel="preload" href="/hero-nineu-pixel.webp" as="image" type="image/webp" />
+      <SpacePortfolio />
+    </>
+  );
 }

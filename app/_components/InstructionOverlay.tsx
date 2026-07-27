@@ -44,7 +44,10 @@ const GUIDES = [
   {
     id: "archive",
     command: "> archive.navigate",
-    caption: "档案页横向滚轮 / 拖拽切换四个世界。",
+    // Kept in lockstep with ArchiveExperience's actual bindings: horizontal
+    // wheel / SHIFT+wheel / arrow keys switch worlds, vertical scroll now
+    // reaches the deep archive below the stage.
+    caption: "档案页 SHIFT+滚轮或 ← → 切换世界，向下滚动进入深层档案。",
     pictogram: (
       <span className="guide-stage guide-archive" aria-hidden="true">
         <i className="guide-world w-a" />
@@ -52,6 +55,19 @@ const GUIDES = [
         <i className="guide-world w-c" />
         <i className="guide-world w-d" />
         <i className="guide-arrow" />
+      </span>
+    ),
+  },
+  {
+    id: "hud",
+    command: "> hud.readout --verify",
+    caption: "HUD 是真仪表：星图按你的本地恒星时旋转，航行日志只写在你自己的浏览器里。",
+    pictogram: (
+      <span className="guide-stage guide-hud" aria-hidden="true">
+        <i className="guide-dial" />
+        <i className="guide-needle" />
+        <i className="guide-readline line-a" />
+        <i className="guide-readline line-b" />
       </span>
     ),
   },

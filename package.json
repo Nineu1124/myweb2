@@ -10,7 +10,7 @@
     "dev": "next dev",
     "prebuild:static": "node scripts/subset-font.mjs",
     "build:static": "next build",
-    "test": "npm run build:static && node --test tests/rendered-html.test.mjs",
+    "test": "npm run build:static && node --test \"tests/*.test.mjs\" && node scripts/check-payload.mjs",
     "lint": "eslint . --ignore-pattern .next"
   },
   "dependencies": {

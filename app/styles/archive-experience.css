@@ -697,7 +697,9 @@
   inset: 0;
   background: linear-gradient(90deg, transparent, var(--archive-accent), transparent);
   content: "";
-  animation: archive-cue-scan 1.8s ease-in-out infinite;
+  /* 2.9s: was 1.8s, the exact period of .record-status's archive-signal dot on
+     the same screen — same-beat breathing, which the motion rules forbid. */
+  animation: archive-cue-scan 2.9s ease-in-out infinite;
 }
 
 .archive-scroll-cue b {
@@ -1348,7 +1350,12 @@
 
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
   .archive-experience {
-    touch-action: pan-y;
+    /* pan-y alone also suppresses pinch- and double-tap-zoom. That was tolerable
+       when this route was one fixed panel; it is not now that it is 3137px of
+       readable prose at 390px wide, some of it 10-12px. Naming pinch-zoom gives
+       magnification back while still reserving horizontal drags for the
+       world-switch handler. */
+    touch-action: pan-y pinch-zoom;
   }
 
   .archive-visual {

@@ -6,9 +6,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
+import { useAccessTransition } from "./AccessTransitionContext";
+import { readShipLog, subscribeShipLog, type ShipLogSnapshot } from "../_lib/ship-log";
 import { WORLDS, getWorld, type WorldId } from "./worlds";
 
 type WorldConsoleProps = {
@@ -145,6 +148,29 @@ export function WorldConsole({
     resetConsoleMotion();
     onClose();
   }, [onClose, resetConsoleMotion]);
+
+  // W-00: the fifth, unlisted entry. Only a browser whose own ship's log holds
+  // the egg ever renders it — the server snapshot is null, so the static HTML
+  // carries no trace of the route for visitors who have not found the signal.
+  const shipLog = useSyncExternalStore(
+    subscribeShipLog,
+    readShipLog,
+    () => null as ShipLogSnapshot | null,
+  );
+  const { beginTransit, busy: transitBusy } = useAccessTransition();
+  const w00Ref = useRef<HTMLButtonElement>(null);
+  const openW00 = useCallback(() => {
+    if (transitBusy) return;
+    const rect = w00Ref.current?.getBoundingClientRect();
+    beginTransit({
+      href: "/archive/w00/",
+      label: "W-00",
+      origin:
+        rect && rect.width > 0
+          ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height, sprite: "/logo-mark.svg" }
+          : undefined,
+    });
+  }, [beginTransit, transitBusy]);
 
   useEffect(() => {
     if (!open) return;
@@ -376,6 +402,21 @@ export function WorldConsole({
               ))}
             </div>
           </div>
+
+          {shipLog?.eggFound ? (
+            <button
+              ref={w00Ref}
+              type="button"
+              className="w00-signal-entry"
+              onClick={openW00}
+              disabled={switching || transitBusy}
+            >
+              <i aria-hidden="true" />
+              <small>W-00</small>
+              <span>未命名世界 · 信标在册</span>
+              <b aria-hidden="true">→</b>
+            </button>
+          ) : null}
 
           <button
             type="button"
