@@ -145,13 +145,25 @@
   color: rgba(219, 244, 255, 0.34);
 }
 
+/* Keep the upper sight ruler, but remove the Chinese astronomy labels from the
+   home composition. The sky itself still uses the live astronomical state. */
+.flight-heading small,
+.flight-heading strong {
+  display: none;
+}
+
+.flight-heading::before,
+.flight-heading::after {
+  top: 9px;
+}
+
 .flight-heading > span {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   width: 44%;
   height: 19px;
-  margin-top: 7px;
+  margin-top: 0;
 }
 
 .flight-heading > span i {
@@ -3211,6 +3223,7 @@
     align-self: end;
     justify-self: end;
     margin: 0;
+    translate: 0 clamp(22px, 1.75vw, 35px);
   }
 
   .external-links p {
@@ -3265,6 +3278,11 @@
 
   .hud-right-footer {
     justify-content: flex-end;
+  }
+
+  .controls-right {
+    margin-right: clamp(5px, 0.6vw, 9px);
+    translate: 0 -12px;
   }
 
   .hud-controls {
