@@ -2561,6 +2561,27 @@
   .hud-spine {
     bottom: 50px;
     z-index: 0;
+    overflow: visible;
+  }
+
+  /* The left footer is followed by ShipLog, while the right footer sits in the
+     final row. Their controls therefore have different baselines. Keep each
+     rail below its own controls instead of forcing both rails onto one y-axis. */
+  .hud-spine::before,
+  .hud-spine span:nth-child(1) {
+    top: 39px;
+    bottom: auto;
+    height: 2px;
+  }
+
+  .hud-spine::after {
+    top: 93px;
+    bottom: auto;
+    height: 2px;
+  }
+
+  .hud-spine span:nth-child(2) {
+    display: none;
   }
 
   .pilot-mark {
