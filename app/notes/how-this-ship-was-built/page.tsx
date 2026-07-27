@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import SectionShell from "../../_components/SectionShell";
+import { createPageMetadata } from "../../_lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "这艘船是怎么造出来的",
   description:
     "把一个 9.3MB 的首页压到 1.43MB，让星图按真实恒星时旋转，把「想法变成现实」做成一次转场——这艘船的建造记录。",
-  openGraph: {
-    title: "这艘船是怎么造出来的 · nineu",
-    description: "字体子集化、图片重编码、真实天文星图、轨道进近转场，以及 2GB 内存服务器上的工程纪律。",
-  },
-};
+  socialDescription:
+    "字体子集化、图片重编码、真实天文星图、轨道进近转场，以及 2GB 内存服务器上的工程纪律。",
+  path: "/notes/how-this-ship-was-built/",
+});
 
 export default function ShipBuildNote() {
   return (

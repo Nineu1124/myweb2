@@ -18,4 +18,8 @@
     overflow-y: auto;
     overscroll-behavior-y: auto;
   }
+
+  html:has(.archive-experience) {
+    scroll-padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
 }

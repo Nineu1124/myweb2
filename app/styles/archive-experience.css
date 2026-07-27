@@ -140,8 +140,7 @@
 }
 
 .archive-world-tint,
-.archive-noise,
-.archive-grid {
+.archive-noise {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -165,17 +164,6 @@
     radial-gradient(circle at 72% 62%, rgba(var(--archive-accent-rgb), 0.22) 0 1px, transparent 1.5px);
   background-size: auto, 127px 113px, 181px 149px;
   mix-blend-mode: screen;
-}
-
-.archive-grid {
-  z-index: 3;
-  opacity: 0.2;
-  background-image:
-    linear-gradient(rgba(var(--archive-accent-rgb), 0.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--archive-accent-rgb), 0.11) 1px, transparent 1px);
-  background-size: 62px 62px;
-  mask-image: linear-gradient(90deg, transparent 0 46%, #000 67%, transparent 100%);
-  transform: translate3d(var(--archive-ui-x), var(--archive-ui-y), 0);
 }
 
 .archive-telemetry {
@@ -738,7 +726,7 @@
   grid-template-columns: 24px 22px;
   align-items: center;
   min-width: 46px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0;
   background: transparent;
   color: rgba(220, 233, 241, 0.52);
@@ -789,6 +777,7 @@
   color: rgba(205, 222, 232, 0.56);
   font: 400 clamp(10px, 0.58vw, 12px)/1.2 var(--font-mono, monospace);
   letter-spacing: 0.1em;
+  pointer-events: none;
 }
 
 /* The desktop HUD is bare text over what used to be a single fixed screen. Now
@@ -837,8 +826,12 @@
 }
 
 .archive-statusbar > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   justify-self: end;
   color: #ffffff;
+  pointer-events: auto;
 }
 
 .archive-statusbar > a:hover,
@@ -1120,7 +1113,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid rgba(var(--archive-accent-rgb), 0.4);
   color: rgba(237, 246, 251, 0.82);
@@ -1190,7 +1183,7 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid rgba(var(--archive-accent-rgb), 0.55);
   background: rgba(var(--archive-accent-rgb), 0.09);
@@ -1328,6 +1321,37 @@
 @media (max-height: 740px) and (min-width: 721px) {
   .archive-record-card {
     top: 96px;
+    padding: 20px 24px;
+  }
+
+  .record-title {
+    margin-top: 14px;
+  }
+
+  .record-title h1 {
+    margin-top: 8px;
+  }
+
+  .record-statement {
+    margin-top: 14px;
+    line-height: 1.45;
+  }
+
+  .record-description {
+    margin-top: 10px;
+    line-height: 1.55;
+  }
+
+  .record-metadata {
+    margin-top: 14px;
+  }
+
+  .record-metadata > div {
+    padding: 8px 12px;
+  }
+
+  .record-actions {
+    margin-top: 14px;
   }
 }
 
@@ -1389,12 +1413,6 @@
       radial-gradient(circle at 54% 30%, rgba(var(--archive-accent-rgb), 0.16), transparent 42%);
   }
 
-  .archive-grid {
-    background-size: 42px 42px;
-    mask-image: linear-gradient(180deg, transparent 0 20%, #000 44%, transparent 80%);
-    transform: none;
-  }
-
   .archive-topbar {
     top: max(15px, env(safe-area-inset-top));
     right: 15px;
@@ -1427,7 +1445,7 @@
 
   .archive-menu-button {
     min-width: 92px;
-    min-height: 40px;
+    min-height: 44px;
     padding-right: 12px;
     padding-left: 15px;
     font-size: 10px;
@@ -1516,7 +1534,6 @@
     border-top: 1px solid rgba(218, 234, 243, 0.2);
     background: rgba(3, 5, 14, 0.86);
     transform: none;
-    backdrop-filter: blur(8px);
   }
 
   .progress-caption {
@@ -1533,8 +1550,8 @@
 
   .archive-progress button {
     grid-template-columns: 20px 18px;
-    min-width: 40px;
-    min-height: 34px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .progress-count {
@@ -1673,7 +1690,7 @@
 
   .archive-progress button {
     grid-template-columns: 16px 14px;
-    min-width: 34px;
+    min-width: 44px;
   }
 
   .archive-statusbar > span:first-child {

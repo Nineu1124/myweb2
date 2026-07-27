@@ -20,6 +20,8 @@
 }
 
 .archive-grid {
+  position: absolute;
+  inset: 0;
   z-index: 3;
   overflow: hidden;
   opacity: 1;
@@ -30,6 +32,7 @@
       transparent 72%
     );
   mask-image: none;
+  pointer-events: none;
   transform: none;
 }
 

@@ -66,7 +66,10 @@ function DatabaseDirectory({
 
     const focusable = Array.from(
       dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    ).filter((element) => !element.hasAttribute("disabled"));
+    ).filter(
+      (element) =>
+        !element.hasAttribute("disabled") && element.getClientRects().length > 0,
+    );
     if (focusable.length === 0) return;
 
     const first = focusable[0];
@@ -521,6 +524,10 @@ export default function ArchiveExperience() {
       }}
       onPointerLeave={onPointerLeave}
     >
+      <p className="sr-only archive-deep-status" aria-live="polite" aria-atomic="true">
+        深层档案已切换到 {activeWorld.english} {activeWorld.name}
+      </p>
+
       <div className="archive-visual" aria-hidden="true">
         <div className="archive-scene-track">
           {WORLDS.map((world, index) => (

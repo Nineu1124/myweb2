@@ -346,8 +346,8 @@
 }
 
 .briefing-shell header button {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(228, 250, 255, 0.34);
   background: rgba(4, 10, 26, 0.62);
   color: #fff;
@@ -437,6 +437,7 @@
   justify-self: end;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 14px;
   margin: 0 15px 15px;
   padding: 9px 12px 8px 16px;

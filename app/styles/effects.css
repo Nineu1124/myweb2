@@ -219,6 +219,9 @@
   position: absolute;
   right: clamp(14px, 2.4vw, 26px);
   top: clamp(14px, 2.4vw, 24px);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--text-soft);

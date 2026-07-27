@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "nineu — 想把想法变成现实",
     description: "探索 nineu 的项目、笔记与个人轨迹。",
+    url: "/",
+    siteName: "nineu",
     type: "website",
     locale: "zh_CN",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "nineu 个人网站" }],

@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import SectionShell from "../_components/SectionShell";
+import { createPageMetadata } from "../_lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "PROJECTS",
   description: "浏览 nineu 的项目作品、演示与源码。",
-  openGraph: { title: "PROJECTS · nineu", description: "从概念、代码到可以被体验的作品。" },
-};
+  socialDescription: "从概念、代码到可以被体验的作品。",
+  path: "/projects/",
+});
 
 // The first dock holds this site itself — a real, inspectable project. The
 // other two docks are honestly empty rather than dressed as fake projects.

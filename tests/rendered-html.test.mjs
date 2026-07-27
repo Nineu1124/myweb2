@@ -43,6 +43,53 @@ test("exports every public route as standalone HTML", async () => {
   await access(outputUrl("404.html"));
 });
 
+test("public routes carry complete canonical and social metadata", async () => {
+  const canonicalByRoute = {
+    "index.html": "https://nineuu.xyz/",
+    "about/index.html": "https://nineuu.xyz/about/",
+    "projects/index.html": "https://nineuu.xyz/projects/",
+    "notes/index.html": "https://nineuu.xyz/notes/",
+    "notes/how-this-ship-was-built/index.html":
+      "https://nineuu.xyz/notes/how-this-ship-was-built/",
+    "contact/index.html": "https://nineuu.xyz/contact/",
+    "archive/index.html": "https://nineuu.xyz/archive/",
+  };
+
+  for (const [relativePath, canonical] of Object.entries(canonicalByRoute)) {
+    const html = await readFile(outputUrl(relativePath), "utf8");
+
+    assert.match(html, /<title>[^<]+<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]+"/);
+    assert.ok(
+      html.includes(`<link rel="canonical" href="${canonical}"/>`),
+      `${relativePath} has the wrong canonical URL`,
+    );
+    assert.match(html, /<meta property="og:title" content="[^"]+"/);
+    assert.match(html, /<meta property="og:description" content="[^"]+"/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/nineuu\.xyz\//);
+    assert.match(html, /<meta property="og:site_name" content="nineu"/);
+    assert.match(html, /<meta property="og:locale" content="zh_CN"/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/nineuu\.xyz\/og\.png"/);
+    assert.match(html, /<meta property="og:type" content="website"/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+    assert.match(html, /<meta name="twitter:title" content="[^"]+"/);
+    assert.match(html, /<meta name="twitter:description" content="[^"]+"/);
+    assert.match(html, /<meta name="twitter:image" content="https:\/\/nineuu\.xyz\/og\.png"/);
+  }
+});
+
+test("every rendered raster image reserves its layout box", async () => {
+  for (const [relativePath] of routes) {
+    const html = await readFile(outputUrl(relativePath), "utf8");
+    const images = html.match(/<img\b[^>]*>/g) ?? [];
+
+    for (const image of images) {
+      assert.match(image, /\bwidth="\d+"/, `${relativePath} image is missing width`);
+      assert.match(image, /\bheight="\d+"/, `${relativePath} image is missing height`);
+    }
+  }
+});
+
 test("each page preloads its own LCP image and nobody else's", async () => {
   const heroOf = {
     "index.html": "/hero-nineu-pixel.webp",
@@ -173,6 +220,45 @@ test("archive export contains all four worlds and the database directory", async
   assert.match(html, /archive-horizon-v2\.webp/);
   assert.match(html, /archive-fog-v2\.webp/);
   assert.match(html, /archive-chess-v2\.webp/);
+  assert.match(html, /archive-deep-status/);
+  assert.match(html, /深层档案已切换到/);
+});
+
+test("archive mobile controls keep usable targets without a persistent blur layer", async () => {
+  const [archiveCss, routeCss] = await Promise.all([
+    readFile(new URL("app/styles/archive-experience.css", root), "utf8"),
+    readFile(new URL("app/styles/route-scroll.css", root), "utf8"),
+  ]);
+
+  assert.match(archiveCss, /\.archive-progress button\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(archiveCss, /\.archive-menu-button\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(archiveCss, /\.archive-statusbar > a\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(archiveCss, /\.dataset-links a\s*\{[^}]*min-height:\s*44px/s);
+  assert.doesNotMatch(archiveCss, /\.archive-progress\s*\{[^}]*backdrop-filter/s);
+  assert.match(routeCss, /scroll-padding-bottom:\s*calc\(116px \+ env\(safe-area-inset-bottom\)\)/);
+});
+
+test("mobile navigation controls retain 44px touch targets", async () => {
+  const [experienceCss, sectionCss, shipLogCss, responsiveCss, effectsCss, homePlanetCss] = await Promise.all([
+    readFile(new URL("app/styles/experience.css", root), "utf8"),
+    readFile(new URL("app/styles/section-experience.css", root), "utf8"),
+    readFile(new URL("app/styles/ship-log.css", root), "utf8"),
+    readFile(new URL("app/styles/responsive.css", root), "utf8"),
+    readFile(new URL("app/styles/effects.css", root), "utf8"),
+    readFile(new URL("app/styles/home-planet-flow.css", root), "utf8"),
+  ]);
+
+  assert.match(experienceCss, /\.mobile-console-trigger\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(experienceCss, /\.mobile-instruction-trigger/);
+  assert.match(experienceCss, /\.mobile-dock > a\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/s);
+  assert.match(sectionCss, /\.section-hero-copy \.back-link\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(sectionCss, /\.section-topbar nav a\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/s);
+  assert.match(shipLogCss, /\.ship-log-line\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(shipLogCss, /\.ship-log-clear\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(responsiveCss, /--dock-h:\s*calc\(127px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(effectsCss, /\.instruction-close\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(homePlanetCss, /\.briefing-shell header button\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/s);
+  assert.match(homePlanetCss, /\.briefing-explore\s*\{[^}]*min-height:\s*44px/s);
 });
 
 test("each world owns a distinct console and archive visual", async () => {
@@ -231,4 +317,5 @@ test("interactive source includes the console, world switch and cross-route arch
   assert.match(archive, /archive-scene-track/);
   assert.match(archive, /history\.replaceState/);
   assert.match(archive, /role="dialog"/);
+  assert.match(archive, /getClientRects\(\)\.length > 0/);
 });

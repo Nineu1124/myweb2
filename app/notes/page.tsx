@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import SectionShell from "../_components/SectionShell";
+import { createPageMetadata } from "../_lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "NOTES",
   description: "nineu 的博客、技术笔记与随笔。",
-  openGraph: { title: "NOTES · nineu", description: "把探索过程沉淀成下一次可以复用的坐标。" },
-};
+  socialDescription: "把探索过程沉淀成下一次可以复用的坐标。",
+  path: "/notes/",
+});
 
 // Published entries carry a real date and a real destination. Channels below
 // them describe what the archive will hold — they stay arrow-less so nothing

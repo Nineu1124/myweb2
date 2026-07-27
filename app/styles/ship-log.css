@@ -33,6 +33,7 @@
 
 .ship-log-line {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 3px 8px 3px 6px;
@@ -129,6 +130,7 @@
 
 .ship-log-clear {
   width: 100%;
+  min-height: 44px;
   padding: 6px 0;
   border: 1px solid rgba(255, 95, 168, 0.42);
   background: rgba(255, 95, 168, 0.08);

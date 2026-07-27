@@ -1103,6 +1103,16 @@ export default function SpacePortfolio() {
           CONSOLE
         </button>
         <a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">GITHUB ↗</a>
+        <button
+          type="button"
+          className="mobile-instruction-trigger"
+          aria-label="打开操作说明"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="?"
+          onClick={() => setInstructionsOpen(true)}
+        >
+          HELP
+        </button>
         {/* Same readout, mobile rail — .cockpit-hud is display:none under
             800px. It lives inside the dock so the dock's grid reserves its
             row; positioned freely it landed on the mission grid above. */}

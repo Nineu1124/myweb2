@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import SectionShell from "../_components/SectionShell";
+import { createPageMetadata } from "../_lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "ABOUT",
   description: "了解 nineu 的个人介绍、履历与技术栈。",
-  openGraph: { title: "ABOUT · nineu", description: "关于我、走过的路径，以及把想法做成作品的方式。" },
-};
+  socialDescription: "关于我、走过的路径，以及把想法做成作品的方式。",
+  path: "/about/",
+});
 
 export default function AboutPage() {
   return (

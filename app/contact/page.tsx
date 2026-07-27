@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import SectionShell from "../_components/SectionShell";
+import { createPageMetadata } from "../_lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "CONTACT",
   description: "联系 nineu，或查看社交账号。",
-  openGraph: { title: "CONTACT · nineu", description: "一起把想法往前推进。" },
-};
+  socialDescription: "一起把想法往前推进。",
+  path: "/contact/",
+});
 
 export default function ContactPage() {
   return (

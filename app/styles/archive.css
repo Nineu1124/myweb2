@@ -54,16 +54,6 @@
   font-size: 16px;
 }
 
-.notes-manifesto {
-  position: relative;
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  margin-top: 42px;
-  padding: 27px 30px;
-  border: 1px solid rgba(255, 182, 107, 0.14);
-  background: linear-gradient(120deg, rgba(255, 182, 107, 0.045), rgba(139, 115, 255, 0.035));
-}
-
 .notes-manifesto > span {
   color: var(--amber);
   font: 400 50px/1 var(--font-display);

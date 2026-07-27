@@ -394,11 +394,6 @@
     display: none;
   }
 
-  .notes-manifesto {
-    grid-template-columns: 30px 1fr;
-    padding: 22px 18px;
-  }
-
   .contact-list > a,
   .contact-placeholder {
     grid-template-columns: 31px 1fr auto;
@@ -657,9 +652,10 @@
   }
 
   /* Single source of truth for the bottom dock's height. Both the dock and
-     everything that has to sit clear of it read this one number. */
+     everything that has to sit clear of it read this one number. The floor
+     covers a 66px clock row, a 44px log target, the row gap and padding. */
   :root {
-    --dock-h: calc(105px + env(safe-area-inset-bottom));
+    --dock-h: calc(127px + env(safe-area-inset-bottom));
   }
 
   .mobile-mission-grid {
@@ -766,11 +762,10 @@
     left: 0;
     z-index: 36;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto auto auto;
     align-items: center;
     /* Height is declared once as --dock-h and consumed by both the dock and
-       the mission grid that must clear it, so the two can never drift apart.
-       Rows: 66px clock badge + 5px gap + 22px ship-log line + 12px padding. */
+       the mission grid that must clear it, so the two can never drift apart. */
     min-height: var(--dock-h);
     padding: 6px max(18px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     border-top: 2px solid rgba(243, 243, 243, 0.82);
@@ -824,6 +819,20 @@
     min-height: 48px;
     padding-top: 18px;
     text-align: right;
+  }
+
+  .mobile-instruction-trigger {
+    display: grid;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 7px;
+    border: 1px solid rgba(112, 229, 255, 0.3);
+    background: rgba(4, 16, 35, 0.82);
+    place-items: center;
+    color: #dff9ff;
+    font: 400 9px/1 var(--font-mono);
+    letter-spacing: 0.04em;
+    cursor: pointer;
   }
 
   .boot-overlay::before {
