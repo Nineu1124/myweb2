@@ -43,6 +43,45 @@ test("exports every public route as standalone HTML", async () => {
   await access(outputUrl("404.html"));
 });
 
+test("W-00 stays hidden: locked static HTML, noindex, unlisted, gated entry", async () => {
+  const w00 = await readFile(outputUrl("archive/w00/index.html"), "utf8");
+  // The static export (what a URL-guesser and every crawler receives) must be
+  // the LOCKED state — the archive resolves only client-side from the egg.
+  assert.match(w00, /SIGNAL LOCKED/);
+  assert.match(w00, /本机日志没有 W-00 的记录/);
+  assert.doesNotMatch(w00, /仍在记录中的信号/);
+  assert.match(w00, /name="robots" content="noindex/);
+
+  const sitemap = await readFile(outputUrl("sitemap.xml"), "utf8");
+  assert.doesNotMatch(sitemap, /w00/);
+
+  // The console renders the fifth entry only from a live ship's log with the
+  // egg — never in the prerendered home HTML.
+  const home = await readFile(outputUrl("index.html"), "utf8");
+  assert.doesNotMatch(home, /未命名世界 · 信标在册/);
+  const consoleSource = await readFile(
+    new URL("app/_components/WorldConsole.tsx", root),
+    "utf8",
+  );
+  assert.match(consoleSource, /eggFound \? \(/);
+  assert.match(consoleSource, /\/archive\/w00\//);
+});
+
+test("no-JS fallback: boot overlay is neutralised and content is prerendered", async () => {
+  for (const [relativePath] of routes) {
+    const html = await readFile(outputUrl(relativePath), "utf8");
+    // Without JS the boot sequence never dissolves; the noscript style must
+    // remove it so the fully prerendered page underneath stays readable.
+    assert.match(html, /<noscript><style>\.boot-sequence\{display:none\}<\/style><\/noscript>/);
+  }
+  // The archive page must carry all four worlds in static HTML (not only the
+  // JS-selected one), so a no-JS visitor still reads real content.
+  const archive = await readFile(outputUrl("archive/index.html"), "utf8");
+  for (const world of ["宇宙汤", "地平世界", "迷雾中古", "棋盘室"]) {
+    assert.match(archive, new RegExp(world));
+  }
+});
+
 test("notes index links its published entry, and the entry is a real article", async () => {
   const index = await readFile(outputUrl("notes/index.html"), "utf8");
   // The published row must be a real link, not an arrow that goes nowhere.
@@ -52,11 +91,14 @@ test("notes index links its published entry, and the entry is a real article", a
   const article = await readFile(outputUrl("notes/how-this-ship-was-built/index.html"), "utf8");
   const text = article.replace(/<[^>]+>/g, " ");
   // Figures quoted in the piece have to match what the build actually produces.
-  // The subset size is self-referential — writing this article grew it — so the
-  // number in the copy is checked against the real artefact, not trusted.
+  // The subset size is self-referential — ANY copy edit anywhere in app/ moves
+  // it — so the article states it at KB precision ("约 NKB", the site's
+  // honesty-through-reduced-precision rule) and this assertion re-derives N
+  // from the real artefact. Drift beyond a kilobyte fails the build until the
+  // copy is brought back in line with reality.
   const { statSync } = await import("node:fs");
-  const subsetBytes = statSync(new URL("out/fonts/zpix.woff2", root)).size;
-  assert.match(text, new RegExp(subsetBytes.toLocaleString("en-US")));
+  const subsetKb = Math.round(statSync(new URL("out/fonts/zpix.woff2", root)).size / 1024);
+  assert.match(text, new RegExp(`约 ${subsetKb}KB`));
   assert.match(text, /838,668/);
   assert.match(text, /245,960/);
   assert.match(text, /39,738/);

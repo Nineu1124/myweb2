@@ -466,6 +466,56 @@
   }
 }
 
+/* HUD verification card: a compass dial with a slow needle plus two readout
+   bars — "the instruments are real". Period chosen co-prime with the console
+   card's 8s/5s rings so the cards never breathe in sync. */
+.guide-hud .guide-dial {
+  position: absolute;
+  top: 50%;
+  left: 34%;
+  width: 46px;
+  height: 46px;
+  border: 1px dashed rgba(112, 229, 255, 0.5);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.guide-hud .guide-needle {
+  position: absolute;
+  top: 50%;
+  left: 34%;
+  width: 1px;
+  height: 17px;
+  background: var(--cyan);
+  transform-origin: 50% 100%;
+  translate: -50% -100%;
+  animation: guide-needle-sweep 13s linear infinite;
+}
+
+.guide-hud .guide-readline {
+  position: absolute;
+  left: 58%;
+  height: 3px;
+  background: rgba(112, 229, 255, 0.55);
+}
+
+.guide-hud .guide-readline.line-a {
+  top: 38%;
+  width: 26%;
+}
+
+.guide-hud .guide-readline.line-b {
+  top: 52%;
+  width: 18%;
+  background: rgba(139, 115, 255, 0.55);
+}
+
+@keyframes guide-needle-sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+
 @keyframes guide-slide {
   0%, 18% {
     translate: 0;

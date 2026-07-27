@@ -59,11 +59,15 @@ export const WORLDS: readonly WorldRecord[] = [
     archiveTitle: "从想法到现实：个人创作系统",
     coordinate: "N1124 / 11.240",
     status: "IDEA ENGINE ONLINE",
+    // A2 mapping rule: every list item is either content that exists on the
+    // site right now, or canon the visitor can see stated elsewhere — never a
+    // plausible-sounding article that does not exist.
     records: ["想法采样 / IDEA.SAMPLE", "推演轨迹 / REASON.TRACE", "现实化协议 / SHIP.PROTOCOL"],
-    projects: ["nineu personal orbit", "idea-to-interface studies", "interaction field notes"],
-    notes: ["如何定义一个值得做的问题", "从空白画布到第一版", "让复杂系统保持清晰"],
+    projects: ["建站笔记管线 · 首篇已发布", "字体子集化管线 · 819KB→38KB", "想法蒸馏协议 · DISTILL"],
+    notes: ["这艘船是怎么造出来的 · 已发布", "IDEA 频道 · 已开放", "LOG 频道 · 已开放"],
     links: [
       { label: "NOTES", href: "/notes/" },
+      { label: "READ 01", href: "/notes/how-this-ship-was-built/" },
       { label: "GITHUB", href: "https://github.com/Nineu1124", external: true },
     ],
     terminal: [
@@ -96,8 +100,12 @@ export const WORLDS: readonly WorldRecord[] = [
     coordinate: "N1124 / 26.072",
     status: "TRAJECTORY CALIBRATED",
     records: ["个人坐标 / PROFILE.NODE", "能力图谱 / STACK.MAP", "当前信号 / NOW.SIGNAL"],
-    projects: ["个人宇宙导航站", "持续学习工作流", "跨学科实验记录"],
-    notes: ["我的工作方式", "如何快速进入陌生领域", "技术选择背后的判断"],
+    // "个人宇宙导航站" used to sit here AND in fog — the same project counted
+    // twice across worlds. The site's one canonical home is fog (the projects
+    // world); horizon keeps only trajectory-native entries.
+    projects: ["履历解密进程 · DECLASSIFYING", "持续学习工作流", "跨学科实验记录"],
+    // Mirrors the three working principles actually published on /about/.
+    notes: ["先验证最冒险的假设 · VERIFY", "仪表必须诚实 · HONEST", "减法优先 · SUBTRACT"],
     links: [
       { label: "ABOUT", href: "/about/" },
       { label: "SOURCE", href: "https://github.com/Nineu1124", external: true },
@@ -132,8 +140,12 @@ export const WORLDS: readonly WorldRecord[] = [
     coordinate: "N1124 / 42.908",
     status: "PROTOTYPE CHANNEL OPEN",
     records: ["设计判断 / DECISION.LOG", "版本轨迹 / RELEASE.TRACE", "验证记录 / PROOF.TABLE"],
-    projects: ["个人宇宙导航站", "交互原型实验室", "静态部署工作流"],
-    notes: ["先验证最冒险的假设", "把视觉语言写进组件", "每次发布后问三个问题"],
+    // Mirrors the three docks actually shown on /projects/: one shipped, two
+    // honestly empty. This is the site project's ONE canonical home.
+    projects: ["NINEU PERSONAL RAY · SHIPPED", "DOCK 02 · IN ORBIT", "DOCK 03 · DRAFTING"],
+    // "先验证最冒险的假设" moved to horizon (it is an /about/ principle);
+    // fog keeps build lessons — the first one is straight out of NOTES 01.
+    notes: ["帧预算优先于字节预算", "把视觉语言写进组件", "每次发布后问三个问题"],
     links: [
       { label: "PROJECTS", href: "/projects/" },
       { label: "SOURCE", href: "https://github.com/Nineu1124", external: true },

@@ -571,7 +571,9 @@
   place-items: center;
   color: var(--section-accent);
   font-style: normal;
-  animation: section-scroll-bob 1.8s ease-in-out infinite;
+  /* 2.7s: the cue still bobs, just without joining the site-wide 1.8s beat —
+     an invitation, not a metronome. */
+  animation: section-scroll-bob 2.7s ease-in-out infinite;
 }
 
 .section-scroll-cue:hover {
@@ -1126,7 +1128,10 @@
   border-radius: 50%;
   background: var(--section-accent);
   box-shadow: 0 0 17px var(--section-accent);
-  animation: section-status-pulse 2s ease-in-out infinite;
+  /* 3.3s: this dot used to run at 2s beside the header pulse's 2.1s — two
+     near-identical periods drifting in and out of sync reads as flicker.
+     Deliberately co-prime instead. */
+  animation: section-status-pulse 3.3s ease-in-out infinite;
 }
 
 .section-content .availability-card p {

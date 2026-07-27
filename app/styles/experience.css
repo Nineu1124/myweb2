@@ -341,10 +341,6 @@
 .console-node.node-b { animation-delay: -0.8s; }
 .console-node.node-c { animation-delay: -1.6s; }
 
-.system-bars i::after {
-  animation: telemetry-scan 2.4s ease-in-out infinite;
-}
-
 .micro-footer {
   grid-template-columns: 1fr auto auto;
   gap: 24px;
@@ -609,6 +605,65 @@
   color: #fff;
   letter-spacing: 0.08em;
   cursor: pointer;
+}
+
+/* W-00 — the fifth, unlisted entry. Deliberately darker than everything else
+   in the dossier: it is a signal, not a world node, so it gets no accent
+   colour and no glow, just a faint cyan pulse dot. Renders only for a browser
+   whose own ship's log holds the egg. */
+.w00-signal-entry {
+  justify-self: end;
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 260px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 1px dashed rgba(112, 229, 255, 0.28);
+  background: rgba(1, 3, 10, 0.72);
+  color: rgba(200, 230, 244, 0.72);
+  font: 400 11px/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out);
+}
+
+.w00-signal-entry i {
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  animation: w00-entry-pulse 3.4s steps(2) infinite;
+}
+
+.w00-signal-entry small {
+  color: rgba(112, 229, 255, 0.85);
+  font-size: 10px;
+}
+
+.w00-signal-entry b {
+  color: rgba(112, 229, 255, 0.6);
+  font-weight: 400;
+}
+
+.w00-signal-entry:hover,
+.w00-signal-entry:focus-visible {
+  border-color: rgba(112, 229, 255, 0.7);
+  color: #eaf6ff;
+  outline: none;
+}
+
+.w00-signal-entry:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@keyframes w00-entry-pulse {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .world-access i {
@@ -1017,12 +1072,6 @@
   50% { opacity: 1; transform: scale(1.2); }
 }
 
-@keyframes telemetry-scan {
-  0%, 100% { transform: translateX(-110%); opacity: 0; }
-  46% { opacity: 0.7; }
-  72% { transform: translateX(110%); opacity: 0; }
-}
-
 @keyframes console-reveal {
   from { opacity: 0; clip-path: circle(7% at 50% 92%); }
   to { opacity: 1; clip-path: circle(140% at 50% 92%); }
@@ -1342,7 +1391,6 @@
   .hud-console::before,
   .console-sweep,
   .console-node,
-  .system-bars i::after,
   .world-contours,
   .world-orb-shell::after,
   .orb-ring-b,
@@ -2686,16 +2734,11 @@
   content: "";
 }
 
-.system-bars i::after {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  z-index: 2;
-  width: 22px;
-  background: linear-gradient(90deg, transparent, rgba(235, 255, 255, 0.88), transparent);
-  content: "";
-  animation: telemetry-track-scan 2.8s ease-in-out infinite;
-}
+/* B4 subtraction: the bright sweep that ran across all four system bars every
+   2.8s is gone. Four synchronized white highlights sat directly in the HUD's
+   default gaze area and outshone the actual readings — and the keyframes
+   animated `left`, which the motion rules ban outright. The bars' levels and
+   the node markers carry the information by themselves. */
 
 .system-bars em {
   position: absolute;
@@ -2708,7 +2751,9 @@
   background: #63efcf;
   box-shadow: 0 0 8px rgba(99, 239, 207, 0.72);
   transform: translate(-50%, -50%);
-  animation: telemetry-node-pulse 1.9s ease-in-out infinite;
+  /* 3.7s: slowed from 1.9s and co-prime with the 2.1s/1.8s pulse families,
+     so no two ambient markers ever breathe on the same beat. */
+  animation: telemetry-node-pulse 3.7s ease-in-out infinite;
 }
 
 .help-drone {
@@ -2815,7 +2860,10 @@
     0 0 0 5px rgba(7, 23, 47, 0.88),
     0 0 15px rgba(101, 229, 255, 0.82);
   transform: translate(-50%, -50%);
-  animation: help-lens-scan 2.7s ease-in-out infinite;
+  /* B4 subtraction: the lens no longer scans. A help widget is an affordance,
+     not a protagonist — it was running four simultaneous animations, and this
+     one animated `filter`, which the motion rules do not allow. The hover and
+     the slow orbit are identity enough. */
 }
 
 .help-drone .drone-signal {
@@ -2826,7 +2874,9 @@
   border-top: 1px solid rgba(117, 239, 255, 0.9);
   border-radius: 50%;
   transform: translateX(-50%);
-  animation: help-signal-ping 1.9s ease-out infinite;
+  /* B4 subtraction: the expanding ping rings were the strongest attention
+     magnet on the whole home screen — an endless outward pulse in a corner
+     utility. Static antenna arcs say "signal" just as well. */
 }
 
 .help-drone .signal-b {
@@ -3433,12 +3483,6 @@
   }
 }
 
-@keyframes telemetry-track-scan {
-  0% { left: -18%; opacity: 0; }
-  16%, 78% { opacity: 0.86; }
-  100% { left: 105%; opacity: 0; }
-}
-
 @keyframes telemetry-node-pulse {
   0%, 100% { opacity: 0.48; transform: translate(-50%, -50%) scaleY(0.64); }
   50% { opacity: 1; transform: translate(-50%, -50%) scaleY(1); }
@@ -3453,25 +3497,10 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes help-lens-scan {
-  0%, 100% { filter: hue-rotate(0deg); transform: translate(-50%, -50%) scale(0.84); }
-  48% { filter: hue-rotate(28deg); transform: translate(-50%, -50%) scale(1.08); }
-  54% { transform: translate(-50%, -50%) scale(0.94); }
-}
-
-@keyframes help-signal-ping {
-  0% { opacity: 0; transform: translateX(-50%) scaleX(0.45); }
-  35% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateX(-50%) scaleX(1.18); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .system-bars i::after,
   .system-bars em,
   .help-drone,
-  .help-drone::before,
-  .help-drone .drone-lens,
-  .help-drone .drone-signal {
+  .help-drone::before {
     animation: none !important;
   }
 }
