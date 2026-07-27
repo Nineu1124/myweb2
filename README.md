@@ -100,6 +100,18 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 完整的 Ubuntu/Nginx、HTTPS、防火墙、Swap、原子发布和回滚说明见 [DEPLOY.md](./DEPLOY.md)。可直接使用的 Nginx 模板位于 [deploy/nginx.conf](./deploy/nginx.conf)。
 
+### 宝塔面板快速部署
+
+本项目是纯静态站，宝塔上不需要 Node.js、PM2 或数据库。先在本地执行
+`npm run build:static`，再把 `out/` 目录内的全部文件上传到宝塔网站根目录
+（例如 `/www/wwwroot/nineu-out-nineuu.xyz`）。在“网站 → 设置 → 伪静态”中粘贴
+`deploy/nginx.conf` 的站点配置并替换域名，或直接使用宝塔的 Nginx 静态站点默认配置。
+随后在“SSL”申请证书并开启“强制 HTTPS”。每次更新只需重新构建并覆盖网站根目录，
+不要上传源码、`node_modules`、`.env` 或 `.git`。
+
+仓库根目录的 `nineu-out-nineuu.xyz.zip` 是可直接上传解压的静态发布包；压缩包内
+只有 `out/` 的网站文件，解压后将其内容（不是外层文件夹本身）放入网站根目录。
+
 正式上线前请替换：
 
 1. `.env.local` 中的生产域名。

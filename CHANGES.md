@@ -435,7 +435,7 @@ zpix 是全量 CJK 像素字体，母本 819KB（woff2）。站点实际只用�
 | 字体 | 7.2MB ttf | 38KB woff2 子集 |
 | og.png | 1.69MB | 39KB |
 | out/ 总体积 | 26MB | 3.11MiB |
-| 部署 zip | 19MB | 1.84MiB |
+| 部署 zip | 19MB | 1.83MiB |
 
 服务器余量：200Mbps 带宽下约支撑 11+ 个冷缓存新访客/秒，纯静态 Nginx 常驻内存低于 100MB，2GB 内存绰绰有余。
 
@@ -453,6 +453,10 @@ zpix 是全量 CJK 像素字体，母本 819KB（woff2）。站点实际只用�
 3. ABOUT / PROJECTS / NOTES 的占位内容替换为真实履历、项目与文章。
 
 部署流程见 [DEPLOY.md](./DEPLOY.md)，日常更新只需：本地 `npm run build:static` → 上传 `out/` 为新 release → 原子切换软链接。
+
+**截图回归补丁：External Links 裁切**。右侧 External Links 为了与左侧时间对齐而下移后，
+原 `.hud-right-deck` 的斜角 `clip-path` 仍只覆盖原 108px 高度，因而按钮边框可见但
+GH/NT/PR 字符被裁掉。现在下边界延伸到 125%，保留左上斜角同时让下移后的链接文字完整可见。
 
 ## 九、AUTOPILOT 最终走查与质量收口
 
@@ -479,4 +483,4 @@ zpix 是全量 CJK 像素字体，母本 819KB（woff2）。站点实际只用�
 最终验收：`npm run lint`、`tsc --noEmit`、静态构建、30 项 node:test 与载荷闸门全绿；
 首载 1.443MB / 1.600MB。真实浏览器覆盖 1440×900、768×1024、390×844 的 8 条路由，
 另补 1440×700 短屏；无横向溢出、无控件越界、移动首屏无小于 44px 的可见交互控件，
-浏览器控制台零错误。部署包已重建为 `nineu-out-nineuu.xyz.zip`（1,928,421 字节）。
+浏览器控制台零错误。部署包已重建为 `nineu-out-nineuu.xyz.zip`（1,922,889 字节）。
