@@ -43,6 +43,31 @@ test("exports every public route as standalone HTML", async () => {
   await access(outputUrl("404.html"));
 });
 
+test("each page preloads its own LCP image and nobody else's", async () => {
+  const heroOf = {
+    "index.html": "/hero-nineu-pixel.webp",
+    "about/index.html": "/nineu-archive-operator.webp",
+    "projects/index.html": "/archive-fog-v2.webp",
+    "notes/index.html": "/archive-soup-v2.webp",
+    "contact/index.html": "/archive-chess-v2.webp",
+  };
+  for (const [page, hero] of Object.entries(heroOf)) {
+    const html = await readFile(outputUrl(page), "utf8");
+    assert.ok(
+      html.includes(`<link rel="preload" href="${hero}" as="image"`) ||
+        html.includes(`<link rel="preload" as="image" href="${hero}"`),
+      `${page} does not preload its LCP image ${hero}`,
+    );
+    // The font every route renders must be preloaded everywhere.
+    assert.match(html, /<link rel="preload" href="\/fonts\/zpix\.woff2" as="font"/);
+    // The home hero used to ride along in the layout — 242KB fetched by inner
+    // pages that never render it. Keep it home-only.
+    if (page !== "index.html") {
+      assert.ok(!html.includes("hero-nineu-pixel"), `${page} still references the home hero`);
+    }
+  }
+});
+
 test("W-00 stays hidden: locked static HTML, noindex, unlisted, gated entry", async () => {
   const w00 = await readFile(outputUrl("archive/w00/index.html"), "utf8");
   // The static export (what a URL-guesser and every crawler receives) must be
