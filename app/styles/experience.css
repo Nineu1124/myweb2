@@ -3153,6 +3153,22 @@
     letter-spacing: 0.105em;
   }
 
+  /* Keep the clock's fixed glyph cells from inheriting the display letter
+     spacing.  The inherited tracking is wider than the narrow separator cell,
+     so the colon's painted glyph spills into the next digit at desktop sizes. */
+  .hud-clock .steady-digits {
+    column-gap: 0;
+    letter-spacing: 0;
+  }
+
+  .hud-clock .steady-digits i {
+    letter-spacing: 0;
+  }
+
+  .hud-clock .steady-digits i[data-sep] {
+    width: 0.72ch;
+  }
+
   .hud-right-deck {
     display: grid;
     grid-template-columns: minmax(135px, 0.72fr) minmax(258px, 1fr);
