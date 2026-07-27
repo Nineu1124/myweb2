@@ -3155,9 +3155,10 @@
 
   /* Keep the clock's fixed glyph cells from inheriting the display letter
      spacing.  The inherited tracking is wider than the narrow separator cell,
-     so the colon's painted glyph spills into the next digit at desktop sizes. */
+     so the colon's painted glyph spills into the next digit at desktop sizes.
+     A small explicit gap keeps the pixel glyphs visibly separated as well. */
   .hud-clock .steady-digits {
-    column-gap: 0;
+    column-gap: clamp(1px, 0.12vw, 2px);
     letter-spacing: 0;
   }
 
