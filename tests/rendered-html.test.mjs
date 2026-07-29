@@ -70,7 +70,12 @@ test("public routes carry complete canonical and social metadata", async () => {
     assert.match(html, /<meta property="og:site_name" content="nineu"/);
     assert.match(html, /<meta property="og:locale" content="zh_CN"/);
     assert.match(html, /<meta property="og:image" content="https:\/\/nineuu\.xyz\/og\.png"/);
-    assert.match(html, /<meta property="og:type" content="website"/);
+    const expectedOgType =
+      relativePath === "notes/how-this-ship-was-built/index.html" ? "article" : "website";
+    assert.ok(
+      html.includes(`<meta property="og:type" content="${expectedOgType}"/>`),
+      `${relativePath} has the wrong Open Graph type`,
+    );
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
     assert.match(html, /<meta name="twitter:title" content="[^"]+"/);
     assert.match(html, /<meta name="twitter:description" content="[^"]+"/);
@@ -162,18 +167,25 @@ test("notes index links its published entry, and the entry is a real article", a
 
   const article = await readFile(outputUrl("notes/how-this-ship-was-built/index.html"), "utf8");
   const text = article.replace(/<[^>]+>/g, " ");
-  // Figures quoted in the piece have to match what the build actually produces.
-  // The subset size is self-referential — ANY copy edit anywhere in app/ moves
-  // it — so the article states it at KB precision ("约 NKB", the site's
-  // honesty-through-reduced-precision rule) and this assertion re-derives N
-  // from the real artefact. Drift beyond a kilobyte fails the build until the
-  // copy is brought back in line with reality.
+  // Build-derived values are tested as durable budgets rather than copied into
+  // prose as exact byte counts that become false after the next article.
   const { statSync } = await import("node:fs");
-  const subsetKb = Math.round(statSync(new URL("out/fonts/zpix.woff2", root)).size / 1024);
-  assert.match(text, new RegExp(`约 ${subsetKb}KB`));
-  assert.match(text, /838,668/);
-  assert.match(text, /245,960/);
-  assert.match(text, /39,738/);
+  const subsetBytes = statSync(new URL("out/fonts/zpix.woff2", root)).size;
+  const planetBytes = [
+    "planet-about-pixel.webp",
+    "planet-projects-pixel.webp",
+    "planet-notes-pixel.webp",
+    "planet-contact-pixel.webp",
+  ].reduce((total, file) => total + statSync(new URL(`out/${file}`, root)).size, 0);
+  const socialImageBytes = statSync(new URL("out/og.png", root)).size;
+  assert.ok(subsetBytes < 64 * 1024, `font subset is no longer tens of KB: ${subsetBytes}`);
+  assert.ok(planetBytes < 300 * 1024, `planet image set exceeds 300 KiB: ${planetBytes}`);
+  assert.ok(socialImageBytes < 50 * 1024, `social image exceeds 50 KiB: ${socialImageBytes}`);
+  assert.match(text, /几十 KB/);
+  assert.match(text, /1\.6MB 门禁以内/);
+  assert.match(article, /<time dateTime="2026-07-27"|<time datetime="2026-07-27"/);
+  assert.match(article, /"@type":"Article"/);
+  assert.match(article, /<meta property="article:published_time" content="2026-07-27"/);
   assert.ok(text.length > 3000, `article body looks too short: ${text.length}`);
 
   // Back-link points at the section, not the orbital index.
@@ -201,6 +213,8 @@ test("home export contains the brand, navigation and public links", async () => 
   assert.match(html, /nineu 世界控制台/);
   assert.match(html, /boot-sequence/);
   assert.match(html, /ACCESS SYSTEM/);
+  assert.match(html, /"@type":"WebSite"/);
+  assert.match(html, /"@type":"Person"/);
   assert.match(html, /planet-about-pixel\.webp/);
   assert.match(html, /planet-projects-pixel\.webp/);
   assert.match(html, /planet-notes-pixel\.webp/);
@@ -222,6 +236,8 @@ test("archive export contains all four worlds and the database directory", async
   assert.match(html, /archive-chess-v2\.webp/);
   assert.match(html, /archive-deep-status/);
   assert.match(html, /深层档案已切换到/);
+  assert.equal((html.match(/loading="lazy"/g) ?? []).length, 3);
+  assert.equal((html.match(/decoding="async"/g) ?? []).length, 4);
 });
 
 test("archive mobile controls keep usable targets without a persistent blur layer", async () => {

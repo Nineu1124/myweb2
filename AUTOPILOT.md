@@ -37,7 +37,7 @@ about/projects/notes/contact，中央控制台通往四个世界的档案。页�
 2. **构建三绿**：每轮结束时 `npm run lint`、`npx tsc --noEmit`、
    `npm run build:static && node --test tests/rendered-html.test.mjs` 必须全部通过。
 3. **载荷预算**：首页首载（out/index.html + 其引用资产）≤ **1.6MB**
-   （当前约 1.42MB）；单轮 JS+CSS 净增 ≤ 15KB；**新增二进制资产为零**
+   （当前准确值以载荷门禁输出为准）；单轮 JS+CSS 净增 ≤ 15KB；**新增二进制资产为零**
    ——不加音频/字体/未压缩图片；新图必须按第六节的 q88 webp 标准压缩并放大比对边缘。
 4. **reduced-motion**：base.css 已有全局 1ms guard。任何新动画若需要
    `display:none` 级豁免或静态终态，必须在对应样式文件里显式补写。
@@ -106,7 +106,7 @@ app/
   styles/                 样式（globals.css 统一 @import；archive-grid.css 由
                           ArchiveExperience 引入，not-found.css 由 404 页引入）
 assets/zpix.woff2         字体母本（819KB，不部署）
-scripts/subset-font.mjs   构建期字体子集化（→ public/fonts/zpix.woff2 ≈24KB，gitignore）
+scripts/subset-font.mjs   构建期字体子集化（→ public/fonts/zpix.woff2，按当前文案生成数十KB，gitignore）
 tests/rendered-html.test.mjs  构建产物 + 关键源码标记断言
 public/                   静态资产（logo、行星图、robots、sitemap）
 out/                      构建产物（部署这个目录）
@@ -323,7 +323,7 @@ useSyncExternalStore 订阅渲染；各页 ShipLogMark 打点 markPort；
 ### A. 内容创作（授权直接写，本班重头）
 
 - **A1 建站笔记第一篇**（最高优先级）：把 notes 从空态变成一篇真文章
-  ——《这艘船是怎么造出来的》：字体子集化 819KB→24KB、真实天文星图、
+  ——《这艘船是怎么造出来的》：字体母本→数十KB按需子集、真实天文星图、
   轨道进近转场、815KB 图片重编码、2GB VPS 部署纪律。素材全在 CHANGES.md，
   全部真实可验证。实现：notes 页内嵌全文或静态子页
   （app/notes/<slug>/page.tsx，记得更新 sitemap 与测试）。

@@ -17,16 +17,25 @@ const NOTES = [
     slug: "how-this-ship-was-built",
     tag: "BUILD",
     date: "2026.07.27",
+    dateTime: "2026-07-27",
     title: "这艘船是怎么造出来的",
     summary:
-      "7.2MB 的字体如何变成 29KB、像素画为什么不该按摄影编码、星图怎么按真实恒星时旋转，" +
+      "数 MB 的字体如何在构建时缩成按需子集、像素画为什么不该按摄影编码、星图怎么按真实恒星时旋转，" +
       "以及在 2GB 内存的机器上，帧预算为什么比字节预算更值钱。",
   },
 ] as const;
 
 const CHANNELS = [
-  { tag: "IDEA", note: "从灵感、原型到真实作品的过程" },
-  { tag: "LOG", note: "阶段复盘与不受格式限制的随笔" },
+  {
+    tag: "IDEA",
+    note: "从灵感、原型到真实作品的过程",
+    description: "记录问题如何被定义、方案如何被取舍，以及原型走向公开作品的关键节点。",
+  },
+  {
+    tag: "LOG",
+    note: "阶段复盘与不受格式限制的随笔",
+    description: "保存构建之后仍值得回看的判断、失误与可复用方法。",
+  },
 ] as const;
 
 export default function NotesPage() {
@@ -54,7 +63,7 @@ export default function NotesPage() {
               <div className="note-main">
                 <p className="note-meta">
                   <span>{note.tag}</span>
-                  <span>{note.date}</span>
+                  <time dateTime={note.dateTime}>{note.date}</time>
                 </p>
                 <h2>{note.title}</h2>
                 <p>{note.summary}</p>
@@ -71,10 +80,10 @@ export default function NotesPage() {
               <div className="note-main">
                 <p className="note-meta">
                   <span>{channel.tag}</span>
-                  <span>CHANNEL OPEN</span>
+                  <span>EDITORIAL TRACK</span>
                 </p>
                 <h2>{channel.note}</h2>
-                <p>该频道的首条记录正在撰写。</p>
+                <p>{channel.description}</p>
               </div>
             </article>
           ))}

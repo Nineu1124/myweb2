@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import AccessTransitionProvider from "./_components/AccessTransitionProvider";
+import StructuredData from "./_components/StructuredData";
 import "./globals.css";
 
+const SITE_URL = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nineuu.xyz");
+const SITE_ORIGIN = SITE_URL.origin;
+const SITE_HOME = `${SITE_ORIGIN}/`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nineuu.xyz"),
+  metadataBase: SITE_URL,
   title: { default: "nineu — 想把想法变成现实", template: "%s · nineu" },
   description: "nineu 的个人网站：关于我、项目作品、技术笔记与联系方式。",
   alternates: {
@@ -24,6 +29,28 @@ export const metadata: Metadata = {
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "nineu 个人网站" }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
+};
+
+const siteStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_HOME}#website`,
+      url: SITE_HOME,
+      name: "nineu",
+      description: "nineu 的个人网站：关于我、项目作品、技术笔记与联系方式。",
+      inLanguage: "zh-CN",
+      creator: { "@id": `${SITE_HOME}#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_HOME}#person`,
+      name: "nineu",
+      url: SITE_HOME,
+      sameAs: ["https://github.com/Nineu1124"],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -51,7 +78,10 @@ export default function RootLayout({
           <style>{`.boot-sequence{display:none}`}</style>
         </noscript>
       </head>
-      <body><AccessTransitionProvider>{children}</AccessTransitionProvider></body>
+      <body>
+        <StructuredData data={siteStructuredData} />
+        <AccessTransitionProvider>{children}</AccessTransitionProvider>
+      </body>
     </html>
   );
 }

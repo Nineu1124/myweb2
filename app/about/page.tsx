@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SectionShell from "../_components/SectionShell";
 import { createPageMetadata } from "../_lib/site-metadata";
 
@@ -22,33 +23,46 @@ export default function AboutPage() {
           <p className="content-label">01 / PROFILE</p>
           <h2>你好，我是 nineu。</h2>
           <p className="lead-copy">
-            想把想法变成现实——这五个字是这艘船的推进器。我在这里记录关注的方向、
-            正在探索的问题，以及沿途造出来的东西。完整履历随航行逐步解密。
+            我关注交互叙事、前端工程和可以长期运转的自动化系统。
+            “想把想法变成现实”不是装饰文案，而是我的工作方式：先把问题做成可操作的模型，
+            再用真实反馈把它推到能够运行、能够解释、也能够继续维护的状态。
           </p>
+          <p>
+            目前公开的作品横跨电影化个人网站、AI 机器人控制台和复杂游戏系统。
+            它们的共同点不是技术栈，而是把视觉、规则与工程放进同一个产品判断里。
+          </p>
+          <Link className="text-link" href="/projects/">查看公开作品 →</Link>
         </section>
 
         <section className="content-block">
           <div className="content-heading-row">
             <div>
               <p className="content-label">02 / EXPERIENCE</p>
-              <h2>履历轨迹</h2>
+              <h2>公开构建轨迹</h2>
             </div>
-            <span className="placeholder-badge">DECLASSIFYING</span>
+            <span className="placeholder-badge">PUBLIC RECORDS</span>
           </div>
 
           <ol className="timeline-list">
             <li>
-              <span>NOW</span>
+              <span>2026</span>
               <div>
-                <h3>正在进行</h3>
-                <p>建造并驾驶这艘个人飞船：一个把像素、天文与工程较真到底的静态站。</p>
+                <h3>NINEU PERSONAL RAY</h3>
+                <p>把像素世界、真实天文计算、轨道转场和纯静态部署做成一套完整个人站。</p>
               </div>
             </li>
             <li>
-              <span>PAST</span>
+              <span>2026</span>
               <div>
-                <h3>此前航段</h3>
-                <p>此前的教育、工作与创作经历正在整理归档，将按时间倒序陆续入册。</p>
+                <h3>MONUMENTS OF ECHOES</h3>
+                <p>用六章叙事、混合轴探索和轻量 2.5D 场景实验电影化网页体验。</p>
+              </div>
+            </li>
+            <li>
+              <span>2026</span>
+              <div>
+                <h3>TALKING BOT / 小钉 AI</h3>
+                <p>构建 Flask + React 机器人控制台、插件系统与两套可长期运行的网页游戏。</p>
               </div>
             </li>
           </ol>
@@ -58,6 +72,39 @@ export default function AboutPage() {
           <div className="content-heading-row">
             <div>
               <p className="content-label">03 / TOOLKIT</p>
+              <h2>能力坐标</h2>
+            </div>
+            <span className="placeholder-badge">BUILD SYSTEM</span>
+          </div>
+
+          <div className="skill-grid">
+            <div>
+              <span>PRODUCT</span>
+              <strong>交互与产品判断</strong>
+              <p>把世界观、信息架构和用户路径收敛成真正可操作的界面。</p>
+            </div>
+            <div>
+              <span>FRONTEND</span>
+              <strong>React / TypeScript</strong>
+              <p>响应式布局、复杂动效、Canvas、无障碍和静态交付。</p>
+            </div>
+            <div>
+              <span>SYSTEMS</span>
+              <strong>Python / Flask</strong>
+              <p>插件化服务、机器人接入、复杂规则系统与长期状态。</p>
+            </div>
+            <div>
+              <span>QUALITY</span>
+              <strong>验证与维护</strong>
+              <p>自动化测试、性能预算、异常降级和可重复部署。</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="content-block">
+          <div className="content-heading-row">
+            <div>
+              <p className="content-label">04 / PRINCIPLES</p>
               <h2>工作原则</h2>
             </div>
             <span className="placeholder-badge">FIELD-TESTED</span>
@@ -72,12 +119,12 @@ export default function AboutPage() {
             <div>
               <span>HONEST</span>
               <strong>仪表必须诚实</strong>
-              <p>展示的每个数字都应该是真的——本站的星图与月相都按真实天文计算。</p>
+              <p>展示的数字必须有来源；估计值要明确说明边界。</p>
             </div>
             <div>
               <span>SUBTRACT</span>
               <strong>减法优先</strong>
-              <p>每一次打磨都先删掉争夺注意力的东西，再考虑增加。</p>
+              <p>先删掉争夺注意力的东西，再判断还需要增加什么。</p>
             </div>
           </div>
         </section>

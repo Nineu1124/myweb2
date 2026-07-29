@@ -21,17 +21,24 @@
   transform: translate(-50%, -50%);
 }
 
-.mission-node > a {
+.mission-node > :is(a, button) {
+  appearance: none;
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   color: #f3f3f3;
+  background: transparent;
+  font: inherit;
+  text-align: inherit;
   outline: 0;
+  cursor: pointer;
 }
 
-.mission-node > a::before {
+.mission-node > :is(a, button)::before {
   position: absolute;
   inset: -26%;
   border-radius: 50%;
@@ -281,36 +288,36 @@
   font-size: 22px;
 }
 
-.mission-node > a:hover::before,
-.mission-node > a:focus-visible::before {
+.mission-node > :is(a, button):hover::before,
+.mission-node > :is(a, button):focus-visible::before {
   opacity: 1;
   transform: scale(1);
 }
 
-.mission-node > a:hover .mission-locator,
-.mission-node > a:focus-visible .mission-locator {
+.mission-node > :is(a, button):hover .mission-locator,
+.mission-node > :is(a, button):focus-visible .mission-locator {
   opacity: 1;
   filter: brightness(1.25) drop-shadow(0 0 8px rgba(99, 218, 255, 0.72));
   transform: scale(1.08);
 }
 
-.mission-node > a:hover .locator-ring,
-.mission-node > a:focus-visible .locator-ring { animation: locator-scan 2.4s linear infinite; }
+.mission-node > :is(a, button):hover .locator-ring,
+.mission-node > :is(a, button):focus-visible .locator-ring { animation: locator-scan 2.4s linear infinite; }
 
-.mission-node > a:hover .mission-intel,
-.mission-node > a:focus-visible .mission-intel {
+.mission-node > :is(a, button):hover .mission-intel,
+.mission-node > :is(a, button):focus-visible .mission-intel {
   opacity: 1;
   transform: translate3d(0, -50%, 0) scaleX(1);
 }
 
-.node-notes > a:hover .mission-intel,
-.node-notes > a:focus-visible .mission-intel,
-.node-contact > a:hover .mission-intel,
-.node-contact > a:focus-visible .mission-intel {
+.node-notes > :is(a, button):hover .mission-intel,
+.node-notes > :is(a, button):focus-visible .mission-intel,
+.node-contact > :is(a, button):hover .mission-intel,
+.node-contact > :is(a, button):focus-visible .mission-intel {
   transform: translate3d(0, 0, 0) scaleX(1);
 }
 
-.mission-node > a:focus-visible {
+.mission-node > :is(a, button):focus-visible {
   border-radius: 2px;
   outline: 2px solid #c9f5ff;
   outline-offset: 7px;

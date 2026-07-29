@@ -12,6 +12,9 @@ type PageMetadataOptions = {
   description: string;
   socialDescription: string;
   path: `/${string}`;
+  kind?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
 };
 
 export function createPageMetadata({
@@ -19,22 +22,40 @@ export function createPageMetadata({
   description,
   socialDescription,
   path,
+  kind = "website",
+  publishedTime,
+  modifiedTime,
 }: PageMetadataOptions): Metadata {
   const socialTitle = `${title} · nineu`;
+  const openGraph: Metadata["openGraph"] =
+    kind === "article"
+      ? {
+          title: socialTitle,
+          description: socialDescription,
+          url: path,
+          siteName: "nineu",
+          locale: "zh_CN",
+          images: [SOCIAL_IMAGE],
+          type: "article",
+          publishedTime,
+          modifiedTime,
+          authors: ["/"],
+        }
+      : {
+          title: socialTitle,
+          description: socialDescription,
+          url: path,
+          siteName: "nineu",
+          locale: "zh_CN",
+          images: [SOCIAL_IMAGE],
+          type: "website",
+        };
 
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: {
-      title: socialTitle,
-      description: socialDescription,
-      url: path,
-      siteName: "nineu",
-      type: "website",
-      locale: "zh_CN",
-      images: [SOCIAL_IMAGE],
-    },
+    openGraph,
     twitter: {
       card: "summary_large_image",
       title: socialTitle,

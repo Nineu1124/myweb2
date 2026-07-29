@@ -26,6 +26,15 @@
  * there never should be.
  */
 
+import {
+  SECTION_IDS,
+  SECTIONS,
+  type SectionId,
+} from "./site-content.ts";
+
+export { SECTION_IDS };
+export type { SectionId };
+
 export const LOG_KEY = "nineu.ship-log.v1";
 export const SESSION_KEY = "nineu.ship-log.session.v1";
 export const SHIP_LOG_EVENT = "nineu:ship-log";
@@ -48,10 +57,8 @@ const SESSION_FALLBACK_WINDOW = 20 * 60_000;
 /** Sanity ceiling. A count past this is tampered or garbage. */
 const MAX_VISITS = 100_000;
 
-export const SECTION_IDS = ["about", "projects", "notes", "contact"] as const;
 export const WORLD_IDS = ["soup", "horizon", "fog", "chess"] as const;
 
-export type SectionId = (typeof SECTION_IDS)[number];
 export type ArchiveWorldId = (typeof WORLD_IDS)[number];
 export type PortId = SectionId | ArchiveWorldId;
 
@@ -62,10 +69,10 @@ export type PortId = SectionId | ArchiveWorldId;
  * DOM as text.
  */
 export const PORT_LABELS: Record<PortId, string> = {
-  about: "ABOUT / 身份节点",
-  projects: "PROJECTS / 原型舱",
-  notes: "NOTES / 记忆档案",
-  contact: "CONTACT / 通信信道",
+  about: `${SECTIONS.about.title} / 身份节点`,
+  projects: `${SECTIONS.projects.title} / 原型舱`,
+  notes: `${SECTIONS.notes.title} / 记忆档案`,
+  contact: `${SECTIONS.contact.title} / 通信信道`,
   soup: "宇宙汤 / W-01",
   horizon: "地平世界 / W-02",
   fog: "迷雾中古 / W-03",

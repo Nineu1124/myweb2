@@ -57,6 +57,30 @@ function DatabaseDirectory({
 }) {
   const selectedWorld = WORLDS[selectedIndex];
 
+  useEffect(() => {
+    if (!open) return;
+
+    let attempts = 0;
+    const ensureDialogFocus = () => {
+      if (dialogRef.current?.contains(document.activeElement)) return true;
+      closeButtonRef.current?.focus({ preventScroll: true });
+      return Boolean(dialogRef.current?.contains(document.activeElement));
+    };
+    ensureDialogFocus();
+    const focusFrame = window.requestAnimationFrame(ensureDialogFocus);
+    const focusGuard = window.setInterval(() => {
+      attempts += 1;
+      if (ensureDialogFocus() || attempts >= 20) {
+        window.clearInterval(focusGuard);
+      }
+    }, 100);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.clearInterval(focusGuard);
+    };
+  }, [closeButtonRef, dialogRef, open]);
+
   const onBackdropMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) onClose();
   };
@@ -362,8 +386,6 @@ export default function ArchiveExperience() {
     const previousRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
     root.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40);
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -375,7 +397,6 @@ export default function ArchiveExperience() {
     return () => {
       document.body.style.overflow = previousOverflow;
       root.style.overflow = previousRootOverflow;
-      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [closeMenu, menuOpen]);
@@ -546,6 +567,8 @@ export default function ArchiveExperience() {
                 draggable={false}
                 style={{ objectPosition: world.imagePosition }}
                 fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
               />
               <i className="archive-scene-haze" />
             </figure>

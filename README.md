@@ -20,17 +20,20 @@ nineu 的个人网站。首页是一张原创宇宙星图，四颗内容星球�
 | `/about/` | 个人介绍、履历、技术栈 |
 | `/projects/` | 项目作品、截图、演示与源码 |
 | `/notes/` | 博客、技术笔记、随笔 |
-| `/contact/` | 邮箱、社交账号、联系方式 |
+| `/contact/` | GitHub、公开议题与协作入口 |
 | `/archive/` | 四个主题世界的档案（横向滚轮 / 拖拽切换） |
 | 404 | SIGNAL LOST 深空漂流页 |
 
-当前个人经历、项目、文章和邮箱均使用明确的占位内容，GitHub 已接入 [Nineu1124](https://github.com/Nineu1124)。
+站内内容已按公开可核验的信息整理：ABOUT 说明作品与构建方法，PROJECTS
+收录公开仓库和在线演示，NOTES 提供完整技术长文，CONTACT 指向
+[Nineu1124](https://github.com/Nineu1124) 的公开协作入口。没有伪造履历、虚构指标或
+无法使用的联系按钮。
 
 ## 技术栈
 
 - Next.js 16 / React 19 / TypeScript
 - 静态导出：`output: "export"`——产物是纯静态文件，服务器只跑 Nginx
-- zpix 像素字体构建期自动子集化（819KB → 约 24KB）
+- zpix 像素字体构建期自动子集化（不足 1MB 的母本 → 按当前文案生成的数十 KB 子集）
 - 零依赖天文计算（`app/_lib/sky.ts`：儒略日 / 恒星时 / 太阳高度角 / 月相）
 - Canvas 2D 程序化星尘、彗星与进近星流
 - 本地航行日志（`app/_lib/ship-log.ts`，localStorage，不上传）
@@ -55,15 +58,22 @@ npm run dev
 ## 检查与构建
 
 ```bash
+npm run audit:prod
 npm run lint
+npm run typecheck
 npm test
-npm run build:static
+npm run test:e2e
+npm run verify
 ```
 
 - `npm run build:static`：生成用于 Nginx 的 `out/`。
-- `npm test`：静态导出后验证六个页面、品牌文案、公共链接和分享资源。
+- `npm test`：静态导出后验证全部公开路由、品牌文案、公共链接和分享资源。
+- `npm run test:e2e`：用 Chromium 在桌面、平板和手机视口验证路由、布局与弹窗焦点。
+- `npm run audit:prod`：审计实际部署涉及的生产依赖。
+- `npm run verify`：依次执行生产审计、lint、类型检查、静态构建、Node 测试、
+  载荷闸门和 Playwright 回归。
 
-`dev` / `build:static` 都会先运行 `scripts/subset-font.mjs`：扫描 `app/` 源码实际用字，从母本 `assets/zpix.woff2` 生成约 24KB 的子集写入 `public/fonts/zpix.woff2`（该文件已被 gitignore，属于构建产物）。新增文案中的新汉字会在下次构建自动进入子集，无需手动处理。
+`dev` / `build:static` 都会先运行 `scripts/subset-font.mjs`：扫描 `app/` 源码实际用字，从母本 `assets/zpix.woff2` 生成数十 KB 的按需子集写入 `public/fonts/zpix.woff2`（该文件已被 gitignore，属于构建产物）。准确大小以每次构建脚本的输出为准；新增文案中的新汉字会在下次构建自动进入子集，无需手动处理。
 
 生产构建前复制环境变量示例，并填写真实域名：
 
@@ -104,10 +114,33 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 本项目是纯静态站，宝塔上不需要 Node.js、PM2 或数据库。先在本地执行
 `npm run build:static`，再把 `out/` 目录内的全部文件上传到宝塔网站根目录
-（例如 `/www/wwwroot/nineu-out-nineuu.xyz`）。在“网站 → 设置 → 伪静态”中粘贴
-`deploy/nginx.conf` 的站点配置并替换域名，或直接使用宝塔的 Nginx 静态站点默认配置。
-随后在“SSL”申请证书并开启“强制 HTTPS”。每次更新只需重新构建并覆盖网站根目录，
-不要上传源码、`node_modules`、`.env` 或 `.git`。
+（例如 `/www/wwwroot/nineuu.xyz`），并确认 `index.html` 就在该目录下。
+
+**不要把 `deploy/nginx.conf` 整份粘贴进宝塔“伪静态”。** 那是给自行维护
+`/etc/nginx/sites-available/` 的完整 `server {}` 模板，包含独立证书路径和
+`/var/www/nineu/current` 根目录；放进伪静态会让 Nginx 配置校验失败。宝塔默认静态
+站点通常已经能处理这些目录路由；若 `/about/` 等页面返回 404，只在“伪静态”填入：
+
+```nginx
+location / {
+    try_files $uri $uri/ $uri.html =404;
+}
+
+error_page 404 /404.html;
+location = /404.html {
+    internal;
+}
+```
+
+使用 Cloudflare 时按以下顺序上线，能避开证书验证、重定向循环和 521：
+
+1. Cloudflare DNS 添加 `@ → 服务器 IPv4`，`www → nineuu.xyz`；首次申请证书时先设为灰云“仅 DNS”。
+2. 宝塔绑定裸域名与 `www`，在云安全组和宝塔防火墙放行 TCP 80/443，并确认 HTTP 能打开。
+3. 在宝塔“SSL”申请 Let’s Encrypt；HTTP 文件验证最省事。成功后开启站点 SSL，再按需开启“强制 HTTPS”。
+4. Cloudflare “SSL/TLS → 概述”设为“完全（严格）”，最后把 DNS 改回橙云代理。生产环境不要使用“灵活”，源站强制 HTTPS 时它可能造成循环。
+5. 若出现 Cloudflare 521，检查 Nginx 是否运行、80/443 是否监听及防火墙是否拦截；521 与 Cloudflare DNS API 密钥是否正确无关。
+
+每次更新只需重新构建并覆盖网站根目录，不要上传源码、`node_modules`、`.env` 或 `.git`。
 
 仓库根目录的 `nineu-out-nineuu.xyz.zip` 是可直接上传解压的静态发布包；压缩包内
 只有 `out/` 的网站文件，解压后将其内容（不是外层文件夹本身）放入网站根目录。
@@ -115,5 +148,5 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 正式上线前请替换：
 
 1. `.env.local` 中的生产域名。
-2. 首页与内页页脚中的 ICP 备案号占位。
-3. ABOUT、PROJECTS、NOTES 和 CONTACT 的个人占位内容。
+2. 如需展示具体备案号，将页脚当前的工信部备案入口改为你的真实备案号；不要填写
+   尚未获批的号码。

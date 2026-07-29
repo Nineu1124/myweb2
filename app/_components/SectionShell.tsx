@@ -1,134 +1,27 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BUILD_DATE_DOT } from "../_lib/build-info";
+import {
+  SECTION_NAV,
+  SECTIONS,
+  type SectionId,
+} from "../_lib/site-content";
 import RouteReady from "./RouteReady";
 import ShipLogMark from "./ShipLogMark";
 import SignalNotice from "./SignalNotice";
-
-type SectionTone = "about" | "projects" | "notes" | "contact";
 
 type SectionShellProps = {
   index: string;
   title: string;
   kicker: string;
   description: string;
-  tone: SectionTone;
+  tone: SectionId;
   children: ReactNode;
   /** Sub-pages (an article under /notes/, say) point back at their own section
    *  rather than all the way out to the orbital index. */
   backHref?: string;
   backLabel?: string;
 };
-
-type SectionConfig = {
-  href: string;
-  title: string;
-  index: string;
-  image: string;
-  imageAlt: string;
-  imagePosition: string;
-  channel: string;
-  coordinate: string;
-  state: string;
-  contentLabel: string;
-  contentTitle: string;
-  noticeTitle: string;
-  noticeMessage: string;
-  noticeCode: string;
-  landing: string[];
-};
-
-const SECTIONS: Record<SectionTone, SectionConfig> = {
-  about: {
-    href: "/about/",
-    title: "ABOUT",
-    index: "N-01",
-    image: "/nineu-archive-operator.webp",
-    imageAlt: "站在轨道观测站中的像素风探索者插画",
-    imagePosition: "38% center",
-    channel: "IDENTITY / ORIGIN",
-    coordinate: "112.4 / PERSONA",
-    state: "PROFILE LINKED",
-    contentLabel: "PERSONAL SIGNAL",
-    contentTitle: "身份、轨迹与构建工具",
-    noticeTitle: "IDENTITY TRACE FOUND",
-    noticeMessage: "身份信标校验通过。本节点记录舰长的轨迹、能力图谱与当前航向。",
-    noticeCode: "SYS-N01",
-    landing: [
-      "> land /world/horizon --pad N-01",
-      "[ok] 大气层进入完成 // 视野清晰",
-      "$ open profile.node",
-    ],
-  },
-  projects: {
-    href: "/projects/",
-    title: "PROJECTS",
-    index: "N-02",
-    image: "/archive-fog-v2.webp",
-    imageAlt: "雾中环形工程设施的像素风插画",
-    imagePosition: "43% center",
-    channel: "PROTOTYPE / OUTPUT",
-    coordinate: "204.8 / BUILDLAB",
-    state: "SHIP BAY READY",
-    contentLabel: "SELECTED OUTPUT",
-    contentTitle: "从想法到可以体验的作品",
-    noticeTitle: "BUILD QUEUE ONLINE",
-    noticeMessage: "原型舱已连接。首个入坞作品：本站 nineuu.xyz，源码公开可查。",
-    noticeCode: "SYS-N02",
-    landing: [
-      "> land /world/fog --pad N-02",
-      "[ok] 穿越迷雾 // 原型舱在望",
-      "$ open build.bay",
-    ],
-  },
-  notes: {
-    href: "/notes/",
-    title: "NOTES",
-    index: "N-03",
-    image: "/archive-soup-v2.webp",
-    imageAlt: "蓝色知识引擎与轨道装置的像素风插画",
-    imagePosition: "42% center",
-    channel: "ARCHIVE / MEMORY",
-    coordinate: "088.6 / SIGNAL",
-    state: "RECORDING ACTIVE",
-    contentLabel: "SIGNAL ARCHIVE",
-    contentTitle: "保存过程，也保存未完成的念头",
-    noticeTitle: "NEW FRAGMENT DETECTED",
-    noticeMessage: "记忆缓存在线。首篇航行记录正在撰写，草稿频道保持开放。",
-    noticeCode: "SYS-N03",
-    landing: [
-      "> land /world/soup --pad N-03",
-      "[ok] 灵感浓度检测 // 92%",
-      "$ open idea.archive",
-    ],
-  },
-  contact: {
-    href: "/contact/",
-    title: "CONTACT",
-    index: "N-04",
-    image: "/archive-chess-v2.webp",
-    imageAlt: "两位探索者在紫色星际装置前建立连接的像素风插画",
-    imagePosition: "38% center",
-    channel: "UPLINK / RENDEZVOUS",
-    coordinate: "024.7 / NETWORK",
-    state: "CHANNEL OPEN",
-    contentLabel: "OPEN CHANNEL",
-    contentTitle: "让一次对话成为下一段航程",
-    noticeTitle: "INCOMING CHANNEL",
-    noticeMessage: "公共通信链路在线。GitHub 信道全时开放，欢迎建立连接。",
-    noticeCode: "SYS-N04",
-    landing: [
-      "> land /world/chess --pad N-04",
-      "[ok] 对接完成 // 信道开放",
-      "$ open uplink.channel",
-    ],
-  },
-};
-
-const NAV_ITEMS = (Object.keys(SECTIONS) as SectionTone[]).map((tone) => ({
-  tone,
-  ...SECTIONS[tone],
-}));
 
 export default function SectionShell({
   index,
@@ -141,9 +34,9 @@ export default function SectionShell({
   backLabel = "ORBITAL INDEX",
 }: SectionShellProps) {
   const config = SECTIONS[tone];
-  const activeIndex = NAV_ITEMS.findIndex((item) => item.tone === tone);
-  const previous = NAV_ITEMS[(activeIndex - 1 + NAV_ITEMS.length) % NAV_ITEMS.length];
-  const next = NAV_ITEMS[(activeIndex + 1) % NAV_ITEMS.length];
+  const activeIndex = SECTION_NAV.findIndex((item) => item.id === tone);
+  const previous = SECTION_NAV[(activeIndex - 1 + SECTION_NAV.length) % SECTION_NAV.length];
+  const next = SECTION_NAV[(activeIndex + 1) % SECTION_NAV.length];
   const sectionStyle = {
     "--section-image-position": config.imagePosition,
   } as CSSProperties;
@@ -172,11 +65,11 @@ export default function SectionShell({
           <small>PERSONAL DEEP ARCHIVE</small>
         </Link>
         <nav aria-label="栏目导航">
-          {NAV_ITEMS.map((item) => (
+          {SECTION_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={item.tone === tone ? "page" : undefined}
+              aria-current={item.id === tone ? "page" : undefined}
             >
               <small>{item.index}</small>
               <span>{item.title}</span>
@@ -190,7 +83,7 @@ export default function SectionShell({
           {/* Static assets keep this layout independent from an image-optimization service. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={config.image}
+            src={config.heroImage}
             alt={config.imageAlt}
             width="1920"
             height="1080"
@@ -205,8 +98,8 @@ export default function SectionShell({
             <span>FRAME 1124-A</span>
           </figcaption>
           <div className="section-frame-data" aria-hidden="true">
-            <span>RAW SIGNAL</span>
-            <strong>98.7%</strong>
+            <span>ASSET MODE</span>
+            <strong>LOCAL / STATIC</strong>
             <i />
           </div>
         </figure>
@@ -243,8 +136,8 @@ export default function SectionShell({
 
           <dl className="section-readout">
             <div>
-              <dt>COORDINATE</dt>
-              <dd>{config.coordinate}</dd>
+              <dt>NODE PATH</dt>
+              <dd>{config.nodePath}</dd>
             </div>
             <div>
               <dt>STATUS</dt>

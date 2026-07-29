@@ -384,7 +384,7 @@ export function WorldConsole({
                 <dd>{activeWorld.channel}</dd>
               </div>
               <div>
-                <dt>METRIC</dt>
+                <dt>PUBLIC RECORD</dt>
                 <dd>{activeWorld.metric}</dd>
               </div>
               <div>
@@ -392,7 +392,7 @@ export function WorldConsole({
                 <dd>{activeWorld.date}</dd>
               </div>
             </dl>
-            <div className="dossier-pipeline" aria-label="执行链状态">
+            <div className="dossier-pipeline" aria-label="创作流程">
               {CONSOLE_PIPELINE.map(([step, label, state]) => (
                 <span key={step}>
                   <small>{step}</small>
@@ -460,9 +460,9 @@ export function WorldConsole({
             </g>
           </svg>
           <div className="world-coordinate" aria-hidden="true">
-            <span>AZ 112.4</span>
-            <span>EL 026.7</span>
-            <span>LOCKED</span>
+            <span>N-1124</span>
+            <span>WORLDS 04</span>
+            <span>LOCAL ARCHIVE</span>
           </div>
           <div className="console-map-index" aria-hidden="true">
             <span>ORBITAL INDEX / 04</span>

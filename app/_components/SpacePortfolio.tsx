@@ -15,6 +15,10 @@ import {
   skyState,
   starVisibility,
 } from "../_lib/sky";
+import {
+  SECTION_NAV,
+  type SectionRecord,
+} from "../_lib/site-content";
 import { useAccessTransition, type TransitOrigin } from "./AccessTransitionContext";
 import InstructionOverlay from "./InstructionOverlay";
 import MouseHalo from "./MouseHalo";
@@ -25,66 +29,7 @@ import { WorldConsole } from "./WorldConsole";
 import type { WorldId } from "./worlds";
 import { markEggFound } from "../_lib/ship-log";
 
-const MISSIONS = [
-  {
-    id: "about",
-    index: "N-01",
-    title: "ABOUT",
-    description: "个人介绍、履历与技术栈",
-    detail: "从经历、能力到现在正在探索的方向。",
-    href: "/about/",
-    image: "/planet-about-pixel.webp",
-    accent: "#73ecff",
-    x: 15.8,
-    y: 52.2,
-    size: 108,
-    side: "right",
-  },
-  {
-    id: "projects",
-    index: "N-02",
-    title: "PROJECTS",
-    description: "项目作品、截图、演示与源码",
-    detail: "把模糊的想法推进成可用、可见的作品。",
-    href: "/projects/",
-    image: "/planet-projects-pixel.webp",
-    accent: "#9f86ff",
-    x: 86.1,
-    y: 21.8,
-    size: 132,
-    side: "left",
-  },
-  {
-    id: "notes",
-    index: "N-03",
-    title: "NOTES",
-    description: "博客、技术笔记与随笔",
-    detail: "记录实践过程，也保存那些还没完成的念头。",
-    href: "/notes/",
-    image: "/planet-notes-pixel.webp",
-    accent: "#ffc766",
-    x: 78.7,
-    y: 48.3,
-    size: 154,
-    side: "left",
-  },
-  {
-    id: "contact",
-    index: "N-04",
-    title: "CONTACT",
-    description: "邮箱、社交账号与联系方式",
-    detail: "如果你也在把想法变成现实，欢迎建立连接。",
-    href: "/contact/",
-    image: "/planet-contact-pixel.webp",
-    accent: "#63efcf",
-    x: 48,
-    y: 57,
-    size: 82,
-    side: "right",
-  },
-] as const;
-
-type Mission = (typeof MISSIONS)[number];
+type Mission = SectionRecord;
 
 type Star = {
   x: number;
@@ -479,7 +424,7 @@ function MissionNavigation({
       aria-label={mobile ? "移动端内容导航" : "内容星图"}
     >
       <ul>
-        {MISSIONS.map((mission) => (
+        {SECTION_NAV.map((mission) => (
           <li
             key={mission.id}
             className={`mission-node node-${mission.id} card-${mission.side}${selectedId === mission.id ? " is-selected" : ""}`}
@@ -493,14 +438,12 @@ function MissionNavigation({
               } as CSSProperties
             }
           >
-            <Link
-              href={mission.href}
-              aria-label={`${mission.title}：${mission.description}`}
+            <button
+              type="button"
+              aria-label={`打开 ${mission.title} 任务简报：${mission.description}`}
               aria-expanded={selectedId === mission.id}
-              onClick={(event) => {
-                event.preventDefault();
-                onPreview(mission);
-              }}
+              aria-controls="planet-briefing"
+              onClick={() => onPreview(mission)}
             >
               <span className="mission-art" aria-hidden="true">
                 {/* Static images avoid the Vinext image-optimization endpoint. */}
@@ -546,7 +489,7 @@ function MissionNavigation({
                 </span>
                 <span className="intel-action">EXPLORE <i>→</i></span>
               </span>
-            </Link>
+            </button>
           </li>
         ))}
       </ul>
@@ -620,8 +563,8 @@ function PlanetBriefing({
         <p>{mission.description}</p>
         <small className="briefing-detail">{mission.detail}</small>
         <div className="briefing-metrics" aria-hidden="true">
-          <span><i /> SIGNAL <b>98%</b></span>
-          <span><i /> RANGE <b>LOCKED</b></span>
+          <span><i /> INDEX <b>{mission.index}</b></span>
+          <span><i /> ROUTE <b>READY</b></span>
         </div>
         <button type="button" className="briefing-explore" onClick={onExplore}>
           <span>EXPLORE</span><i aria-hidden="true">→</i>
@@ -654,20 +597,20 @@ function CockpitHud({
         <div className="telemetry-deck">
           <NineuEmblem className="hud-emblem" variant="telemetry" />
           <div className="system-bars" aria-label="系统状态">
-            <span><b>IDEA</b><i style={{ "--level": "96%" } as CSSProperties}><em /></i><small>96</small></span>
-            <span><b>BUILD</b><i style={{ "--level": "82%" } as CSSProperties}><em /></i><small>82</small></span>
-            <span><b>SHIP</b><i style={{ "--level": "64%" } as CSSProperties}><em /></i><small>64</small></span>
-            <span><b>LINK</b><i style={{ "--level": "88%" } as CSSProperties}><em /></i><small>88</small></span>
+            <span><b>NOTES</b><i aria-hidden="true"><em /></i><small>01</small></span>
+            <span><b>WORKS</b><i aria-hidden="true"><em /></i><small>03</small></span>
+            <span><b>WORLDS</b><i aria-hidden="true"><em /></i><small>04</small></span>
+            <span><b>LINKS</b><i aria-hidden="true"><em /></i><small>03</small></span>
           </div>
           <div className="earth-date">
             <span className="clock-icon" aria-hidden="true">◷</span>
-            <p><b>地平世界:</b> <EarthDate /></p>
+            <p><b>本地日期:</b> <EarthDate /></p>
           </div>
         </div>
         <ShipLog />
         <div className="hud-left-footer">
           <div className="hud-controls" aria-label="快速导航">
-            {MISSIONS.slice(0, 3).map((mission) => (
+            {SECTION_NAV.slice(0, 3).map((mission) => (
               <Link key={mission.id} href={mission.href} aria-label={`前往 ${mission.title}`}>
                 <span aria-hidden="true">{mission.index.slice(-1)}</span>
               </Link>

@@ -5,19 +5,19 @@
   z-index: 8;
 }
 
-.planet-navigation .mission-node > a {
+.planet-navigation .mission-node > :is(a, button) {
   border-radius: 0;
   background: transparent;
   isolation: isolate;
 }
 
-.planet-navigation .mission-node > a:focus-visible {
+.planet-navigation .mission-node > :is(a, button):focus-visible {
   border-radius: 50%;
   outline: 0;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--mission-accent) 58%, transparent);
 }
 
-.planet-navigation .mission-node > a::before {
+.planet-navigation .mission-node > :is(a, button)::before {
   inset: -16%;
   background:
     radial-gradient(circle, color-mix(in srgb, var(--mission-accent) 19%, transparent), transparent 68%);
@@ -101,17 +101,17 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--mission-accent) 16%, transparent);
 }
 
-.planet-navigation .mission-node > a:hover .mission-locator,
-.planet-navigation .mission-node > a:focus-visible .mission-locator,
+.planet-navigation .mission-node > :is(a, button):hover .mission-locator,
+.planet-navigation .mission-node > :is(a, button):focus-visible .mission-locator,
 .planet-navigation .mission-node.is-selected .mission-locator {
   opacity: 0.78;
   filter: none;
   transform: scale(1.08);
 }
 
-.planet-navigation .mission-node > a:hover .mission-art,
-.planet-navigation .mission-node > a:focus-visible .mission-art,
-.planet-navigation .mission-node > a:active .mission-art {
+.planet-navigation .mission-node > :is(a, button):hover .mission-art,
+.planet-navigation .mission-node > :is(a, button):focus-visible .mission-art,
+.planet-navigation .mission-node > :is(a, button):active .mission-art {
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -122,18 +122,18 @@
 /* Press feedback must be redeclared here: this file loads after
    experience.css, so its reset above would otherwise flatten :active and the
    site's primary navigation would feel dead on click. */
-.planet-navigation .mission-node > a:active .mission-art {
+.planet-navigation .mission-node > :is(a, button):active .mission-art {
   transform: scale(0.955);
   transition-duration: var(--t-press);
 }
 
-.planet-navigation .mission-node > a:active .mission-locator {
+.planet-navigation .mission-node > :is(a, button):active .mission-locator {
   transform: scale(0.94);
   transition-duration: var(--t-press);
 }
 
-.planet-navigation .mission-node > a:hover .mission-art img,
-.planet-navigation .mission-node > a:focus-visible .mission-art img,
+.planet-navigation .mission-node > :is(a, button):hover .mission-art img,
+.planet-navigation .mission-node > :is(a, button):focus-visible .mission-art img,
 .planet-navigation .mission-node.is-selected .mission-art img {
   filter:
     brightness(1.16)
@@ -516,19 +516,19 @@
 }
 
 @media (max-width: 800px), (hover: none) and (pointer: coarse) {
-  .mobile-mission-grid .mission-node > a {
+  .mobile-mission-grid .mission-node > :is(a, button) {
     border: 0;
     background: transparent;
     box-shadow: none;
     clip-path: none;
   }
 
-  .mobile-mission-grid .mission-node > a::before,
-  .mobile-mission-grid .mission-node > a::after {
+  .mobile-mission-grid .mission-node > :is(a, button)::before,
+  .mobile-mission-grid .mission-node > :is(a, button)::after {
     display: none;
   }
 
-  .mobile-mission-grid .mission-node > a:focus-visible {
+  .mobile-mission-grid .mission-node > :is(a, button):focus-visible {
     border-radius: 4px;
     outline: 0;
     box-shadow: none;

@@ -37,7 +37,7 @@
     conic-gradient(from 228deg at 49% 50%, transparent 0 37%, rgba(90, 124, 255, 0.1) 41%, transparent 45% 100%);
   mix-blend-mode: screen;
   content: "";
-  animation: nebula-drift 18s ease-in-out infinite alternate;
+  animation: none;
 }
 
 .environment-streaks {
@@ -66,7 +66,7 @@
   );
   filter: drop-shadow(0 0 7px rgba(91, 159, 255, 0.72));
   transform: rotate(-21deg) translate3d(42vw, 0, 0);
-  animation: meteor-pass 6.8s linear infinite var(--streak-delay);
+  animation: meteor-pass 10.7s linear infinite var(--streak-delay);
 }
 
 /* Spread across the full width, not just the right half — the left third used
@@ -86,6 +86,12 @@
 .environment-streaks i:nth-child(13) { --streak-y: 58%; --streak-delay: -6.6s; left: 88%; width: 136px; }
 .environment-streaks i:nth-child(14) { --streak-y: 71%; --streak-delay: -3.2s; left: 51%; width: 66px; }
 
+/* Six paths are enough to keep the glass alive. The remaining repeated nodes
+   stay in the markup but do not compete with the four navigation planets. */
+.environment-streaks i:nth-child(n + 7) {
+  display: none;
+}
+
 .cockpit-glass {
   position: absolute;
   inset: -8%;
@@ -98,7 +104,7 @@
   opacity: 0.62;
   pointer-events: none;
   transform: translate3d(calc(var(--parallax-x) * -0.16), calc(var(--parallax-y) * -0.16), 0);
-  animation: cockpit-glass-breathe 8s ease-in-out infinite alternate;
+  animation: none;
 }
 
 .flight-heading {
@@ -227,7 +233,7 @@
 }
 
 .constellation {
-  animation: constellation-signal 5.8s steps(2, end) infinite;
+  animation: none;
 }
 
 .constellation-b {
@@ -1654,8 +1660,8 @@
   pointer-events: none;
 }
 
-.mission-node > a:hover .mission-art,
-.mission-node > a:focus-visible .mission-art {
+.mission-node > :is(a, button):hover .mission-art,
+.mission-node > :is(a, button):focus-visible .mission-art {
   border-color: color-mix(in srgb, var(--mission-accent) 88%, white 12%);
   box-shadow:
     inset 0 0 24px rgba(0, 0, 18, 0.62),
@@ -1665,8 +1671,8 @@
   transform: translateY(-2px);
 }
 
-.mission-node > a:hover .mission-art img,
-.mission-node > a:focus-visible .mission-art img {
+.mission-node > :is(a, button):hover .mission-art img,
+.mission-node > :is(a, button):focus-visible .mission-art img {
   filter:
     saturate(1.13)
     contrast(1.08)
@@ -1675,23 +1681,23 @@
   transform: translateY(-2px);
 }
 
-.mission-node > a:hover .mission-pixel-glyph,
-.mission-node > a:focus-visible .mission-pixel-glyph {
+.mission-node > :is(a, button):hover .mission-pixel-glyph,
+.mission-node > :is(a, button):focus-visible .mission-pixel-glyph {
   opacity: 0.34;
   transform: translate(-50%, -50%);
 }
 
-.mission-node > a:hover .mission-art > i,
-.mission-node > a:focus-visible .mission-art > i {
+.mission-node > :is(a, button):hover .mission-art > i,
+.mission-node > :is(a, button):focus-visible .mission-art > i {
   animation: mission-art-scan 880ms ease-out both;
 }
 
-.mission-node > a:active .mission-art {
+.mission-node > :is(a, button):active .mission-art {
   transform: translateY(1px);
   transition-duration: 80ms;
 }
 
-.mission-node > a:active .mission-locator {
+.mission-node > :is(a, button):active .mission-locator {
   transform: scale(0.94);
   transition-duration: 80ms;
 }
@@ -2495,7 +2501,7 @@
   pointer-events: none;
 }
 
-.planet-navigation .mission-node > a {
+.planet-navigation .mission-node > :is(a, button) {
   pointer-events: auto;
 }
 
@@ -2734,10 +2740,12 @@
 }
 
 .system-bars small {
+  min-width: 0;
   color: rgba(143, 222, 246, 0.7);
   font-size: 0.72em;
   letter-spacing: 0.04em;
   text-align: right;
+  white-space: nowrap;
 }
 
 .system-bars i {
@@ -2804,7 +2812,7 @@
     0 0 18px rgba(84, 224, 255, 0.12);
   clip-path: polygon(12% 0, 88% 0, 100% 15%, 100% 76%, 77% 100%, 20% 100%, 0 80%, 0 14%);
   isolation: isolate;
-  animation: help-drone-hover 3.8s ease-in-out infinite;
+  animation: none;
 }
 
 .help-drone::before,
@@ -3121,7 +3129,7 @@
   }
 
   .system-bars span {
-    grid-template-columns: 48px minmax(92px, 1fr) 25px;
+    grid-template-columns: 48px minmax(92px, 1fr) minmax(42px, max-content);
     gap: 8px;
     font-size: clamp(12px, 0.67vw, 15px);
     letter-spacing: 0.04em;
@@ -3206,27 +3214,29 @@
   .hud-right-deck {
     display: grid;
     grid-template-columns: minmax(135px, 0.72fr) minmax(258px, 1fr);
-    align-self: end;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-row: 1 / 3;
+    align-self: stretch;
     align-items: end;
-    gap: clamp(18px, 2vw, 38px);
-    min-height: 108px;
-    padding: 8px 8px 10px 16px;
+    column-gap: clamp(18px, 2vw, 38px);
+    height: 100%;
+    min-height: 0;
+    padding: 8px 8px 2px 16px;
     border-right: 1px solid rgba(112, 234, 255, 0.24);
     background: linear-gradient(270deg, rgba(6, 18, 44, 0.34), transparent 88%);
-    /* External Links is intentionally lowered into the clock band. Extend
-       the lower clip edge so its button labels are not cut off by the deck's
-       original 108px paint box. */
-    clip-path: polygon(16px 0, 100% 0, 100% 125%, 0 125%, 0 16px);
+    clip-path: none;
   }
 
   .external-links {
     position: relative;
     bottom: auto;
     left: auto;
+    grid-column: 1;
+    grid-row: 2;
     align-self: end;
     justify-self: end;
     margin: 0;
-    translate: 0 clamp(22px, 1.75vw, 35px);
+    translate: none;
   }
 
   .external-links p {
@@ -3251,6 +3261,8 @@
     bottom: auto;
     display: grid;
     grid-template-columns: 82px minmax(0, 1fr);
+    grid-column: 2;
+    grid-row: 1;
     align-self: end;
     gap: 15px;
     min-width: 0;
@@ -3280,12 +3292,16 @@
   }
 
   .hud-right-footer {
+    position: relative;
+    z-index: 3;
     justify-content: flex-end;
+    pointer-events: none;
   }
 
   .controls-right {
     margin-right: clamp(5px, 0.6vw, 9px);
-    translate: 0 -12px;
+    pointer-events: auto;
+    translate: none;
   }
 
   .hud-controls {
@@ -3338,7 +3354,7 @@
   }
 
   .system-bars span {
-    grid-template-columns: 39px minmax(78px, 1fr) 20px;
+    grid-template-columns: 39px minmax(78px, 1fr) minmax(36px, max-content);
     gap: 6px;
     font-size: 11px;
   }
@@ -3465,9 +3481,11 @@
   }
 
   .hud-right-deck {
+    grid-row: 1;
     display: flex;
     align-items: end;
     justify-content: flex-end;
+    height: auto;
     min-height: 100px;
     padding: 4px 4px 7px;
   }
@@ -3520,11 +3538,16 @@
     min-height: 218px;
   }
 
-  .telemetry-deck,
-  .hud-right-deck {
+  .telemetry-deck {
     min-height: 96px;
     padding-top: 4px;
     padding-bottom: 6px;
+  }
+
+  .hud-right-deck {
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 2px;
   }
 
   .hud-emblem {
@@ -3927,7 +3950,7 @@
   content: "";
   opacity: 0.45;
   transform: translateX(-110%);
-  animation: mobile-control-scan 3.2s ease-in-out infinite;
+  animation: none;
 }
 
 .mobile-console-trigger:hover,
@@ -3951,14 +3974,14 @@
 }
 
 .hud-controls a span {
-  animation: hud-code-idle 2.7s steps(2, end) infinite;
+  animation: none;
 }
 
 .hud-controls a:nth-child(2) span { animation-delay: -0.9s; }
 .hud-controls a:nth-child(3) span { animation-delay: -1.8s; }
 
 .external-links a {
-  animation: hud-link-idle 4.8s ease-in-out infinite;
+  animation: none;
 }
 
 .external-links a:nth-child(2) { animation-delay: -1.6s; }

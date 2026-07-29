@@ -1,29 +1,62 @@
 import SectionShell from "../../_components/SectionShell";
+import StructuredData from "../../_components/StructuredData";
 import { createPageMetadata } from "../../_lib/site-metadata";
+
+const ARTICLE_DATE = "2026-07-27";
+const ARTICLE_PATH = "/notes/how-this-ship-was-built/";
+const SITE_ORIGIN = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nineuu.xyz").origin;
+const ARTICLE_URL = new URL(ARTICLE_PATH, SITE_ORIGIN).toString();
 
 export const metadata = createPageMetadata({
   title: "这艘船是怎么造出来的",
   description:
-    "把一个 9.3MB 的首页压到 1.43MB，让星图按真实恒星时旋转，把「想法变成现实」做成一次转场——这艘船的建造记录。",
+    "把曾经数 MB 的首页压进严格首载预算，让星图按真实恒星时旋转，把「想法变成现实」做成一次转场——这艘船的建造记录。",
   socialDescription:
     "字体子集化、图片重编码、真实天文星图、轨道进近转场，以及 2GB 内存服务器上的工程纪律。",
-  path: "/notes/how-this-ship-was-built/",
+  path: ARTICLE_PATH,
+  kind: "article",
+  publishedTime: ARTICLE_DATE,
+  modifiedTime: ARTICLE_DATE,
 });
+
+const articleStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${ARTICLE_URL}#article`,
+  mainEntityOfPage: ARTICLE_URL,
+  headline: "这艘船是怎么造出来的",
+  description:
+    "字体子集化、图片重编码、真实天文星图、轨道进近转场，以及 2GB 内存服务器上的工程纪律。",
+  image: new URL("/og.png", SITE_ORIGIN).toString(),
+  datePublished: ARTICLE_DATE,
+  dateModified: ARTICLE_DATE,
+  inLanguage: "zh-CN",
+  author: {
+    "@type": "Person",
+    "@id": `${SITE_ORIGIN}/#person`,
+    name: "nineu",
+    url: `${SITE_ORIGIN}/`,
+  },
+};
 
 export default function ShipBuildNote() {
   return (
-    <SectionShell
-      index="N-03 / 01"
-      title="这艘船是怎么造出来的"
-      kicker="BUILD LOG"
-      description="字体、图片、天文、转场与部署纪律——每个数字都可以在这个站里自己验证。"
-      tone="notes"
-      backHref="/notes/"
-      backLabel="SIGNAL ARCHIVE"
-    >
-      <article className="content-stack">
+    <>
+      <StructuredData data={articleStructuredData} />
+      <SectionShell
+        index="N-03 / 01"
+        title="这艘船是怎么造出来的"
+        kicker="BUILD LOG"
+        description="字体、图片、天文、转场与部署纪律——关键事实都可以在这个站里自己验证。"
+        tone="notes"
+        backHref="/notes/"
+        backLabel="SIGNAL ARCHIVE"
+      >
+        <article className="content-stack">
         <section className="content-block intro-block">
-          <p className="content-label">00 / ORIGIN</p>
+          <p className="content-label">
+            00 / ORIGIN · <time dateTime={ARTICLE_DATE}>2026.07.27</time>
+          </p>
           <h2>为什么是一艘船</h2>
           <p className="lead-copy">
             这个站的标志是一个 3×3 的九宫格：八颗像素待在格子里，第九颗离开格子进入环绕轨道。
@@ -32,7 +65,7 @@ export default function ShipBuildNote() {
             中央控制台通往四个世界的档案。
           </p>
           <p>
-            下面这些数字全部来自这个站自己的构建产物。你可以打开开发者工具逐条核对，
+            下面这些事实与预算全部来自这个站自己的构建产物。你可以打开开发者工具逐条核对，
             也可以去仓库里翻源码——这正是把它们写下来的意义。
           </p>
         </section>
@@ -41,27 +74,26 @@ export default function ShipBuildNote() {
           <div className="content-heading-row">
             <div>
               <p className="content-label">01 / FONT</p>
-              <h2>7.2MB 的字，和最后活下来的 38KB</h2>
+              <h2>数 MB 的字，和最后活下来的几十 KB</h2>
             </div>
             <span className="placeholder-badge">SUBSET</span>
           </div>
           <p>
             像素风需要像素字体，站点用的是 zpix。最初的做法很朴素：<code>@font-face</code>{" "}
-            直接加载 7.2MB 的 TTF。换成 woff2 之后母本降到 838,668 字节（819KB），
+            直接加载数 MB 的 TTF。换成 woff2 之后母本降到不足 1MB，
             但这仍然意味着每个访客都要为几千个自己永远看不到的汉字付费。
           </p>
           <p>
             真正解决问题的是构建期子集化。<code>scripts/subset-font.mjs</code> 在每次
             dev 与 build 之前扫描 <code>app/</code> 下的全部源码字符，加上一份安全字符集
             （ASCII、CJK 标点、界面图形符号），只把用得到的字打包进
-            <code>public/fonts/zpix.woff2</code>。此刻你正在用的这份子集约 38KB——
-            相对原始 TTF 是 <strong>0.5%</strong>。
+            <code>public/fonts/zpix.woff2</code>。此刻你正在用的这份子集只有几十 KB，
+            具体大小由当前文案决定，以构建脚本的输出为准。
           </p>
           <p>
-            这个数字会随文案增长，而且这篇笔记自己就是证据：发布它的那天（2026-07-27），
-            子集从 760 个字符、约 29KB 涨到约 38KB——多出来的两百来个字，
-            正是你此刻正在读的这些。之后每写一篇新文章它都会再长一点，
-            所以上面只敢写「约」：站里的仪表不装无谓的精度，文章也一样。
+            子集会随文案增长，而且这篇笔记自己就是证据：它加入了新的汉字，
+            下一篇文章还会继续改变结果。因此正文不固定一个很快过期的字节数：
+            站里的仪表不装无谓的精度，文章也一样。
             为此 Nginx 对这个 URL 单独配了 <code>expires -1</code> 走 ETag 协商缓存，
             免得回访者拿着 30 天强缓存里的旧子集，看到一页豆腐块。
           </p>
@@ -81,14 +113,13 @@ export default function ShipBuildNote() {
           </p>
           <p>
             全部以 <code>quality 88 / alphaQuality 92 / smartSubsample false</code> 重编，
-            再把新旧两版放大三倍逐像素比对确认边缘无损。现在四张合计 245,960 字节，
-            平均每张 60KB。分享封面 og.png 也从 1.69MB 的 1734×907 重制为
-            标准 1200×630、39,738 字节。
+            再把新旧两版放大三倍逐像素比对确认边缘无损。四张合计控制在 300KB 内。
+            分享封面 og.png 也从原来的大尺寸文件重制为标准 1200×630，并控制在 50KB 内。
           </p>
           <p>
-            连同清掉的 12.8MB 无引用资源，首页首载从最初的约 9.3MB 一路降到
-            <strong> 1.43MB</strong>，构建产物 <code>out/</code> 约 3.0MB，
-            部署压缩包 1.76MB。
+            连同清掉的无引用资源，首页首载从最初的数 MB 降到
+            <strong> 1.6MB 门禁以内</strong>。准确值由每次构建自动测量，
+            而不是写死在文章里。
           </p>
         </section>
 
@@ -232,7 +263,8 @@ export default function ShipBuildNote() {
             产物就是一个可以直接丢给 Nginx 的目录。
           </p>
         </section>
-      </article>
-    </SectionShell>
+        </article>
+      </SectionShell>
+    </>
   );
 }
