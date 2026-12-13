@@ -1,54 +1,153 @@
-# nineu · 第九格放映室
+<h1 align="center"><img src="public/cat-32.png" width="32" height="32" alt=""> 第九格放映室</h1>
 
-> IDEAS IN MOTION
+<p align="center">
+  我是 nineu，写软件，也做游戏。欢迎来逛我的像素作品集。想看午夜场的话，记得收好路上的票根。
+</p>
 
-个人网站的入口是一张可操作的像素电影海报。卡带、黑猫、书本和信封分别通往作品集、关于我、笔记和联系页。勾选「显示作者批注」能看到幕后手记。想多留一会儿，就点「拼胶片」看看那截没接好的胶片。
+<p align="center">
+  <strong><a href="https://nineuu.xyz/">▶ 进入放映室</a></strong> ·
+  <a href="https://nineuu.xyz/projects/">作品集</a> ·
+  <a href="https://nineuu.xyz/notes/the-ninth-pixel/">制作手记</a> ·
+  <a href="https://nineuu.xyz/contact/">联系我</a>
+</p>
 
-所有公开内容都能用真实链接直接打开。由 Next.js 16、React 19 和 TypeScript 构建，静态导出到 `out/`。线上无需数据库、Node.js 服务或登录。改版详情见[交付说明](docs/ninth-pixel/RELEASE.md)。
+<a href="https://nineuu.xyz/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/night.webp">
+    <img src="docs/readme/day.webp" width="100%" alt="放映室首页。黑猫和天文台分坐山谷两侧，正中是作品集、关于我、笔记和联系我的像素菜单。">
+  </picture>
+</a>
 
-## 页面
+<p align="center"><sub>进门后，勾上「显示作者批注」，再数一遍 nineu 右边的小方格。</sub></p>
 
-| 地址 | 内容 |
-| --- | --- |
-| `/` | 片头、像素菜单、批注开关和操作说明 |
-| `/projects/` | 六张原创像素卡带、两笔开源贡献和叙事原型 |
-| `/projects/tsukiori/` | 本地多助手工作台、提交中断模拟、桌面截图 |
-| `/projects/white-sail-bay/` | 港口解谜、配重示意、实机截图和试玩 |
-| `/projects/lodestar/` | 六款整合包实测版本对照 |
-| `/projects/abyss/` | 小钉游戏模块《深渊远征》的时间锚演示 |
-| `/projects/ninth-pixel/` | 片名、票根和午夜场 |
-| `/projects/echoes/` | 《回响纪念碑》的记忆、主线与思绪 |
-| `/projects/talking-bot/` | 小钉如何接收消息、发现插件和运行游戏 |
-| `/about/` | 八件可点的像素物品、可玩的《零点来电》、自我介绍和正在做的事 |
-| `/notes/` | 放映室制作手记 |
-| `/notes/the-ninth-pixel/` | 《第九颗像素逃到哪里去了》 |
-| `/contact/` | GitHub 主页、公开 Issue 和代码仓库 |
-| `/archive/` | 剪辑台、票根、线索与进度管理 |
-| `/archive/after-hours/` | 集齐三张票根后开放的五帧短片 |
-| `/404.html` | 页面丢失时返回主页或作品集 |
+## SIDE A　挑张卡带
 
-打开首页左上角的磁带可以切换声音、换曲、调音量，或把天色固定为清晨、白天、黄昏、夜晚。首次访问默认开启音乐和音效，音量为 45%。若浏览器限制自动播放，第一次点击或按键后开始播放。网站会记住手动选择的声音模式。天色跟随访客的本地时间。点电线杆上的猫能和它交朋友。
+点击封面就能打开作品。可以先去白帆湾，交换船上两只货箱的位置，看看船会往哪边倾斜。
 
-首页左下角的「怎么玩」可以暂停当前标签页的待机动画。系统开启「减少动态」后，夜景、道具和放映机都会保持静止。键盘、菜单和票根照常使用。
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/tsukiori/">
+        <img src="docs/readme/tsukiori.webp" width="100%" alt="月光下并排亮着的两台显示器"><br>
+        <strong>Tsukiori</strong>
+      </a><br>
+      AI 工作台
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/white-sail-bay/">
+        <img src="docs/readme/white-sail-bay.webp" width="100%" alt="白帆船驶过红白灯塔"><br>
+        <strong>白帆湾</strong>
+      </a><br>
+      港口解谜
+    </td>
+    <td width="34%" align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/lodestar/">
+        <img src="docs/readme/lodestar.webp" width="100%" alt="林间的服务器和发光的蘑菇"><br>
+        <strong>Lodestar</strong>
+      </a><br>
+      开服工具
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/abyss/">
+        <img src="docs/readme/abyss.webp" width="100%" alt="三张红色卡牌，中间是一只沙漏"><br>
+        <strong>深渊远征</strong>
+      </a><br>
+      合作卡牌
+    </td>
+    <td align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/talking-bot/">
+        <img src="docs/readme/talking-bot.webp" width="100%" alt="小钉站在两条聊天气泡之间"><br>
+        <strong>Talking Bot</strong>
+      </a><br>
+      群聊助手
+    </td>
+    <td align="center" valign="top">
+      <a href="https://nineuu.xyz/projects/ninth-pixel/">
+        <img src="docs/readme/ninth-pixel.webp" width="100%" alt="放映机的光束照亮黑猫和弯月"><br>
+        <strong>第九格放映室</strong>
+      </a><br>
+      本站幕后
+    </td>
+  </tr>
+</table>
 
-内页导航沿用首页顺序，下划线标出当前栏目。从房间里的电脑或书架去看作品和手记后，浏览器后退会重新打开原来的物品。房间链接可以直接收藏，例如 `/about/?room=desk-talking-bot#room` 和 `/about/?room=game#room`。打开物品记一步历史，切换电脑项目或相片只替换当前记录。直接打开链接时可以用 Esc 回到房间。
+往下翻[作品集](https://nineuu.xyz/projects/)，还能看到两次开源贡献和叙事原型[《回响纪念碑》](https://nineuu.xyz/projects/echoes/)。那是一座失联的文明档案馆，沿中轴能走完六章故事，从侧门进去则能直接翻阅档案。
 
-作品、个人介绍和手记结尾有可以点击的像素插画。手记末尾的入口会根据票根进度指向剪辑台、票根夹或午夜场。重新打开剪辑台时，第三张票根代表胶片已经接好。选「重新剪辑」可以再玩一遍，原来的票仍然有效。
+## SIDE B　去阁楼坐坐
 
-房间里的日历会标出有记录的日子。选中日期后可以收藏链接，例如 `/about/?room=calendar-2026-07-27#room`。放映室、叙事原型和小钉 AI 各有三个镜头，点按钮或用左右键切换。看完后回「关于我」，展开「房间里的变化」就能找到新摆件和相片。相片可以挂到墙上或保存为 PNG。
+[![夜里的阁楼。左边是书架和游戏机，窗下是电脑，右边是唱片机，黑猫趴在地毯上。](docs/readme/attic.webp)](https://nineuu.xyz/about/#room)
 
-## 本地开发
+[我的房间](https://nineuu.xyz/about/#room)里有八件东西可以点。翻到[日历上的 7 月 27 日](https://nineuu.xyz/about/?room=calendar-2026-07-27#room)，能看到我给小屏幕腾地方时改了什么。去[猫窝](https://nineuu.xyz/about/?room=cat#room)摸摸黑猫的头，攒满三颗心能收到一张相片。
 
-使用 Node.js 22.13 或更高版本。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://nineuu.xyz/about/?room=game#room">
+        <img src="docs/readme/maze.webp" width="100%" alt="迷宫里的红色像素、两盘磁带和出口"><br>
+        <strong>玩《零点来电》 →</strong>
+      </a><br>
+      接好断线，带小红点走出迷宫。电话接通后有三种结局，其中一种会给唱片架添一首歌。
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://nineuu.xyz/archive/">
+        <img src="docs/readme/film.webp" width="100%" alt="错位的三段胶片，放映机的光束断在画面中间"><br>
+        <strong>去剪辑台拼胶片 →</strong>
+      </a><br>
+      移动三段胶片，让放映机的光重新连起来。收好这张票根，凑齐三张就能看只有五帧的午夜场。
+    </td>
+  </tr>
+</table>
 
-```powershell
+<details>
+<summary><strong>放映员的小抄</strong>　声音、操作和收藏进度</summary>
+
+- **声音与天色**　左上角的 `TAPE 1124` 可以换曲、调音量、切换静音。初次访问默认打开音乐和音效，音量为 45%。如果浏览器拦截了自动播放，点一下页面或按键即可。窗外默认跟随当地时间，也可以固定在清晨、白天、黄昏或夜晚。
+- **键盘**　按 <kbd>Tab</kbd> 进入首页菜单，用 <kbd>↑</kbd> <kbd>↓</kbd> 选择，<kbd>Enter</kbd> 打开。<kbd>?</kbd> 查看说明，<kbd>Esc</kbd> 关闭弹窗。想让画面停下来，在「怎么玩」里暂停待机动画，或开启系统的「减少动态效果」。
+- **翻面**　点首页右上角的 `SIDE A`，或[直接打开 B 面](https://nineuu.xyz/?view=proof)。带着批注读[《第九颗像素逃到哪里去了》](https://nineuu.xyz/notes/the-ninth-pixel/?view=proof)，看看片名里那个不安分的句号。
+- **相片**　看完《第九格放映室》《回响纪念碑》或 Talking Bot 的三个镜头，再回阁楼展开「房间里的变化」。一共能收集九张新相片，可以挂到墙上，也可以保存成 PNG。
+- **票根**　[票根夹](https://nineuu.xyz/archive/#tickets)里有每张票的提示。重新剪辑会保留已拿到的票。收藏、结局和声音偏好保存在当前浏览器里，换设备不会自动同步。
+- **书签**　可以把[电脑里的小钉项目](https://nineuu.xyz/about/?room=desk-talking-bot#room)单独收藏。切换项目或相片只替换当前历史记录，按一次后退就能回到房间。
+
+</details>
+
+## 幕后 · 在本地运行
+
+页面用 **Next.js 16 App Router、React 19 和 TypeScript** 构建。Canvas 2D 绘制像素场景，Web Audio 在浏览器里合成三首曲子和短音效。站点可以完整导出成静态文件，线上无需 Node.js 服务、数据库或账号系统。
+
+安装 **Node.js 22.13 或更高版本**，然后运行以下命令。
+
+```sh
+git clone https://github.com/Nineu1124/myweb2.git
+cd myweb2
 npm ci
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。域名默认为 `https://nineuu.xyz`。要换域名，请在 `.env.local` 设置 `NEXT_PUBLIC_SITE_URL` 并同步检查 `public/sitemap.xml`、`public/robots.txt` 和作品链接。
+打开 [localhost:3000](http://localhost:3000/)。想换一张卡带，可以先改 [作品目录](app/_lib/projects.ts)、[详情文案](app/_lib/cases.ts)和[封面绘图](app/_lib/label-art.ts)。
 
-## 质量检查
+<details>
+<summary><strong>源码索引</strong>　从一颗像素找到对应的代码</summary>
+
+| 想改什么 | 从哪里开始 |
+| --- | --- |
+| 首页和转场 | [菜单与快捷键](app/_components/SpacePortfolio.tsx) · [片名与天空](app/_lib/pixels.ts) · [栏目图标](app/_lib/section-icon.ts) · [黑猫](app/_lib/cat.ts) · [转场](app/_lib/play-cut.ts) |
+| 动画和布局 | [夜景](app/_lib/night.ts) · [待机与暂停](app/_lib/ambient.ts) · [交互反馈](app/_lib/motion.ts) · [样式](app/styles/) |
+| 声音与天色 | [曲谱](app/_lib/score.ts) · [时段](app/_lib/light.ts) · [偏好设置](app/_components/World.tsx) · [混音台与黑猫对话](app/_components/Studio.tsx) |
+| 作品与批注 | [交互演示](app/_components/CaseBench.tsx) · [三个镜头](app/_lib/studies.ts) · [逐帧画面](app/_lib/showcase.ts) · [批注、弹窗与历史记录](app/_components/Projection.tsx) |
+| 阁楼与相册 | [绘图和点击坐标](app/_lib/room.ts) · [房间组件](app/_components/Room.tsx) · [日历](app/_lib/history.ts) · [收藏规则](app/_lib/memories.ts) · [导出相片](app/_lib/prints.ts) |
+| 零点来电 | [线路、迷宫与结局规则](app/_lib/cartridge.ts) · [画面、输入与存档](app/_components/Cartridge.tsx) |
+| 票根与午夜场 | [收集规则](app/_lib/tickets.ts) · [跨标签页同步](app/_components/Tickets.tsx) · [胶片绘图](app/_lib/film-frame.ts) · [剪辑台](app/_components/CuttingRoom.tsx) · [午夜场](app/_components/Midnight.tsx) |
+
+改完黑猫后运行 `node scripts/render-icon.mjs` 更新网站图标。要连同分享封面一起生成，运行 `node scripts/render-cover.mjs`。启动和构建时会自动复制 Zpix 像素字体，使用条款见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+</details>
+
+<details>
+<summary><strong>质量检查</strong>　静态构建、单元测试和浏览器回归</summary>
+
+先停止开发服务器，腾出 3000 端口，避免 Playwright 复用开发页面。以下命令在 PowerShell 中运行。
 
 ```powershell
 npx playwright install chromium firefox webkit
@@ -57,66 +156,29 @@ npm run verify
 npm run test:cross
 ```
 
-测试静态导出时先释放 3000 端口，避免 Playwright 复用开发服务器。`verify` 执行生产依赖审计、ESLint、类型检查、静态构建、Node 测试、体积检查和 Chromium 回归。`test:cross` 额外覆盖 Firefox 和移动视口 WebKit。更多选项见[浏览器测试说明](tests/e2e/README.md)。
+- `npm run verify` 依次执行生产依赖审计、ESLint、类型检查、静态构建、Node 测试、体积检查和 Chromium 回归。
+- `npm run test:cross` 额外覆盖 Firefox 和移动视口下的 WebKit。
 
-## 维护
+[浏览器测试说明](tests/e2e/README.md) · [GitHub Actions 配置](.github/workflows/quality.yml)
 
-- `app/_components/SpacePortfolio.tsx` 管理菜单、键盘和片头互动。
-- `app/_lib/pixels.ts` 绘制片名、月亮和背景。`app/_lib/section-icon.ts` 绘制栏目图标和互动帧。修改 `app/_lib/cat.ts` 中的小猫像素图后，用 `node scripts/render-icon.mjs` 重新生成标签页和触屏图标。`node scripts/render-cover.mjs` 会一并生成图标和分享封面。
-- `app/_components/Emblem.tsx` 保存六个道具的点阵和对白，`app/_lib/projects.ts` 保存作品目录与相片编号。详情文案和链接放在 `app/_lib/cases.ts`，卡带画面由 `app/_lib/label-art.ts` 绘制。
-- `app/_components/Projection.tsx` 管理批注、对话框和浏览器历史。
-- `app/_lib/film-frame.ts` 绘制胶片，`CuttingRoom.tsx` 与 `Midnight.tsx` 使用同一套画面坐标。
-- `app/_lib/tickets.ts` 负责收集与对齐规则。`app/_components/Tickets.tsx` 负责本机存储和跨标签同步。
-- `app/_lib/motion.ts` 控制分帧绘制、流星和触控反馈，`app/styles/motion.css` 控制面板和菜单。首页与内页的转场共用 `app/_lib/play-cut.ts`，分别在 `cat-cut.ts` 和 `section-cut.ts` 绘制。
-- `app/_lib/night.ts` 单独绘制夜景的动态层。`app/_lib/ambient.ts` 管理可见范围、待机帧率和暂停偏好。
-- `app/_lib/room.ts`、`art.ts` 逐像素绘制房间、相片与黑猫。`app/_components/Room.tsx` 共用绘图坐标定位八个交互区。
-- `app/_lib/light.ts` 划分时段。`app/_lib/score.ts` 用 Web Audio 合成三首曲子和短音效。`app/_components/World.tsx` 管理偏好及页面切换。
-- `app/_lib/studies.ts` 和 `showcase.ts` 提供作品说明与逐帧画面。`app/_lib/history.ts` 保存有出处的建站记录。
-- `app/_lib/memories.ts` 从本机存档计算纪念物。相片编号固定。`souvenirs.ts` 绘制摆件和关灯放映，`prints.ts` 导出相片和散场纪念票。
-- `app/_lib/cartridge.ts` 保存线路、地图及结局规则。`app/_components/Cartridge.tsx` 处理存档、输入和画面。
-- `app/styles/` 存放放映室、栏目、剪辑台和小屏幕样式。
-- 启动和构建时，`scripts/prepare-font.mjs` 原样复制完整的 `assets/zpix.woff2` 到发布目录。详见[字体说明](THIRD_PARTY_NOTICES.md)。
+</details>
 
-## 部署
+### 静态发布
 
-完整的 Ubuntu/Nginx、HTTPS、防火墙、Swap、原子发布和回滚说明见 [DEPLOY.md](./DEPLOY.md)。可直接使用的 Nginx 模板位于 [deploy/nginx.conf](./deploy/nginx.conf)。
-
-### 宝塔面板快速部署
-
-本项目是纯静态站，宝塔上不需要 Node.js、PM2 或数据库。先在本地执行
-`npm run build:static`，再把 `out/` 目录内的全部文件上传到宝塔网站根目录
-（例如 `/www/wwwroot/nineuu.xyz`），并确认 `index.html` 就在该目录下。
-
-**不要把 `deploy/nginx.conf` 整份粘贴进宝塔“伪静态”。** 那是给自行维护
-`/etc/nginx/sites-available/` 的完整 `server {}` 模板，包含独立证书路径和
-`/var/www/nineu/current` 根目录；放进伪静态会让 Nginx 配置校验失败。宝塔默认静态
-站点通常已经能处理这些目录路由；若 `/about/` 等页面返回 404，只在“伪静态”填入：
-
-```nginx
-location / {
-    try_files $uri $uri/ $uri.html =404;
-}
-
-error_page 404 /404.html;
-location = /404.html {
-    internal;
-}
+```sh
+npm run build:static
+node tests/e2e/static-server.mjs
 ```
 
-使用 Cloudflare 时按以下顺序上线，能避开证书验证、重定向循环和 521：
+第二行用于在 [127.0.0.1:3000](http://127.0.0.1:3000/) 预览构建结果，请先停掉开发服务器。确认后将 **`out/` 下的全部文件**（含 `_next/`）上传到网站根目录，确保 `index.html` 就在根目录下。源码、`.env.local` 和 `.git/` 留在本地。
 
-1. Cloudflare DNS 添加 `@ → 服务器 IPv4`，`www → nineuu.xyz`；首次申请证书时先设为灰云“仅 DNS”。
-2. 宝塔绑定裸域名与 `www`，在云安全组和宝塔防火墙放行 TCP 80/443，并确认 HTTP 能打开。
-3. 在宝塔“SSL”申请 Let’s Encrypt；HTTP 文件验证最省事。成功后开启站点 SSL，再按需开启“强制 HTTPS”。
-4. Cloudflare “SSL/TLS → 概述”设为“完全（严格）”，最后把 DNS 改回橙云代理。生产环境不要使用“灵活”，源站强制 HTTPS 时它可能造成循环。
-5. 若出现 Cloudflare 521，检查 Nginx 是否运行、80/443 是否监听及防火墙是否拦截；521 与 Cloudflare DNS API 密钥是否正确无关。
+- **换域名**　构建前按 [.env.example](.env.example) 设置 `.env.local` 中的 `NEXT_PUBLIC_SITE_URL`，默认值为 `https://nineuu.xyz`。同步核对 [站点地图](public/sitemap.xml)、[robots.txt](public/robots.txt)、作品链接和[页脚备案信息](app/_components/Print.tsx)。
+- **配置服务器**　[部署手册](DEPLOY.md)包含 HTTPS、宝塔、Cloudflare、发布和回滚步骤。[Nginx 模板](deploy/nginx.conf)是完整的 `server` 配置，使用宝塔时请按手册第 4.1 节配置伪静态。
 
-每次更新只需重新构建并覆盖网站根目录，不要上传源码、`node_modules`、`.env` 或 `.git`。
+---
 
-本次交付的 `nineu-cinema-site.zip` 是可直接上传解压的静态发布包；压缩包内
-只有 `out/` 的网站文件，解压后将其内容（不是外层文件夹本身）放入网站根目录。
-
-正式上线前请替换：
-
-1. `.env.local` 中的生产域名。
-2. 首页底部的备案号沿用 `nineuu.xyz` 线上版本，维护位置为 `app/_components/Print.tsx`。更换域名时请一并核对。
+<p align="center">
+  <a href="https://nineuu.xyz/about/?room=record#room">听一首《沿湖慢车》</a> ·
+  <a href="https://nineuu.xyz/notes/">翻开笔记</a> ·
+  <a href="docs/ninth-pixel/RELEASE.md">改版记录</a>
+</p>
