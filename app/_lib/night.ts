@@ -1,3 +1,5 @@
+import { pens } from "./art";
+import { catColors, tinyCat } from "./cat";
 import type { landscape } from "./pixels";
 
 type Night = NonNullable<ReturnType<typeof landscape>>;
@@ -12,6 +14,7 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
   const [ink, deep, , violet, mist, rose, berry, sun, milk] = pal;
   const lamp = back ? sun : "#ff746f";
   const g = canvas.getContext("2d")!;
+  const pen = pens(g);
   canvas.width = w;
   canvas.height = h;
   const pixel = (x: number, y: number, color: string, width = 1, height = 1) => {
@@ -162,9 +165,10 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
       pixel(x + 2, y - 8, ink, 2, 3);
       pixel(x + 7, y - 8, ink, 2, 3);
       pixel(x - 7, y - 6, mist, 7);
-      pixel(x + 2, y - 5, berry, 1, 4);
-      pixel(x + 4, y - 3, rose, 1);
-      pixel(x + 7, y - 3, rose, 1);
+      pixel(x + 1, y - 5, catColors.r, 2, 4);
+      pixel(x - 1, y - 3, catColors.r, 2);
+      pixel(x + 4, y - 3, catColors.g, 1);
+      pixel(x + 7, y - 3, catColors.g, 1);
       pixel(x - 10, y - 2, ink, 5, 2);
       pixel(x - 10, y - 2 + sin(t * 2), berry, 2);
       const d = round((t % 4) * 2);
@@ -173,11 +177,7 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
       pixel(x + 10, y - 7 - d, milk, 3);
       if (hour === 3 && t % 127 < 5) {
         const [u, v] = night.secondPerch;
-        pixel(u - 3, v - 7, ink, 7, 7);
-        pixel(u - 3, v - 8, ink, 1, 2);
-        pixel(u + 3, v - 8, ink, 1, 2);
-        pixel(u - 2, v - 5, sun);
-        pixel(u + 1, v - 5, sun);
+        pen.sprite(u - 3, v - 8, tinyCat, catColors);
       }
       return;
     }
@@ -212,16 +212,21 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
     pixel(hx + 5, hy, mist, 1, 4);
     pixel(hx - 2, hy - 1, mist, 5);
     pixel(hx + 1, hy - 1, rose, 2);
+    pixel(hx - 3, ear + 1, catColors.p);
+    pixel(hx + 3, hy - 2, catColors.p);
+    pixel(hx + head, hy + 4 - head, catColors.p);
     if (!blink) {
-      pixel(hx - 2 + head, hy + 2 - head, sun, 2, 2);
-      pixel(hx + 2 + head, hy + 2 - head, sun, 2, 2);
+      for (const side of [-2, 2]) {
+        pixel(hx + side + head, hy + 2 - head, catColors.w, 2);
+        pixel(hx + side + head, hy + 3 - head, catColors.g, 2);
+      }
     } else {
       pixel(hx - 2, hy + 3, mist, 2);
       pixel(hx + 2, hy + 3, mist, 2);
     }
-    pixel(x - 4, y - 8, lamp, 8, 1);
+    pixel(x - 4, y - 8, catColors.r, 8, 1);
     for (let i = 0; i < 5 + scarf; i++)
-      pixel(x - 5 - i, y - 8 + sin(3 * t - i * 0.65) * i * 0.24, berry, 1, 2);
+      pixel(x - 5 - i, y - 8 + sin(3 * t - i * 0.65) * i * 0.24, catColors.r, 1, 2);
   }
 
   return (time: number) => {

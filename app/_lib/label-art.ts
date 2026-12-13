@@ -1,4 +1,5 @@
-import { kitten, pens, type Pen } from "./art";
+import { pens, type Pen } from "./art";
+import { drawCat } from "./cat";
 import type { ProjectId } from "./projects";
 
 const { sin, cos, PI, round: r, abs } = Math;
@@ -413,9 +414,9 @@ const booth: Scene = (p) => {
   const { box, oval, line, glow } = p;
   gradient(p, ["#181737", "#704372", "#ff9078"], 52);
   lights(p, 85, "#ffd19c");
-  glow(114, 23, 34, "#ffb97596");
-  oval(114, 23, 15, 15, cream);
-  oval(120, 19, 13, 13, "#724675");
+  glow(98, 23, 34, "#ffb97596");
+  oval(98, 23, 15, 15, cream);
+  oval(104, 19, 13, 13, "#724675");
   for (let i = 0; i < 160; i++) {
     const y = 45 + 7 * sin(i * 0.072) + 2 * sin(i * 0.34);
     box(i, y, 1, 45, "#523254");
@@ -453,7 +454,7 @@ const booth: Scene = (p) => {
     glow(69, 44, 17, cream);
     star(p, 69, 44, 3, cream);
     for (let i = 0; i < 12; i++) p.dot(70 + ((i * 17 + t * 8) % 78), 40 + sin(t + i) * 5, cream);
-    kitten(p, 108, 35, t, false, false, 2);
+    drawCat(p, 131, 68, { time: t, scale: 2 });
   };
 };
 const scenes: Record<ProjectId, Scene> = {

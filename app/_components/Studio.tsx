@@ -5,7 +5,8 @@ import { remember, usePlayback, useWorld } from "./World";
 import { phases, times, type Phase } from "../_lib/light";
 import { ambientClock } from "../_lib/ambient";
 import { cue, songs } from "../_lib/score";
-import { catOnLedge, kitten, pens, postcard } from "../_lib/art";
+import { pens, postcard } from "../_lib/art";
+import { catColors, catPortrait, closeEyes, drawCat } from "../_lib/cat";
 
 export function PrintView({
   phase,
@@ -27,7 +28,7 @@ export function PrintView({
     if (cat) {
       p.box(0, 50, 168, 8, "#131124");
       p.box(0, 50, 168, 1, "#f9ad86");
-      catOnLedge(p, pet);
+      drawCat(p, 84, 51, { scale: 2, pet });
     }
   }, [phase, view, cat, pet]);
   return <canvas className="postcard" ref={ref} width={168} height={58} aria-hidden="true" />;
@@ -303,7 +304,8 @@ export function CatCall({ home = false }: { home?: boolean }) {
       return ambientClock(g.canvas, 6, (t) => {
         g.clearRect(0, 0, 26, 20);
         pen.oval(15, 11, 10, 8, "#b08177");
-        kitten(pen, 7, 2, t);
+        pen.sprite(7, 2, catPortrait, catColors);
+        if (t % 4 > 3.72) closeEyes(pen, 7, 2);
       });
     }
   }, [follows, open]);

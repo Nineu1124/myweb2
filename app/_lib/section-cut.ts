@@ -1,4 +1,5 @@
 import type { Pen } from "./art";
+import { drawCat } from "./cat";
 import { playCut } from "./play-cut";
 import type { SectionId } from "./site-content";
 
@@ -66,7 +67,7 @@ const load: Shot = (p, w, h, t, c) => {
 
 // A lit attic appears between two opening shutters, then the sill slips away.
 const windowLight: Shot = (p, w, h, t, c) => {
-  const { box, line, glow, oval } = p;
+  const { box, glow, oval } = p;
   const x = r(w / 2),
     y = h - 46 + r(53 * clamp((t - 0.67) * 3) ** 2);
   const sun = out(t * 2);
@@ -86,36 +87,7 @@ const windowLight: Shot = (p, w, h, t, c) => {
   box(x - 1, y, 2, 45, dark);
   box(x - 30, y + 18, 60, 2, dark);
   const lift = clamp((t - 0.16) * 6);
-  const catY = y + 28 + r(16 * (1 - lift));
-  p.sprite(
-    x - 17,
-    catY,
-    [
-      "#.........#",
-      "#b#.....#b#",
-      "#bb#####bb#",
-      "###########",
-      "###########",
-      "##ww###ww##",
-      "##ww###ww##",
-      "###########",
-      ".rrrrrrrrr.",
-      "..#######..",
-      ".#########.",
-      ".#########.",
-      "###########",
-      "ww#######ww",
-    ],
-    { "#": dark, w: paper, b: plum, r: c },
-  );
-  for (let i = 0; i < 10; i++)
-    line(
-      x - 9 + i,
-      catY + 12 - i * 0.5,
-      x - 8 + i,
-      catY + 11 - i * 0.5 + sin(i * 0.45 + t * 16) * 2,
-      dark,
-    );
+  drawCat(p, x - 11, y + 43 + r(23 * (1 - lift)), { time: t * 2 });
   for (const side of [-1, 1]) {
     const edge = x + side * r(sun * 30);
     const width = side * (32 - r(sun * 25));

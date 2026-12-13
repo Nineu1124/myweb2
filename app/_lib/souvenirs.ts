@@ -1,5 +1,6 @@
-import { kitten, postcard, type Pen } from "./art";
-import { found, finale } from "./memories";
+import { postcard, type Pen } from "./art";
+import { catBadge, catColors, drawCat, tinyCat } from "./cat";
+import { found } from "./memories";
 
 const dark = "#120f20",
   plum = "#58354e",
@@ -15,10 +16,7 @@ export function charm(p: Pen, x: number, y: number, id: number, t = 0) {
   g.translate(x, y);
   const pulse = Math.floor(t * 3) % 2;
   if (id === 0) {
-    oval(8, 7, 7, 6, gold);
-    g.translate(2, 1);
-    g.scale(0.75, 0.75);
-    kitten(p, 0, 0, t, false, false);
+    p.sprite(0, 0, catBadge, catColors);
   } else if (id === 1) {
     oval(8, 7, 6, 6, gold);
     oval(10, 5, 5, 5, dark);
@@ -96,6 +94,14 @@ export function printPhoto(p: Pen, n: number, w: number, h: number) {
     return;
   }
   const id = n - 3;
+  const hasCat = id === 0 || id === 7 || id === 8;
+  // The little print on the clothesline has only 17 × 15 pixels.
+  const pinned = w === 17 && h === 15;
+  if (id === 0 && pinned) {
+    p.box(0, 0, w, h, plum);
+    p.sprite(0, 0, catBadge, catColors);
+    return;
+  }
   const { g, box, dot, glow, line, oval } = p;
   g.save();
   g.beginPath();
@@ -142,22 +148,23 @@ export function printPhoto(p: Pen, n: number, w: number, h: number) {
   }
   glow(84, 33, 38, "#ffc98265");
   for (let j = 0; j < 25; j++) dot((j * 43) % 168, (j * 13) % 49, paper);
-  if (id === 0 || id === 7 || id === 8) kitten(p, 108, 20, 1, false, id === 0, 2);
+  if (hasCat && !pinned) drawCat(p, 125, 52, { time: 1, scale: 2, pet: id === 0 });
   if (id === 0) {
-    kitten(p, 50, 20, 0, true, false, 2);
-    oval(83, 51, 20, 2, plum);
+    oval(63, 51, 29, 2, plum);
+    drawCat(p, 63, 52, { scale: 2, sleep: true });
   } else {
     g.save();
-    g.translate(id === 7 || id === 8 ? 39 : 58, 10);
+    g.translate(pinned && hasCat ? 21 : hasCat ? 39 : 58, 10);
     g.scale(3, 3);
     charm(p, 0, 0, id);
     g.restore();
   }
   if (id === 6) line(96, 20, 117, 13, red);
   g.restore();
+  if (hasCat && pinned) p.sprite(9, 4, tinyCat, catColors);
 }
 
-export function decorate(p: Pen, mask: number, t: number, projected: boolean) {
+export function decorate(p: Pen, mask: number, t: number, screening: boolean) {
   const { box, dot, line, glow, g, oval } = p;
   if (mask & 56) {
     box(266, 74, 77, 4, dark);
@@ -166,11 +173,10 @@ export function decorate(p: Pen, mask: number, t: number, projected: boolean) {
     for (let i = 0; i < 3; i++) if (found(mask, 3 + i)) charm(p, 272 + i * 24, 60, 3 + i, t);
   }
   if (found(mask, 0)) {
-    box(217, 137, 5, 2, gold);
-    dot(219, 139, paper);
-    box(196, 135, 7, 5, red);
-    box(198, 134, 3, 7, gold);
-    box(195, 135, 9, 1, paper);
+    const x = screening ? 188 : 199;
+    box(x - 3, 135, 7, 5, red);
+    box(x - 1, 134, 3, 7, gold);
+    box(x - 4, 135, 9, 1, paper);
   }
   if (found(mask, 1)) {
     line(232, 10, 232, 20, dark);
@@ -219,7 +225,7 @@ export function decorate(p: Pen, mask: number, t: number, projected: boolean) {
       dot(x + 2, 89 - h, gold);
     }
   }
-  if (projected && finale(mask)) {
+  if (screening) {
     box(0, 0, 360, 166, "#090824a1");
     glow(220, 135, 77, "#ff956d4a");
     glow(180, 48, 98, "#5abfc840");
@@ -260,7 +266,7 @@ export function decorate(p: Pen, mask: number, t: number, projected: boolean) {
         d = (at % 9) / 9;
       box(a[0] + (b[0] - a[0]) * d - 1, a[1] + (b[1] - a[1]) * d - 1, 3, 3, red);
     }
-    kitten(p, 211, 126, t, false, true);
-    kitten(p, 184, 126, t + 2, false, false);
+    drawCat(p, 231, 142, { time: t, pet: true });
+    drawCat(p, 208, 142, { time: t + 2 });
   }
 }

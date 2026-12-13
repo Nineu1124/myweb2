@@ -1,5 +1,5 @@
 import { pens, type Pen } from "./art";
-import { catColors, catPortrait } from "./cat";
+import { catColors, catPortrait, closeEyes } from "./cat";
 import type { SectionId } from "./site-content";
 
 // One 20 × 18 tile per section. The ink outline stays visible on the cream selection.
@@ -86,15 +86,10 @@ function tape({ sprite, box }: Pen, step: number) {
   if (step > 0 && step < 10) box(5 + step, y + 1, 2, 1, "#fff");
 }
 
-function portrait({ sprite, box }: Pen, step: number) {
+function portrait(p: Pen, step: number) {
   const y = step > 6 && step < 10 ? 0 : 1;
-  sprite(2, y, catPortrait, { ...catColors, w: mint });
-  if (step >= 3 && step <= 5) {
-    for (const x of [7, 12]) {
-      box(x, y + 6, 2, 3, ink);
-      box(x, y + 8, 2, 1, gold);
-    }
-  }
+  p.sprite(2, y, catPortrait, catColors);
+  if (step >= 3 && step <= 5) closeEyes(p, 2, y);
 }
 
 function journal({ sprite, box, dot }: Pen, step: number) {

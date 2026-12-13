@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog, useProjection } from "./Projection";
 import { ambientClock } from "../_lib/ambient";
+import { pens } from "../_lib/art";
+import { catColors, catPortrait, closeEyes } from "../_lib/cat";
 
 // Each row is a scan line. Empty pixels let the projection surface show through.
 const stamps = {
@@ -58,25 +60,7 @@ const stamps = {
     "       #tt#      ",
     "    ###pppp###   ",
   ],
-  operator: [
-    "   p         p   ",
-    "   pp       pp   ",
-    "   prp     prp   ",
-    "   prrppppprrp   ",
-    "  ppppptptppppp  ",
-    "  pppppptpppppp  ",
-    "  :::::::::::::  ",
-    "  :rprrr:opooo:  ",
-    "  :rrrrr:ooooo:  ",
-    " #p:::::p:::::p# ",
-    "  ppptpp:ppptpp  ",
-    " #ppppp:p:ppppp# ",
-    "   tpppppppppt   ",
-    "    :rrr:rrr:    ",
-    "   :::r:::r:::   ",
-    "  :::pptptpp:::  ",
-    "  pppp:::::pppp  ",
-  ],
+  operator: catPortrait,
   book: [
     "   ppppppppppp   ",
     "  p::::::::::pp  ",
@@ -152,7 +136,7 @@ function Drawing({ kind, alternate = false }: { kind: Kind; alternate?: boolean 
       r: "#ff857b",
       ":": "#363146",
     };
-    const rows = stamps[kind];
+    const pen = pens(g);
     for (const [x, y] of [
       [5, 11],
       [36, 6],
@@ -165,13 +149,7 @@ function Drawing({ kind, alternate = false }: { kind: Kind; alternate?: boolean 
     }
     g.fillStyle = ink["#"];
     for (let i = 0; i < 16; i++) g.fillRect(5 + i * 2, 23, i % 3 === 0 ? 1 : 2, 1);
-    rows.forEach((row, y) =>
-      [...row].forEach((ch, x) => {
-        if (!ink[ch]) return;
-        g.fillStyle = ink[ch];
-        g.fillRect(13 + x, 5 + y, 1, 1);
-      }),
-    );
+    pen.sprite(13, 5, stamps[kind], kind === "operator" ? catColors : ink);
     // Keep the dialogue drawings still so the second line has its own reveal.
     if (g.canvas.closest(".prop")) {
       const base = g.getImageData(0, 0, 44, 26);
@@ -204,14 +182,9 @@ function Drawing({ kind, alternate = false }: { kind: Kind; alternate?: boolean 
             if (frame === 3 || frame === 5) dot(19, 12, ink[":"], 6);
             dot(22, 6, frame < 4 ? ink.o : ink.p);
             break;
-          case "operator": {
-            const x = Math.floor(frame / 2);
-            for (const side of [16, 22]) {
-              dot(side + x, 12, ink.p);
-              dot(side + Math.max(0, x - 1), 13, "#ffffff99");
-            }
+          case "operator":
+            if (frame === 3 || frame === 4) closeEyes(pen, 13, 5);
             break;
-          }
           case "book":
             dot(17 + (frame % 7), 7, ink.p);
             if (frame < 5) dot(25, 20, ink.r, 2);
@@ -233,6 +206,13 @@ function Drawing({ kind, alternate = false }: { kind: Kind; alternate?: boolean 
         g.fillStyle = ink.r;
         g.fillRect(20, 9, 3, 3);
       } else if (kind === "operator") {
+        // The ticket taker puts on 3-D glasses for the second line.
+        pen.sprite(
+          15, 10,
+          ["ppppppppppppp", "prwrrrpoowwop", "prrrrrpooooop", "prrrrrpooooop", ".ppppp.ppppp."],
+          { ...ink, w: "#fff" },
+        );
+        g.fillStyle = ink.r;
         g.fillRect(32, 6, 2, 2);
         g.fillRect(35, 6, 2, 2);
         g.fillRect(32, 7, 5, 2);

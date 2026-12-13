@@ -42,6 +42,38 @@ test("studio highlights stay sharp while ordinary buttons retain the register ef
   await checkHighlight(photo);
 });
 
+test("the menu, close-up, ticket taker and attic share the same cat", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-14T12:00:00+08:00"));
+  // Compare the eyes, ear tips, nose and scarf at native pixel centers.
+  // Leave the outline free to pick up the light in each scene.
+  const face = (selector: string, x: number, y: number, scale = 1) =>
+    page.locator(selector).evaluate(
+      (canvas: HTMLCanvasElement, origin) => {
+        const ctx = canvas.getContext("2d")!;
+        const sample = (col: number, row: number) => {
+          const px = origin.x + Math.floor((col + 0.5) * origin.scale);
+          const py = origin.y + Math.floor((row + 0.5) * origin.scale);
+          return Array.from(ctx.getImageData(px, py, 1, 1).data);
+        };
+        return [
+          sample(3, 2), sample(12, 2),
+          sample(5, 6), sample(6, 7), sample(10, 8), sample(11, 6),
+          sample(8, 9), sample(8, 12), sample(4, 13),
+        ];
+      },
+      { x, y, scale },
+    );
+  await open(page, "/");
+  const portrait = await face("#about .section-icon", 2, 1);
+  expect(portrait[0]).not.toEqual(portrait[3]);
+  await page.locator(".perch").click();
+  expect(await face(".pet-frame canvas", 68, 5, 2)).toEqual(portrait);
+  await open(page, "/about/");
+  expect(await face(".prop .sprite", 13, 5)).toEqual(portrait);
+  await page.locator(".attic canvas").scrollIntoViewIfNeeded();
+  expect(await face(".attic canvas", 211, 119)).toEqual(portrait);
+});
+
 test("petting the cat changes its expression without lifting its paws", async ({ page }) => {
   await open(page, "/");
   await page.locator(".perch").click();

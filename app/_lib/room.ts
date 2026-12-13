@@ -1,4 +1,6 @@
-import { pens, postcard, kitten } from "./art";
+import { pens, postcard } from "./art";
+import { drawCat } from "./cat";
+import { finale, found } from "./memories";
 import { light, type Phase } from "./light";
 import { decorate, printPhoto } from "./souvenirs";
 
@@ -331,9 +333,19 @@ export function drawRoom(
     box(x, 164, 2, 2, black);
   }
   const front = pens(display);
+  const screening = projected && finale(mask);
+  const sleep = hour < 5 && phase === "night";
   return (t: number) => {
     display.drawImage(base, 0, 0);
-    kitten(front, 211, 126, t, hour < 5 && phase === "night");
+    if (!screening) {
+      drawCat(front, 219, 142, { time: t, sleep });
+      if (found(mask, 0)) {
+        const x = sleep ? 213 : 219;
+        const y = sleep ? 139 : 133;
+        front.box(x - 1, y, 3, 2, gold);
+        front.dot(x, y, ivory);
+      }
+    }
     front.box(124, 92, 3, 1, t % 1.6 < 0.95 ? mint : green);
     front.box(119, 80 + (r(t * 5) % 16), 37, 1, "#aaffff26");
     for (let j = 0; j < 3; j++) {
@@ -344,7 +356,7 @@ export function drawRoom(
     front.box(303 + Math.cos(angle) * 10, 86 + sin(angle) * 3, 3, 1, playing ? mint : peach);
     for (let j = 0; j < 15; j++)
       front.dot(131 + ((j * 11) % 114) + sin(j + t), 72 - ((j * 7 + t * 2) % 54), sun + "ad");
-    if (mask) decorate(front, mask, t, projected);
+    if (mask) decorate(front, mask, t, screening);
     if (proof) {
       front.box(0, 0, 360, 166, "#0b718634");
       front.box(26, 96, 3, 3, mint);

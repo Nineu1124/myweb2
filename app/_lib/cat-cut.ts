@@ -1,10 +1,9 @@
 import type { Pen } from "./art";
-import { catColors, catPortrait } from "./cat";
+import { catColors, catHead } from "./cat";
 import { playCut } from "./play-cut";
 
 const ink = catColors["#"];
 const paper = catColors.w;
-const head = catPortrait.slice(0, 13);
 const { sin, cos, PI, round, min, max } = Math;
 const duration = 760;
 const jump = (t: number, peak: number) => cos(min(0.5, Math.abs(t - peak) * 3.15) * PI) ** 2;
@@ -50,7 +49,7 @@ function run(p: Pen, t: number, leap: number) {
   for (let i = 0; i < 15; i++) {
     box(5 - i, hip - 3 - i * 0.27 + sin(t * 36 - i * 0.5), 1, 2, catColors.r);
   }
-  sprite(1, hip - 13, head, catColors);
+  sprite(1, hip - 13, catHead, catColors);
   box(5, hip - 1, 9, 2, catColors.r);
   box(4, hip - 1, 4, 1, catColors.p);
 }

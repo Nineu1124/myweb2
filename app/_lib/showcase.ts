@@ -1,4 +1,5 @@
-import { kitten, pens, postcard, type Pen } from "./art";
+import { pens, postcard, type Pen } from "./art";
+import { drawCat } from "./cat";
 import { charm } from "./souvenirs";
 import type { StudyId } from "./projects";
 const ink = "#0e0c1c",
@@ -21,7 +22,7 @@ function grain(p: Pen, t: number, light: string) {
   }
 }
 function theatre(p: Pen, f: number, t: number) {
-  const { box, g, oval, line, dot, glow } = p;
+  const { box, oval, line, dot, glow } = p;
   box(0, 0, 360, 120, "#24162b");
   for (let i = 0; i < 360; i += 12) {
     box(i, 0, 8, 100, i % 24 ? "#652944" : "#48233d");
@@ -76,7 +77,7 @@ function theatre(p: Pen, f: number, t: number) {
     }
   } else {
     glow(208, 56, 40, "#edb07d6b");
-    kitten(p, 184, 30, t, false, false, 3);
+    drawCat(p, 208, 88, { time: t, scale: 3 });
     box(234, 46 + sin(t * 3) * 4, 6, 6, red);
   }
   for (let i = 0; i < 38; i++) box(126, 15 + i * 2, 172, 1, "#140e1f24");
@@ -126,10 +127,7 @@ function theatre(p: Pen, f: number, t: number) {
     box(21 + j * 21, 80, 16, 4, wine);
     box(21 + j * 21, 80, 7, 2, j === f ? ice : peach);
   }
-  g.save();
-  g.translate(134, 101);
-  kitten(p, 0, 0, t);
-  g.restore();
+  drawCat(p, 142, 117, { time: t });
 }
 function ruins(p: Pen, f: number, t: number) {
   const { box, g, oval, glow, line, dot } = p;
