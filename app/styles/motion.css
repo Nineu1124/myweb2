@@ -1,0 +1,575 @@
+/* All exposures are short and finite. Leave the hit boxes and type baselines fixed. */
+.cat-cut,
+.section-cut {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 70;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .cat-cut,
+  .section-cut {
+    display: none;
+  }
+}
+.fx {
+  pointer-events: none;
+  position: fixed;
+  z-index: 80;
+  display: block;
+  width: 4px;
+  height: 4px;
+}
+.tap-glint {
+  color: var(--red);
+  animation: punch 270ms steps(7) both;
+}
+@keyframes punch {
+  0% {
+    box-shadow: 0 0 var(--paper);
+  }
+  35% {
+    box-shadow:
+      -10px 0,
+      -6px -7px var(--paper),
+      2px -10px var(--aqua),
+      9px -6px var(--paper),
+      12px 2px,
+      4px 8px var(--paper),
+      -6px 7px;
+  }
+  100% {
+    opacity: 0;
+    box-shadow:
+      -22px 1px,
+      -13px -16px var(--paper),
+      4px -24px var(--aqua),
+      19px -14px var(--paper),
+      23px 5px,
+      8px 17px var(--paper),
+      -13px 15px;
+  }
+}
+.shooting {
+  position: absolute;
+  z-index: -1;
+  color: var(--paper);
+  background: currentColor;
+  box-shadow:
+    -3px 0,
+    3px 0,
+    0 -3px,
+    0 3px,
+    5px -3px var(--tone),
+    10px -6px var(--tone),
+    15px -9px #ffe8cbad,
+    20px -12px #ffe8cb80,
+    30px -18px #ffe8cb66,
+    45px -27px #ffe8cb33;
+  animation: meteor 590ms steps(24) both;
+}
+@keyframes meteor {
+  from {
+    opacity: 0;
+    transform: translate(45px, -27px);
+  }
+  25%,
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-85px, 51px);
+    opacity: 0;
+  }
+}
+@media (max-width: 740px) {
+  .shooting {
+    animation-name: meteor-small;
+  }
+  @keyframes meteor-small {
+    from {
+      opacity: 0;
+      transform: translate(16px, -10px) scale(0.55);
+    }
+    30%,
+    55% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(-34px, 20px) scale(0.55);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A highlight that draws itself down a line, then settles. */
+  .cinema :is(a, button:enabled, summary, label) {
+    transition:
+      color 105ms steps(3),
+      background-color 105ms steps(3),
+      text-underline-offset 0.15s steps(4);
+  }
+  .cinema
+    :is(a, button:enabled, summary, label):not(
+      .choice,
+      .grid,
+      .moon,
+      .prop,
+      .action,
+      .ticket-link
+    ):is(:hover, :focus-visible, :has(:focus-visible)) {
+    animation: register 220ms steps(4);
+    text-underline-offset: 7px;
+  }
+  @keyframes register {
+    0% {
+      text-shadow:
+        -3px 0 #ff695d70,
+        3px 0 #56fff680;
+    }
+    50% {
+      text-shadow:
+        1px 0 #ff695d70,
+        -1px 0 #56fff680;
+    }
+    100% {
+      text-shadow: none;
+    }
+  }
+  .cinema :is(a, button:enabled, summary, label):not(.choice, .grid, .moon, .prop):active {
+    transition-duration: 0s;
+    filter: brightness(1.32);
+  }
+  .cinema :is(.action, .ticket-link) {
+    transition:
+      background-color 120ms steps(4),
+      box-shadow 120ms steps(4);
+  }
+  .cinema :is(.action, .ticket-link):is(:hover, :focus-visible) {
+    background-image: linear-gradient(
+      110deg,
+      transparent 37%,
+      #ffffffe8 37% 44%,
+      transparent 44% 47%,
+      #ffffffb0 47% 49%,
+      transparent 49%
+    );
+    background-size: 340% 100%;
+    animation: shine 420ms steps(12) both;
+  }
+  @keyframes shine {
+    from {
+      background-position: 90% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+  :is(a, button):is(:hover, :focus-visible) .exit-arrow {
+    animation: pop-arrow 440ms steps(4);
+  }
+  @keyframes pop-arrow {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    38% {
+      translate: 4px -4px;
+      opacity: 0.35;
+    }
+    39% {
+      translate: -3px 3px;
+      opacity: 0.3;
+    }
+  }
+  .cinema .addresses a:is(:hover, :focus-visible) span:first-child {
+    animation: flip 260ms steps(6);
+  }
+  .cinema :target:not(main, #top) {
+    animation: margin-light 630ms steps(8);
+  }
+  @keyframes margin-light {
+    from {
+      box-shadow: -3px 0 var(--tone);
+    }
+    to {
+      box-shadow: -3px 0 transparent;
+    }
+  }
+  .skip:focus-visible {
+    animation: slide 125ms steps(4);
+  }
+  .inside .title-print h1,
+  .missing h1 {
+    animation: register 210ms steps(4);
+  }
+  @keyframes slide {
+    from {
+      opacity: 0.88;
+      translate: 0 2px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* Tape controls and the ninth pixel */
+  .mode span,
+  .ticket-link span {
+    animation: flip 260ms steps(6);
+  }
+  @keyframes flip {
+    0% {
+      transform: scaleY(0.08);
+    }
+    70% {
+      transform: scaleY(1.12);
+    }
+    100% {
+      transform: scaleY(1);
+    }
+  }
+  .mode:is(:hover, :focus-visible):before {
+    animation: nudge 320ms steps(4) 2;
+  }
+  .top:has(.mode:is(:hover, :focus-visible)) .cassette i,
+  .screen:has(.choice:is(:hover, :focus-visible)) .cassette i {
+    animation: wind 0.68s steps(12);
+  }
+  @keyframes wind {
+    to {
+      rotate: 270deg;
+    }
+  }
+  .tagline span,
+  .moonticket,
+  .whisper,
+  .clue {
+    animation: ink 280ms steps(9);
+  }
+  @keyframes ink {
+    from {
+      clip-path: inset(-20px 95% -20px -40px);
+    }
+    to {
+      clip-path: inset(-20px -20px -20px -40px);
+    }
+  }
+  .brand .matrix i:not(:last-child) {
+    animation: settle 340ms backwards steps(6);
+  }
+  .matrix i:nth-child(3n + 2) {
+    animation-delay: 45ms;
+  }
+  .matrix i:nth-child(3n) {
+    animation-delay: 95ms;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 -7px;
+    }
+    70% {
+      opacity: 1;
+      translate: 0 2px;
+    }
+  }
+  .grid:is(:hover, :focus-visible) .matrix i {
+    animation: domino 380ms steps(6);
+  }
+  .grid:is(:hover, :focus-visible) i:nth-child(2n) {
+    animation-delay: 60ms;
+  }
+  .grid:is(:hover, :focus-visible) i:nth-child(3n) {
+    animation-delay: 120ms;
+  }
+  .grid:is(:hover, :focus-visible) i:last-child {
+    animation:
+      domino 380ms 180ms steps(6),
+      beacon 600ms 180ms 2 steps(6);
+  }
+  @keyframes domino {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    40% {
+      translate: 0 -4px;
+      background: var(--tone);
+    }
+  }
+  @keyframes beacon {
+    40% {
+      box-shadow:
+        0 0 0 3px #ff857b60,
+        0 0 15px #ff857b;
+    }
+  }
+  .toggle:is(:hover, :has(:focus-visible)) i,
+  .short-pref:is(:hover, :has(:focus-visible)) input {
+    animation: cock 0.32s steps(5);
+  }
+  @keyframes cock {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    30% {
+      rotate: -12deg;
+    }
+    65% {
+      rotate: 6deg;
+    }
+  }
+  .toggle input:checked + i:after,
+  .short-pref input:checked {
+    animation: flip 0.2s steps(5);
+  }
+  .flying .toggle input:checked + i:after {
+    animation: none;
+  }
+  .whisper:is(:hover, :focus-visible):before {
+    animation: nudge 0.5s steps(4) 2;
+  }
+  .moon:not([aria-pressed="true"]):is(:hover, :focus-visible):before,
+  .moon:not([aria-pressed="true"]):is(:hover, :focus-visible):after {
+    content: "";
+    position: absolute;
+    left: 73%;
+    top: 16%;
+    width: 4px;
+    height: 4px;
+    background: var(--paper);
+    color: var(--paper);
+    box-shadow:
+      0 -5px,
+      0 5px,
+      -5px 0,
+      5px 0,
+      0 -9px #ffd399aa,
+      0 9px #ffd399aa;
+    animation: twinkle 520ms steps(7) both;
+  }
+  .moon:not([aria-pressed="true"]):is(:hover, :focus-visible):after {
+    left: 90%;
+    top: 51%;
+    scale: 0.6;
+    animation-delay: 0.17s;
+  }
+  @keyframes twinkle {
+    from,
+    to {
+      transform: scale(0);
+      opacity: 0;
+    }
+    40% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    80% {
+      transform: scale(0.6);
+    }
+  }
+
+  /* Match the selection to a key press immediately. Only the printing moves. */
+  .cinema .choice {
+    transition: none;
+  }
+  .choice.on:before {
+    animation: seat 0.16s steps(4);
+  }
+  @keyframes seat {
+    from {
+      transform: scaleX(0.95) scaleY(0.83);
+    }
+    60% {
+      transform: scaleX(1.018);
+    }
+    to {
+      transform: none;
+    }
+  }
+  .choice.on .arrow {
+    animation: nudge 325ms steps(4) 2;
+  }
+  .choice.on:is(:hover, :focus-visible) .arrow {
+    animation: select-cursor 430ms steps(5) 2;
+  }
+  @keyframes nudge {
+    50% {
+      translate: 3px 0;
+    }
+  }
+  @keyframes select-cursor {
+    36% {
+      translate: 4px 0;
+    }
+    74% {
+      translate: -1px 0;
+    }
+  }
+  .choice.on:is(:hover, :focus-visible):after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: 5px;
+    right: 5px;
+    height: 3px;
+    top: 0;
+    background: var(--tone);
+    box-shadow: 0 3px 0 #ff83745c;
+    animation: scan 0.31s steps(10) both;
+  }
+  @keyframes scan {
+    from {
+      opacity: 0.75;
+      top: 0;
+    }
+    to {
+      opacity: 0;
+      top: 95%;
+    }
+  }
+  .choice.on b {
+    animation: register 160ms steps(3);
+  }
+  .choice:active:before {
+    background: var(--aqua);
+  }
+  .choice:active b {
+    translate: 2px 1px;
+  }
+  :is(.foot, .reel-foot) a:is(:hover, :focus-visible) .clapper:before {
+    animation: clap 400ms steps(5);
+  }
+  .backlink:is(:hover, :focus-visible) .cat-logo,
+  .to-top:is(:hover, :focus-visible) i {
+    animation: cat-hop 420ms steps(6);
+  }
+  @keyframes cat-hop {
+    18% {
+      transform: translateY(2px) scaleY(0.9);
+    }
+    55% {
+      transform: translateY(-5px);
+    }
+    82% {
+      transform: translateY(1px);
+    }
+  }
+  @keyframes clap {
+    30% {
+      rotate: -26deg;
+    }
+    60%,
+    70% {
+      rotate: 11deg;
+    }
+  }
+  .foot button:is(:hover, :focus-visible) .pad {
+    animation: cock 400ms steps(6);
+  }
+  .foot button:is(:hover, :focus-visible) .pad:after {
+    animation: keys 440ms steps(2);
+  }
+  @keyframes keys {
+    50% {
+      box-shadow: -4px 3px #fff;
+      background: var(--paper);
+    }
+  }
+
+  /* Secondary surfaces, dialogue and the ticket punch. */
+  .short[open] {
+    animation: unfold 100ms steps(4);
+  }
+  .short[open]::backdrop {
+    animation: dim 90ms steps(3);
+  }
+  @keyframes dim {
+    from {
+      opacity: 0.8;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes unfold {
+    from {
+      border-color: var(--paper);
+    }
+    50% {
+      border-color: var(--tone);
+    }
+  }
+  .short-copy h2,
+  .outtake p,
+  .subtitles p,
+  .instructions .red,
+  .tickets .punched p {
+    animation: slide 90ms steps(3);
+  }
+  .prop .sprite {
+    transition: transform 0.15s steps(3);
+  }
+  .prop:is(:hover, :focus-visible) .sprite,
+  .outtake .sprite {
+    animation: bob 370ms steps(5);
+  }
+  @keyframes bob {
+    25% {
+      translate: 0 -4px;
+    }
+    65% {
+      translate: 0 1px;
+    }
+  }
+  .prop:is(:hover, :focus-visible):after {
+    animation: flip 240ms steps(6);
+  }
+  .cinema details[open] > :not(summary) {
+    animation: slide 90ms steps(3);
+  }
+  summary:before {
+    transition: rotate 185ms steps(6);
+  }
+  details[open] > summary:before {
+    rotate: 180deg;
+  }
+  .strip-buttons button i {
+    transition: top 180ms steps(8);
+  }
+  .strip-buttons button:is(:hover, :focus-visible) i {
+    animation: beacon 0.4s steps(6) 2;
+  }
+  .dial-row button i:after {
+    transition: transform 0.18s steps(6);
+  }
+  .dial-row button[data-offset="1"] i:after {
+    transform: rotate(35deg);
+  }
+  .dial-row button:is(:hover, :focus-visible):enabled i {
+    animation: cock 0.27s steps(4);
+  }
+  .tickets .punched .stub,
+  .short .stub {
+    animation: stamp 260ms steps(6);
+  }
+  @keyframes stamp {
+    0% {
+      scale: 1.045;
+      opacity: 0.3;
+    }
+    65% {
+      scale: 0.985;
+    }
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}

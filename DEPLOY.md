@@ -32,7 +32,7 @@
 | Nginx 常驻内存 | < 100 MiB |
 | 磁盘占用（保留 5 个版本 + 日志） | < 1 GiB，远低于 40 GiB |
 
-所有动画与天文计算都在访客浏览器里运行，服务器只负责发送静态文件——**扩容与否只取决于带宽，不取决于站点特效的复杂度**。
+场景绘制、动效、剪辑和票根管理都在浏览器内完成。服务器负责提供静态文件。
 
 ## 一、本地构建
 
@@ -60,6 +60,8 @@ out/projects/index.html
 out/notes/index.html
 out/contact/index.html
 out/archive/index.html
+out/archive/after-hours/index.html
+out/notes/the-ninth-pixel/index.html
 out/404.html
 out/og.png
 out/robots.txt
@@ -261,9 +263,7 @@ node -e "const fs=require('fs');const h=fs.readFileSync('out/index.html','utf8')
 npx http-server out -p 8123 --silent
 ```
 
-至少确认：首页星图可拖拽、点击行星的进近转场能落到内页、控制台能进档案、
-404 正常、1440/768/390 三档宽度无文字重叠或溢出。详细走查矩阵见
-[AUTOPILOT.md](./AUTOPILOT.md) 第十一节。
+检查首页四项导航、作者批注、剪辑台对齐和票根保存。检查 404 响应及 1440、768、390 像素宽度下的文字与按钮。完整测试方法见 [浏览器检查](./tests/e2e/README.md)。
 
 ### 7.2 服务器验收
 

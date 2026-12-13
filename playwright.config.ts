@@ -1,13 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
 const ci = Boolean(process.env.CI);
-const baseURL =
-  process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
 const webServerCommand =
   process.env.PLAYWRIGHT_WEB_SERVER_COMMAND ??
-  (ci
-    ? "node tests/e2e/static-server.mjs"
-    : "npm run dev -- --hostname 127.0.0.1 --port 3000");
+  (ci ? "node tests/e2e/static-server.mjs" : "npm run dev -- --hostname 127.0.0.1 --port 3000");
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -15,16 +12,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
-  workers: ci ? 1 : undefined,
+  workers: ci ? 1 : 4,
   timeout: 30_000,
   expect: {
     timeout: 5_000,
   },
   reporter: ci
-    ? [
-        ["line"],
-        ["html", { open: "never", outputFolder: "playwright-report" }],
-      ]
+    ? [["line"], ["html", { open: "never", outputFolder: "playwright-report" }]]
     : [["list"]],
   use: {
     baseURL,

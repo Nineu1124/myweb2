@@ -1,104 +1,43 @@
-import SectionShell from "../_components/SectionShell";
 import { createPageMetadata } from "../_lib/site-metadata";
+import { Passage } from "../_components/Projection";
+import { Margin, github } from "../_components/Print";
+import SectionShell from "../_components/SectionShell";
+import { Emblem } from "../_components/Emblem";
 
 export const metadata = createPageMetadata({
-  title: "CONTACT",
-  description: "通过 GitHub 联系 nineu，提交问题或查看公开作品。",
-  socialDescription: "一起把想法往前推进。",
+  title: "联系我",
+  description: "在 GitHub 找到 nineu，查看公开仓库，提交问题或分享合作想法。",
+  socialDescription: "在 GitHub 找我，聊聊你想做的东西。",
   path: "/contact/",
 });
-
-export default function ContactPage() {
+export default function Contact() {
   return (
-    <SectionShell
-      index="N-04"
-      title="CONTACT"
-      kicker="OPEN CHANNEL"
-      description="如果你有一个值得实现的想法，欢迎发来信号。"
-      tone="contact"
-    >
-      <div className="content-stack contact-stack">
-        <section className="content-block contact-intro">
-          <p className="content-label">COMMUNICATION CHANNEL</p>
-          <h2>一起把想法往前推进。</h2>
-          <p className="lead-copy">
-            当前公开联络入口统一放在 GitHub。关于本站、开源项目或一次可能的协作，
-            都可以从对应仓库的 Issue 开始；带上背景、目标和限制，会更容易快速进入问题本身。
+    <SectionShell tone="contact">
+      <section className="cut">
+        <div className="cut-copy">
+          <h2>在 GitHub 找我。</h2>
+          <p>
+            我的用户名是 <strong>@Nineu1124</strong>
+            。要是网站哪里卡住了，或者你有个想一起做的项目，可以给我开一条 Issue。
           </p>
-        </section>
-
-        <div className="contact-list">
-          <a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">
-            <span className="contact-index">01</span>
-            <span>
-              <small>GITHUB</small>
-              <strong>@Nineu1124</strong>
-            </span>
-            <em aria-hidden="true">↗</em>
-          </a>
-
-          <a
-            href="https://github.com/Nineu1124/myweb2/issues/new"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span className="contact-index">02</span>
-            <span>
-              <small>PROJECT ISSUE</small>
-              <strong>提交问题或协作上下文</strong>
-            </span>
-            <em aria-hidden="true">↗</em>
-          </a>
-
-          <a
-            href="https://github.com/Nineu1124?tab=repositories"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span className="contact-index">03</span>
-            <span>
-              <small>PUBLIC ARCHIVE</small>
-              <strong>浏览全部公开仓库</strong>
-            </span>
-            <em aria-hidden="true">↗</em>
-          </a>
+          <p className="red">Issue 对所有人公开，请不要填写私人信息。</p>
+          <div className="addresses">
+            <Passage href={github}>
+              <span>01</span>GitHub 主页
+            </Passage>
+            <Passage href={github + "/myweb2/issues/new"}>
+              <span>02</span>新建公开 Issue
+            </Passage>
+            <Passage href={github + "?tab=repositories"}>
+              <span>03</span>全部仓库
+            </Passage>
+          </div>
         </div>
-
-        <section className="content-block">
-          <div className="content-heading-row">
-            <div>
-              <p className="content-label">BEFORE TRANSMISSION</p>
-              <h2>让一次沟通更有效</h2>
-            </div>
-          </div>
-          <div className="skill-grid">
-            <div>
-              <span>CONTEXT</span>
-              <strong>先说背景</strong>
-              <p>你正在解决什么问题，为什么现在值得做。</p>
-            </div>
-            <div>
-              <span>OUTCOME</span>
-              <strong>说明目标</strong>
-              <p>期待得到建议、原型、实现，还是一次共同判断。</p>
-            </div>
-            <div>
-              <span>BOUNDARY</span>
-              <strong>带上限制</strong>
-              <p>时间、技术、预算和不能改变的条件，都属于有效信息。</p>
-            </div>
-          </div>
-        </section>
-
-        <div className="availability-card">
-          <span className="availability-pulse" aria-hidden="true" />
-          <div>
-            <p>CHANNEL STATUS</p>
-            <strong>PUBLIC / ASYNC</strong>
-          </div>
-          <span>HK / UTC+8</span>
+        <div className="edge">
+          <Emblem kind="signal" />
+          <Margin>说说你想做什么、试过什么，还有什么限制。画一张草图也很好。</Margin>
         </div>
-      </div>
+      </section>
     </SectionShell>
   );
 }

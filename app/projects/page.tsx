@@ -1,67 +1,125 @@
+import { Margin } from "../_components/Print";
+import { Passage } from "../_components/Projection";
 import SectionShell from "../_components/SectionShell";
-import { PROJECTS } from "../_lib/projects";
+import { Emblem } from "../_components/Emblem";
+import { LabelArt } from "../_components/LabelArt";
+import { featured, experiment, STUDY_IDS } from "../_lib/projects";
+import { cases } from "../_lib/cases";
+import { OriginLink, NextScene } from "../_components/NextScene";
 import { createPageMetadata } from "../_lib/site-metadata";
+import "../styles/shelf.css";
 
 export const metadata = createPageMetadata({
-  title: "PROJECTS",
-  description: "浏览 nineu 的项目作品、演示与源码。",
-  socialDescription: "从概念、代码到可以被体验的作品。",
+  title: "作品集",
+  description:
+    "nineu 的六张作品卡带，收录 Tsukiori、白帆湾、Lodestar、深渊远征、小钉 AI 和第九格放映室，以及开源贡献和网页原型。",
+  socialDescription: "从桌面工作台到海港解谜，翻一翻我的作品架。",
   path: "/projects/",
 });
 
-export default function ProjectsPage() {
+const contributions = [
+  ["6", "给 Codex 轨迹加上回放调试器", "按步骤回看一次任务执行，找出从哪里开始走偏。"],
+  ["4", "处理壁纸上传时的文件名", "整理文件名，检查图片类型和大小，让上传的壁纸能安全保存。"],
+];
+
+export default function Projects() {
+  const proto = cases.echoes;
   return (
     <SectionShell
-      index="N-02"
-      title="PROJECTS"
-      kicker="REALITY PROTOTYPES"
-      description="从概念、代码到可以被体验的作品。"
       tone="projects"
-    >
-      <div className="content-stack">
-        <div className="content-heading-row page-intro-row">
+      front={
+        <header className="shelf-top">
           <div>
-            <p className="content-label">SELECTED WORK / 01—03</p>
-            <h2>公开作品</h2>
+            <div className="meta">N-01　/　PROJECTS</div>
+            <h1>作品集</h1>
           </div>
-          <a className="text-link" href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">
-            查看 GitHub ↗
-          </a>
-        </div>
-
-        <div className="project-grid">
-          {PROJECTS.map((project) => (
-            <article key={project.number} className="project-card">
-              <div className={`project-visual visual-${project.visualTone}`} aria-hidden="true">
-                <span className="visual-grid" />
-                <span className="visual-orb" />
-                <span className="visual-code">{project.number}</span>
-              </div>
-              <div className="project-body">
-                <p className="project-meta">
-                  <span>N-{project.number} / {project.type}</span>
-                  <span>{project.status}</span>
-                </p>
-                <h2>{project.title}</h2>
-                <p>{project.description}</p>
-                <ul className="project-tags" aria-label={`${project.title} 技术标签`}>
-                  {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                </ul>
-                <ul className="project-facts" aria-label={`${project.title} 关键事实`}>
-                  {project.facts.map((fact) => <li key={fact}>{fact}</li>)}
-                </ul>
-                <div className="project-actions">
-                  {project.links.map((link) => (
-                    <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                      {link.label} ↗
-                    </a>
-                  ))}
+          <div className="shelf-props enhanced">
+            {STUDY_IDS.map((id) => (
+              <Emblem key={id} kind={id} />
+            ))}
+          </div>
+        </header>
+      }
+    >
+      <section aria-label="六张作品卡带" className="shelf">
+        {featured.map((p, i) => {
+          const entry = cases[p.id];
+          const [label, href] = entry.primary;
+          return (
+            <article key={p.id} id={p.id} className="work" tabIndex={-1}>
+              <div className="cart-case">
+                <Passage
+                  href={"/projects/" + p.id + "/"}
+                  className="work-open"
+                  aria-label={p.title + " · 作品详情"}
+                >
+                  <div className="cart-ribs" aria-hidden="true">
+                    <i />
+                    <b>0{i + 1}</b>
+                    <i />
+                  </div>
+                  <div className="cart-print">
+                    <LabelArt id={p.id} />
+                  </div>
+                  <div className="cart-text">
+                    <div className="cart-genre">
+                      <span>{p.type}</span>
+                      <span>{p.status}</span>
+                    </div>
+                    <h2>
+                      {p.title}
+                      <span aria-hidden="true">→</span>
+                    </h2>
+                    <p>{p.description}</p>
+                  </div>
+                </Passage>
+                <div className="cart-foot">
+                  <i aria-hidden="true" />
+                  <Passage href={href}>{label}</Passage>
                 </div>
               </div>
+              <div className="cart-notes">
+                <OriginLink project={p.id} />
+                <Margin>{entry.note}</Margin>
+              </div>
             </article>
-          ))}
+          );
+        })}
+      </section>
+      <section className="patches">
+        <h2>开源贡献</h2>
+        <div className="meta">agent-trace-workbench</div>
+        {contributions.map(([id, name, note]) => (
+          <Passage key={id} href={"https://github.com/Riordon666/agent-trace-workbench/pull/" + id}>
+            <span className="pr-id">#{id}　已合并</span>
+            <span>
+              <strong>{name}</strong>
+              <small>{note}</small>
+            </span>
+          </Passage>
+        ))}
+      </section>
+      <article id="echoes" tabIndex={-1} className="prototype">
+        <LabelArt id="echoes" />
+        <div>
+          <div className="meta">实验架　/　{experiment.status}</div>
+          <h2>
+            <a className="anchor" href="#echoes">
+              {experiment.title}
+            </a>
+          </h2>
+          <p>{experiment.description}</p>
+          <div className="actions">
+            <Passage className="action work-open" href="/projects/echoes/">
+              打开原型手记 →
+            </Passage>
+            <Passage href={proto.primary[1]}>{proto.primary[0]}</Passage>
+            <OriginLink project="echoes" />
+          </div>
+          <Margin>{proto.note}</Margin>
         </div>
-      </div>
+      </article>
+      <NextScene kind="note" />
     </SectionShell>
   );
 }

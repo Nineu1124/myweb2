@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import AccessTransitionProvider from "./_components/AccessTransitionProvider";
+import { Projection } from "./_components/Projection";
 import StructuredData from "./_components/StructuredData";
+import { WorldProvider } from "./_components/World";
 import "./globals.css";
 
 const SITE_URL = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nineuu.xyz");
@@ -9,18 +10,21 @@ const SITE_HOME = `${SITE_ORIGIN}/`;
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
-  title: { default: "nineu — 想把想法变成现实", template: "%s · nineu" },
+  title: { default: "nineu — Ideas in Motion", template: "%s · nineu" },
   description: "nineu 的个人网站：关于我、项目作品、技术笔记与联系方式。",
   alternates: {
     canonical: "./",
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/apple-touch-icon.png",
+    icon: [
+      { url: "/cat-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.svg?v=cat", type: "image/svg+xml", sizes: "any" },
+    ],
+    shortcut: "/cat-32.png",
+    apple: "/apple-touch-icon.png?v=cat",
   },
   openGraph: {
-    title: "nineu — 想把想法变成现实",
+    title: "nineu — Ideas in Motion",
     description: "探索 nineu 的项目、笔记与个人轨迹。",
     url: "/",
     siteName: "nineu",
@@ -28,7 +32,12 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "nineu 个人网站" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: {
+    title: "nineu — 第九格放映室",
+    description: "看看 nineu 的作品、笔记与作者批注。",
+    card: "summary_large_image",
+    images: ["/og.png"],
+  },
 };
 
 const siteStructuredData = {
@@ -61,12 +70,6 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <head>
-        {/* The font is the one resource every route renders, so its preload
-            belongs here. Page LCP images do NOT: the home hero used to be
-            preloaded from this file, which shipped 242KB of never-rendered
-            image to every inner page a visitor landed on directly. Each page
-            now declares its own (home in page.tsx, sections via React's
-            auto-preload for fetchPriority="high" images). */}
         <link
           rel="preload"
           href="/fonts/zpix.woff2"
@@ -74,13 +77,12 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <noscript>
-          <style>{`.boot-sequence{display:none}`}</style>
-        </noscript>
       </head>
       <body>
         <StructuredData data={siteStructuredData} />
-        <AccessTransitionProvider>{children}</AccessTransitionProvider>
+        <WorldProvider>
+          <Projection>{children}</Projection>
+        </WorldProvider>
       </body>
     </html>
   );

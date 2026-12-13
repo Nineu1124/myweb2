@@ -1,110 +1,81 @@
-# nineu
+# nineu · 第九格放映室
 
-> 想把想法变成现实
+> IDEAS IN MOTION
 
-nineu 的个人网站。首页是一张原创宇宙星图，四颗内容星球分别进入 ABOUT、PROJECTS、NOTES 和 CONTACT，中央控制台可进入四个主题世界的档案。站点使用真实路由、纯静态导出和移动端纵向回退，不依赖数据库或服务端运行时。
+个人网站的入口是一张可操作的像素电影海报。点星球进入作品集、关于我、笔记或联系页。勾选「显示作者批注」能看到幕后手记。想多留一会儿，就点「拼胶片」看看那截没接好的胶片。
 
-品牌标志「第九颗像素」：3×3 九宫格中的第九颗像素离开格子进入轨道——想法脱离网格、变成现实。这一叙事贯穿 favicon、开机序列与分享封面。项目详情与改动记录见 [CHANGES.md](./CHANGES.md)；自主维护流程见 [AUTOPILOT.md](./AUTOPILOT.md)。
-
-三件让这个站与众不同的事：
-
-- **真实的天空**——星图按访客所在时区的真实地方恒星时旋转，星空亮度由当地太阳高度角决定，HUD 显示真实月相。仪表上没有一个编造的数字。
-- **轨道进近转场**——页面跳转是一次降落：锁定你点击的行星 → 拉近 → 舷窗撑开 → 目的地照片以 24/96/384px 三级贴图分级解析出来，终点正是目的页自己的主视觉。
-- **航行日志**——站点记得你来过几次、去过哪些坐标，全部只写在你自己的浏览器里，可随时一键清除。
+所有公开内容都能用真实链接直接打开。由 Next.js 16、React 19 和 TypeScript 构建，静态导出到 `out/`。线上无需数据库、Node.js 服务或登录。改版详情见[交付说明](docs/ninth-pixel/RELEASE.md)。
 
 ## 页面
 
-| 路由 | 内容 |
+| 地址 | 内容 |
 | --- | --- |
-| `/` | 宇宙星图导航（拖拽视野、行星简报、世界控制台） |
-| `/about/` | 个人介绍、履历、技术栈 |
-| `/projects/` | 项目作品、截图、演示与源码 |
-| `/notes/` | 博客、技术笔记、随笔 |
-| `/contact/` | GitHub、公开议题与协作入口 |
-| `/archive/` | 四个主题世界的档案（横向滚轮 / 拖拽切换） |
-| 404 | SIGNAL LOST 深空漂流页 |
+| `/` | 片头、星球菜单、批注开关和操作说明 |
+| `/projects/` | 六张原创像素卡带、两笔开源贡献和叙事原型 |
+| `/projects/tsukiori/` | 本地多助手工作台、提交中断模拟、桌面截图 |
+| `/projects/white-sail-bay/` | 港口解谜、配重示意、实机截图和试玩 |
+| `/projects/lodestar/` | 六款整合包实测版本对照 |
+| `/projects/abyss/` | 小钉游戏模块《深渊远征》的时间锚演示 |
+| `/projects/ninth-pixel/` | 片名、票根和午夜场 |
+| `/projects/echoes/` | 《回响纪念碑》的记忆、主线与思绪 |
+| `/projects/talking-bot/` | 小钉如何接收消息、发现插件和运行游戏 |
+| `/about/` | 八件可点的像素物品、可玩的《零点来电》、自我介绍和正在做的事 |
+| `/notes/` | 放映室制作手记 |
+| `/notes/the-ninth-pixel/` | 《第九颗像素逃到哪里去了》 |
+| `/contact/` | GitHub 主页、公开 Issue 和代码仓库 |
+| `/archive/` | 剪辑台、票根、线索与进度管理 |
+| `/archive/after-hours/` | 集齐三张票根后开放的五帧短片 |
+| `/404.html` | 页面丢失时返回主页或作品集 |
 
-站内内容已按公开可核验的信息整理：ABOUT 说明作品与构建方法，PROJECTS
-收录公开仓库和在线演示，NOTES 提供完整技术长文，CONTACT 指向
-[Nineu1124](https://github.com/Nineu1124) 的公开协作入口。没有伪造履历、虚构指标或
-无法使用的联系按钮。
+打开首页左上角的磁带可以开声音、换曲、调音量，或把天色固定为清晨、白天、黄昏、夜晚。默认静音，天色跟随访客的本地时间。点电线杆上的猫能和它交朋友。
 
-## 技术栈
+首页左下角的「怎么玩」可以暂停当前标签页的待机动画。系统开启「减少动态」后，夜景、道具和放映机都会保持静止。键盘、菜单和票根照常使用。
 
-- Next.js 16 / React 19 / TypeScript
-- 静态导出：`output: "export"`——产物是纯静态文件，服务器只跑 Nginx
-- zpix 像素字体构建期自动子集化（不足 1MB 的母本 → 按当前文案生成的数十 KB 子集）
-- 零依赖天文计算（`app/_lib/sky.ts`：儒略日 / 恒星时 / 太阳高度角 / 月相）
-- Canvas 2D 程序化星尘、彗星与进近星流
-- 本地航行日志（`app/_lib/ship-log.ts`，localStorage，不上传）
-- Pointer Events 桌面拖拽 + 待机自动漂移
-- 动效 token 体系（4 条语义曲线 + 5 档时长）
-- 响应式移动端内容节点
-- `prefers-reduced-motion` 全局守卫 + 逐组件降级
-- Ubuntu 24.04 + Nginx 静态部署
-- 首页藏有一个彩蛋（提示：飞船代号）
+内页导航沿用首页顺序，下划线标出当前栏目。从房间里的电脑或书架去看作品和手记后，浏览器后退会重新打开原来的物品。房间链接可以直接收藏，例如 `/about/?room=desk-talking-bot#room` 和 `/about/?room=game#room`。打开物品记一步历史，切换电脑项目或相片只替换当前记录。直接打开链接时可以用 Esc 回到房间。
+
+作品、个人介绍和手记结尾有可以点击的像素插画。手记末尾的入口会根据票根进度指向剪辑台、票根夹或午夜场。重新打开剪辑台时，第三张票根代表胶片已经接好。选「重新剪辑」可以再玩一遍，原来的票仍然有效。
+
+房间里的日历会标出有记录的日子。选中日期后可以收藏链接，例如 `/about/?room=calendar-2026-07-27#room`。放映室、叙事原型和小钉 AI 各有三个镜头，点按钮或用左右键切换。看完后回「关于我」，展开「房间里的变化」就能找到新摆件和相片。相片可以挂到墙上或保存为 PNG。
 
 ## 本地开发
 
-要求 Node.js 22.13 或更新版本。
+使用 Node.js 22.13 或更高版本。
 
-```bash
+```powershell
 npm ci
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。
+打开 [http://localhost:3000](http://localhost:3000)。域名默认为 `https://nineuu.xyz`。要换域名，请在 `.env.local` 设置 `NEXT_PUBLIC_SITE_URL` 并同步检查 `public/sitemap.xml`、`public/robots.txt` 和作品链接。
 
-## 检查与构建
-
-```bash
-npm run audit:prod
-npm run lint
-npm run typecheck
-npm test
-npm run test:e2e
-npm run verify
-```
-
-- `npm run build:static`：生成用于 Nginx 的 `out/`。
-- `npm test`：静态导出后验证全部公开路由、品牌文案、公共链接和分享资源。
-- `npm run test:e2e`：用 Chromium 在桌面、平板和手机视口验证路由、布局与弹窗焦点。
-- `npm run audit:prod`：审计实际部署涉及的生产依赖。
-- `npm run verify`：依次执行生产审计、lint、类型检查、静态构建、Node 测试、
-  载荷闸门和 Playwright 回归。
-
-`dev` / `build:static` 都会先运行 `scripts/subset-font.mjs`：扫描 `app/` 源码实际用字，从母本 `assets/zpix.woff2` 生成数十 KB 的按需子集写入 `public/fonts/zpix.woff2`（该文件已被 gitignore，属于构建产物）。准确大小以每次构建脚本的输出为准；新增文案中的新汉字会在下次构建自动进入子集，无需手动处理。
-
-生产构建前复制环境变量示例，并填写真实域名：
+## 质量检查
 
 ```powershell
-Copy-Item .env.example .env.local
+npx playwright install chromium firefox webkit
+$env:PLAYWRIGHT_WEB_SERVER_COMMAND = "node tests/e2e/static-server.mjs"
+npm run verify
+npm run test:cross
 ```
 
-```dotenv
-NEXT_PUBLIC_SITE_URL=https://your-domain.com
-```
+测试静态导出时先释放 3000 端口，避免 Playwright 复用开发服务器。`verify` 执行生产依赖审计、ESLint、类型检查、静态构建、Node 测试、体积检查和 Chromium 回归。`test:cross` 额外覆盖 Firefox 和移动视口 WebKit。更多选项见[浏览器测试说明](tests/e2e/README.md)。
 
-## 修改内容
+## 维护
 
-- 首页星球与文案：`app/_components/SpacePortfolio.tsx`
-- 内页共用框架与着陆日志：`app/_components/SectionShell.tsx`
-- 四个世界的档案数据：`app/_components/worlds.ts`
-- 世界控制台：`app/_components/WorldConsole.tsx`
-- 轨道进近转场：`app/_components/ApproachTransition.tsx`、`app/styles/approach.css`、
-  相位机 `app/_components/AccessTransitionProvider.tsx`、到达图映射 `app/_lib/arrival.ts`
-- 真实天空：`app/_lib/sky.ts`（数学）、`app/_components/SkyReadout.tsx`（HUD 读数）
-- 航行日志：`app/_lib/ship-log.ts`（存储）、`ShipLog.tsx`（读出）、`ShipLogMark.tsx`（打点）
-- 开机序列：`app/_components/BootSequence.tsx`
-- 操作说明层：`app/_components/InstructionOverlay.tsx`
-- 404 页：`app/not-found.tsx`
-- ABOUT / PROJECTS / NOTES / CONTACT：`app/<栏目>/page.tsx`
-- 色板、排版与动效 token：`app/styles/base.css`
-- 首页、星球、内页、特效与响应式样式：`app/styles/`
-- 品牌标志：`app/_components/LogoMark.tsx`、`public/logo-mark.svg`、`public/logo-lockup.svg`
-- 分享图：`public/og.png`（1200×630）
-- 网站图标：`public/favicon.svg`、`public/apple-touch-icon.png`
-- 字体母本：`assets/zpix.woff2`（子集生成脚本 `scripts/subset-font.mjs`）
+- `app/_components/SpacePortfolio.tsx` 管理菜单、键盘和片头互动。
+- `app/_lib/pixels.ts` 绘制片名、星球、月亮和背景。修改 `app/_lib/cat.ts` 中的小猫像素图后，用 `node scripts/render-icon.mjs` 重新生成标签页和触屏图标。`node scripts/render-cover.mjs` 会一并生成图标和分享封面。
+- `app/_components/Emblem.tsx` 保存六个道具的点阵和对白，`app/_lib/projects.ts` 保存作品目录与相片编号。详情文案和链接放在 `app/_lib/cases.ts`，卡带画面由 `app/_lib/label-art.ts` 绘制。
+- `app/_components/Projection.tsx` 管理批注、对话框和浏览器历史。
+- `app/_lib/film-frame.ts` 绘制胶片，`CuttingRoom.tsx` 与 `Midnight.tsx` 使用同一套画面坐标。
+- `app/_lib/tickets.ts` 负责收集与对齐规则。`app/_components/Tickets.tsx` 负责本机存储和跨标签同步。
+- `app/_lib/motion.ts` 控制分帧绘制、流星和触控反馈，`app/styles/motion.css` 控制面板和菜单。首页与内页的转场共用 `app/_lib/play-cut.ts`，分别在 `cat-cut.ts` 和 `section-cut.ts` 绘制。
+- `app/_lib/night.ts` 单独绘制夜景的动态层。`app/_lib/ambient.ts` 管理可见范围、待机帧率和暂停偏好。
+- `app/_lib/room.ts`、`art.ts` 逐像素绘制房间、相片与黑猫。`app/_components/Room.tsx` 共用绘图坐标定位八个交互区。
+- `app/_lib/light.ts` 划分时段。`app/_lib/score.ts` 用 Web Audio 合成三首曲子和短音效。`app/_components/World.tsx` 管理偏好及页面切换。
+- `app/_lib/studies.ts` 和 `showcase.ts` 提供作品说明与逐帧画面。`app/_lib/history.ts` 保存有出处的建站记录。
+- `app/_lib/memories.ts` 从本机存档计算纪念物。相片编号固定。`souvenirs.ts` 绘制摆件和关灯放映，`prints.ts` 导出相片和散场纪念票。
+- `app/_lib/cartridge.ts` 保存线路、地图及结局规则。`app/_components/Cartridge.tsx` 处理存档、输入和画面。
+- `app/styles/` 存放放映室、栏目、剪辑台和小屏幕样式。
+- 启动和构建时，`scripts/prepare-font.mjs` 原样复制完整的 `assets/zpix.woff2` 到发布目录。详见[字体说明](THIRD_PARTY_NOTICES.md)。
 
 ## 部署
 
@@ -142,11 +113,10 @@ location = /404.html {
 
 每次更新只需重新构建并覆盖网站根目录，不要上传源码、`node_modules`、`.env` 或 `.git`。
 
-仓库根目录的 `nineu-out-nineuu.xyz.zip` 是可直接上传解压的静态发布包；压缩包内
+本次交付的 `nineu-cinema-site.zip` 是可直接上传解压的静态发布包；压缩包内
 只有 `out/` 的网站文件，解压后将其内容（不是外层文件夹本身）放入网站根目录。
 
 正式上线前请替换：
 
 1. `.env.local` 中的生产域名。
-2. 如需展示具体备案号，将页脚当前的工信部备案入口改为你的真实备案号；不要填写
-   尚未获批的号码。
+2. 首页底部的备案号沿用 `nineuu.xyz` 线上版本，维护位置为 `app/_components/Print.tsx`。更换域名时请一并核对。

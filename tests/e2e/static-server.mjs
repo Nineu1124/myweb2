@@ -68,8 +68,15 @@ const server = createServer(async (request, response) => {
   }
 
   const statusCode = requested ? 200 : 404;
+  // Keep HTML fresh across builds. Shared, hashed Next chunks can be reused
+  // across pages, and the full font is identical on every route.
+  const cacheControl = file.startsWith(resolve(root, "_next/static") + sep)
+    ? "public, max-age=31536000, immutable"
+    : file === resolve(root, "fonts/zpix.woff2")
+      ? "public, max-age=3600"
+      : "no-store";
   const headers = {
-    "cache-control": "no-store",
+    "cache-control": cacheControl,
     "content-type":
       contentTypes.get(extname(file).toLowerCase()) ??
       "application/octet-stream",

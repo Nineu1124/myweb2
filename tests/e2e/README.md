@@ -1,49 +1,30 @@
-# Playwright integration
+# Playwright checks
 
-Playwright is integrated into the repository and CI. Install the project and
-the Chromium runtime once:
+Install dependencies with Node 22.13 or later. The browser packages are needed only for QA.
 
 ```powershell
 npm ci
-npx playwright install chromium
-```
-
-## Local runs
-
-`playwright.config.ts` starts the Next development server automatically when
-port 3000 is free, and reuses an already running server otherwise:
-
-```powershell
-npm run test:e2e
-```
-
-To test the exact static export served by the tiny dependency-free test
-server:
-
-```powershell
+npx playwright install chromium firefox webkit
 npm run build:static
 $env:PLAYWRIGHT_WEB_SERVER_COMMAND = "node tests/e2e/static-server.mjs"
 npm run test:e2e
+npm run test:cross
 ```
 
-Override the target when testing an already deployed environment:
-
-```powershell
-$env:PLAYWRIGHT_BASE_URL = "https://nineuu.xyz"
-npm run test:e2e
-```
+The test server expects `out/` in the project root. Port 3000 should be free. A running local server is reused outside CI, so set `PLAYWRIGHT_BASE_URL` explicitly to test a particular build. To test a development build, unset the two Playwright environment variables and run `npm run test:e2e`. CI checks the static export using Chromium.
 
 ## Coverage
 
-- Seven public routes across desktop, tablet and mobile Chromium viewports.
-- Horizontal overflow and primary landmark visibility.
-- HUD/CTA viewport containment and sibling overlap constraints.
-- GH/NT/PR paint visibility, including ancestor clipping regressions.
-- Instruction, world-console and archive dialogs: focus containment, Escape,
-  and focus restoration.
-- Archive keyboard world switching.
-- A viewport screenshot attached to each route smoke test for CI inspection.
+- Fifteen main routes, two old bookmark redirects, an actual HTTP 404 and working recovery links.
+- Six cartridge covers, the prototype, four interactive examples, separate section animations and the observatory foundation across viewport sizes.
+- Project scenes and shelf progress, selected calendar dates, return paths, unlocked photo URLs, wall prints, downloads, the third tune and the final projection.
+- Pixel typography, tap target sizes, small and landscape viewports, landmark visibility and canvas failure.
+- Real menu links, history, proof annotations, modifier keys, focus return, reduced motion and no-script fallback.
+- Three independent tickets, invalid and blocked storage, explicit clearing, splicing and the five-frame ending.
+- Both tape sides, the ninth pixel, finite animations, keyboard and pointer effects, and motion suppression.
+- Idle canvas changes, a stable landscape layer, modal suspension, per-tab pause, live motion preference changes, props and projector playback.
+- Eight room objects, four skies, opt-in Web Audio synthesis or an explicit unavailable state, cat memory, drag-and-drop wiring, maze checkpoints and three phone endings.
+- Six prop conversations, their alternate drawings and the interrupted checkbox animation.
+- Room and desk history, contextual return links, section focus, bookmarkable objects, progress-sensitive links, and the route from the last film frame to the cartridge.
 
-The screenshots are run artifacts, not committed golden images. Geometry and
-focus assertions provide deterministic pass/fail signals; Playwright still
-captures a trace and failure screenshot when a test fails.
+The default run uses Chromium with desktop, tablet and phone dimensions. The cross-browser configuration uses desktop Firefox and touch-enabled WebKit with a phone viewport. These are browser simulations. Playwright keeps failure traces and screenshots under `test-results/` unless a different output folder is selected.

@@ -1,0 +1,307 @@
+.final-print {
+  color: var(--aqua);
+  margin-inline-start: 12px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.final-print:hover {
+  color: var(--paper);
+}
+.final-print:active {
+  color: var(--tone);
+}
+.room-book {
+  border-top: 1px dashed var(--seam);
+  margin: 14px 0 4px;
+  padding-top: 7px;
+  line-height: 1.65;
+  font-size: 16px;
+}
+.book-bar,
+.inventory,
+.album-line,
+.desk-open,
+.short .print-link,
+.day-links,
+.lamp-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.book-bar,
+.album-line {
+  justify-content: space-between;
+}
+.inventory span,
+.found-note small,
+.album small,
+.day-leaf small,
+.lamp-key,
+.print-link {
+  color: var(--tone);
+}
+.book-icon {
+  width: 18px;
+  height: 14px;
+  border: 2px solid var(--tone);
+  box-shadow:
+    inset 0 -3px var(--tone),
+    4px -4px 0 -2px #171321,
+    4px -4px var(--tone);
+  margin-right: 4px;
+}
+.book-hint,
+.light-note,
+.storage-note {
+  font-size: 15px;
+  color: var(--dim);
+}
+.book-bar button:is(:hover, :focus-visible),
+.found-note button,
+.day-leaf button,
+.desk-open {
+  color: var(--aqua);
+}
+.collection {
+  background: #0e0d16;
+  padding: 16px;
+  border-left: 3px solid var(--tone);
+  margin-top: 8px;
+}
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.token-grid button,
+.album-line button,
+.desk-month button {
+  min-height: 44px;
+  background: #241f2f;
+  box-shadow: inset 0 -3px #44334a;
+  border: 1px solid transparent;
+  color: var(--dim);
+}
+.token-grid button:is(:hover, :focus-visible),
+.album-line button:enabled:hover,
+.desk-month button:hover {
+  border-color: var(--aqua);
+}
+.token-grid button[aria-pressed="true"] {
+  background: #443045;
+  box-shadow: inset 0 -3px var(--tone);
+  color: var(--paper);
+}
+.token-grid canvas {
+  display: block;
+  width: 34px;
+  margin: auto;
+}
+.found-note {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: center;
+  margin: 18px 0 12px;
+}
+.found-note small,
+.found-note h3,
+.found-note p {
+  grid-column: 1;
+}
+.found-note h3,
+.day-leaf h3 {
+  font-size: 20px;
+  margin: 5px 0;
+  color: var(--paper);
+}
+.found-note :is(button, a) {
+  grid-column: 2;
+  grid-row: 1/4;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.storage-note {
+  display: block;
+  padding-top: 10px;
+  border-top: 1px dashed var(--seam);
+}
+.album .print-card {
+  background: var(--paper);
+  padding: 9px 9px 16px;
+  margin: 8px auto;
+  max-width: 58svh;
+  box-shadow: 3px 4px #0b0a12;
+}
+.album canvas.postcard {
+  max-height: none;
+  outline: none;
+}
+.album-line {
+  flex-wrap: nowrap;
+  text-align: center;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 16px;
+}
+.album-line button {
+  flex: none;
+  width: 44px;
+  font-size: 19px;
+}
+.album-line p {
+  line-height: 1.6;
+}
+.album-line small {
+  white-space: nowrap;
+  display: block;
+}
+.print-story,
+.short .day-leaf p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+.film-roll {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  margin: 14px 0;
+}
+.film-roll button {
+  padding: 0;
+}
+.print-buttons {
+  margin: 14px 0 6px;
+}
+.album small,
+.day-leaf small,
+.found-note small {
+  font-size: 15px;
+}
+.chronicle .desk-month {
+  gap: 3px;
+  margin: 14px 0 10px;
+  line-height: 1.45;
+  font-size: 16px;
+}
+.desk-month :is(button, span) {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  position: relative;
+  min-width: 0;
+}
+.desk-month button {
+  box-shadow: inset 0 -3px var(--tone);
+  color: var(--paper);
+  background: #473048;
+}
+.desk-month span[aria-current="date"] {
+  background: var(--aqua);
+}
+.desk-month button[aria-current="date"]::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  background: var(--red);
+}
+.history-keys button {
+  flex: 1 1 0;
+  font-size: 16px;
+  width: auto;
+}
+.history-keys button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.day-leaf {
+  border-top: 1px dashed var(--seam);
+  padding: 12px 0 0;
+}
+.day-links {
+  gap: 0 22px;
+}
+.day-links a {
+  font-size: 15px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.desk-open {
+  width: fit-content;
+  margin-top: 8px;
+}
+@media (max-width: 620px) {
+  .token-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .found-note {
+    display: block;
+  }
+  .history-keys button {
+    font-size: 14px;
+  }
+  .book-hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book-bar button,
+  .token-grid button,
+  .desk-month button,
+  .album-line button,
+  .print-link,
+  .day-links a,
+  .found-note :is(button, a),
+  .desk-open {
+    transition:
+      transform 0.14s steps(3),
+      color 0.14s steps(2);
+  }
+  .book-bar button:hover,
+  .token-grid button:hover,
+  .album-line button:enabled:hover,
+  .desk-month button:hover,
+  .day-links a:hover,
+  .print-link:hover,
+  .found-note :is(button, a):hover,
+  .desk-open:hover {
+    transform: translateY(-2px);
+  }
+  .room-book button:active,
+  .album-line button:enabled:active,
+  .desk-month button:active {
+    transform: translateY(2px);
+  }
+  .found-note,
+  .collection,
+  .day-leaf,
+  .print-card,
+  .light-note {
+    animation: page-flip 100ms steps(4);
+  }
+  @keyframes page-flip {
+    from {
+      transform: translateY(2px);
+      opacity: 0.9;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+.deck-row.desk-projects {
+  flex-wrap: wrap;
+}
+.desk-projects > button {
+  min-width: 44px;
+  min-height: 44px;
+}

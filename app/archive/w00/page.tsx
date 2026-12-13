@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
-import W00Archive from "../../_components/W00Archive";
-import "../../styles/w00.css";
-
-export const metadata: Metadata = {
-  title: "W-00 · SIGNAL",
-  // Careful: this string is in the static HTML for everyone, so it must not
-  // quote the unlocked archive's copy.
-  description: "一个不在目录里的频道。",
-  // A hidden world stays hidden: not in the sitemap, not in search results.
-  robots: { index: false, follow: false },
-};
-
-export default function W00Page() {
-  return <W00Archive />;
+import { Passage } from "../../_components/Projection";
+export const metadata = { title: "剪辑台", robots: { index: false, follow: false } };
+export default function LegacyArchive() {
+  return (
+    <main id="main" className="screen missing">
+      <meta httpEquiv="refresh" content="0; url=/archive/" />
+      <div className="center">
+        <h1>剪辑台</h1>
+        <Passage className="action" href="/archive/">
+          进入剪辑台 →
+        </Passage>
+      </div>
+    </main>
+  );
 }

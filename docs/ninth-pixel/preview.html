@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>nineu · 第九格放映室 ─ 交互样稿</title>
+<style>
+:root{color-scheme:dark;--paper:#f6efd8;--dim:#b4abb0;--red:#ff857b;--aqua:#91e5dc;--ink:#100f17;--tone:var(--red);--mono:"Courier New",monospace;--cn:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#08080e;color:var(--paper);font:16px/1.6 var(--cn)}
+button,input,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a{color:inherit;font:inherit;cursor:pointer}
+button{background:none;padding:0;border:none}
+a{color:var(--aqua);text-underline-offset:5px}
+button:focus-visible,a:focus-visible,label:has(input:focus-visible){outline:3px solid var(--aqua);outline-offset:4px}
+[hidden]{display:none!important}
+body.back{--tone:var(--aqua)}
+.screen{position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;justify-content:space-between;min-height:100vh;min-height:100svh;padding:clamp(22px,4vh,44px) clamp(32px,5vw,90px);background:radial-gradient(ellipse at 50% 45%,#22202a 0%,#13121c 48%,#0b0a12 80%);overflow:hidden}
+.back .screen{background:radial-gradient(ellipse,#12232b,#080f18 80%)}
+#land,.glass,.vignette,.rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#land,canvas{image-rendering:pixelated}
+.vignette{background:radial-gradient(ellipse at center,transparent 53%,#03020b38 76%,#000009ba 99%);z-index:-1}
+.glass{background:repeating-linear-gradient(0deg,#09031828 0px,#09031828 1px,transparent 1px,transparent 4px);z-index:-1}
+.rim{inset:14px;width:auto;height:auto;border:2px solid #d8c7aa40;box-shadow:inset 0 0 0 4px #09071255,0 0 0 4px #0004,inset 0 0 32px 3px #02020a85;border-radius:clamp(18px,4vw,63px) / clamp(18px,6vh,55px);mask:linear-gradient(175deg,#000 7%,#0003 30%,#0008 64%,#000)}
+.top,.foot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--dim);min-height:44px;font:700 14px/1.4 var(--mono),var(--cn);letter-spacing:.1em}
+.top strong{color:var(--paper);font-size:15px}
+.reel{display:flex;gap:12px;align-items:center}
+.reel:before{content:"";width:18px;height:14px;background:repeating-linear-gradient(to bottom,var(--tone) 0 2px,transparent 2px 5px);border-inline:3px dotted var(--tone)}
+.mode{color:var(--tone);display:flex;align-items:center;gap:9px}
+.mode:before{content:"";border-left:10px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.back .mode:before{border:0;background:currentColor;width:12px;height:12px;box-shadow:4px -3px var(--red)}
+.center{display:flex;align-items:center;flex-direction:column;position:relative;margin:24px 0 clamp(24px,5vh,68px);width:min(100%,480px)}
+.brand{width:min(96%,clamp(330px,53vh,456px));position:relative;filter:drop-shadow(2px 0px 0 #ed405eaa) drop-shadow(-2px 0px 0 #52e5d8a0) drop-shadow(0 0 14px #f7dbbd33)}
+h1{margin:0;width:86%;position:relative;font:900 5em/1 var(--mono)}
+h1 span{position:absolute;inset:0}
+h1 canvas{width:100%;display:block}
+.quiet{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.grid{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;width:10.8%;right:0;bottom:3%;gap:11%}
+.grid:before{content:"";position:absolute;inset:-12px}
+.grid i{background:var(--paper)}
+.grid i:last-child{background:var(--red)}
+.grid:disabled{cursor:default}
+.back .grid i:last-child{background:none;border:2px dashed var(--red)}
+.back .grid:is(:focus-visible,:hover) i:last-child{background:var(--red)}
+.tagline{font:600 clamp(16px,2.15vh,19px)/1.6 var(--cn);letter-spacing:.27em;padding-left:.27em;display:flex;align-items:center;gap:16px;margin:clamp(14px,2.4vh,26px) 0 clamp(26px,4.9vh,56px);text-shadow:0 2px 4px #000}
+.tagline:after,.tagline:before{content:"";background:var(--tone);width:5px;height:5px;box-shadow:0 0 9px var(--tone)}
+.menu{width:min(100%,clamp(302px,40vh,350px));display:grid;gap:clamp(3px,.55vh,7px)}
+.choice{display:grid;align-items:center;grid-template-columns:18px 42px 1fr auto;gap:13px;height:clamp(49px,6.9vh,62px);padding:0 24px 0 16px;text-align:left;position:relative;text-shadow:0 0 10px #ffdfae38}
+.choice .arrow{visibility:hidden;width:14px;height:20px;clip-path:polygon(0 0,29% 0,29% 14%,57% 14%,57% 28%,79% 28%,79% 41%,100% 41%,100% 59%,79% 59%,79% 72%,57% 72%,57% 86%,29% 86%,29% 100%,0 100%);background:currentColor}
+.choice b{font-size:clamp(18px,2.55vh,21px);letter-spacing:.12em}
+.choice small{font:700 14px/1.2 var(--mono);letter-spacing:.1em;color:var(--dim)}
+.choice canvas{width:40px}
+.choice.on{color:var(--ink)}
+.choice.on:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),0 calc(100% - 3px),0 3px,6px 3px)}
+.choice.on .arrow{visibility:visible}
+.choice.on small{color:#514456}
+.choice.on canvas{filter:brightness(0) saturate(100%) invert(9%) sepia(7%) saturate(2606%) hue-rotate(215deg)}
+.toggle{min-height:46px;display:flex;align-items:center;position:relative;gap:13px;margin-top:clamp(18px,3.6vh,40px);font:600 16px/1.4 var(--cn);letter-spacing:.12em;cursor:pointer;padding:0 6px;color:var(--dim)}
+.toggle:hover,.back .toggle{color:var(--paper)}
+.toggle input{position:absolute;opacity:0}
+.toggle i{width:21px;height:21px;border:2px solid currentColor;display:grid;place-items:center}
+.toggle i:after{content:"";width:11px;height:11px}
+.toggle:before{content:"";position:absolute;inset:-12px -44px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse,#110f1dee 23%,#110f1dc0 43%,transparent 70%)}.back .toggle:before{background:radial-gradient(ellipse,#0b161fee 26%,#0b161fcc 45%,transparent 70%)}.back .toggle i:after,.fleck{background:var(--red);box-shadow:0 0 7px #ff857b88}
+@keyframes slip{0%,100%{transform:none}50%{transform:translateX(2px)}}.flying h1{animation:slip 90ms steps(2)}.flying .toggle i:after,.flying .grid i:last-child{background:none;box-shadow:none}.back .toggle i{border-color:var(--red)}.back .toggle i:before{content:'';position:absolute;width:11px;height:11px;border:1px solid var(--red)}.fleck{position:fixed;z-index:10;pointer-events:none;width:11px;height:11px}
+.whisper{position:absolute;top:12%;left:calc(100% + 26px);width:220px;transform:rotate(-4deg);color:var(--red);font:700 19px/1.85 KaiTi,"STKaiti",var(--cn);letter-spacing:.025em;text-shadow:1px 2px 0 var(--ink)}
+.whisper:before{content:"↖";font:26px var(--mono);position:absolute;left:-35px;top:-6px}
+.foot{letter-spacing:.035em}
+.foot button,.foot a,.links a{min-height:44px;display:inline-flex;align-items:center}
+.foot button,.foot a{text-decoration:none;color:var(--dim);gap:7px}
+.foot button:hover,.foot a:hover{color:var(--paper);text-decoration:underline}
+.foot nav{display:flex;gap:clamp(18px,3vw,50px)}
+.foot i{font-style:normal;color:var(--tone)}
+.credit{color:#aba1ae;font:700 13px/1.4 var(--mono);letter-spacing:.13em}
+dialog{background:#151620;color:var(--paper);border:2px solid #b2a89d;padding:0;max-width:min(calc(100% - 32px),680px);width:100%;max-height:86svh;box-shadow:0 0 0 4px #14111a,0 0 0 5px #c4b19388,0 22px 120px 40px #020007aa;overscroll-behavior:contain}
+dialog::backdrop{background:#020209cd}
+.foot button{min-width:44px}body:has(dialog[open]){overflow:hidden}
+dialog header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#151620;padding:10px clamp(18px,4vw,36px);border-bottom:1px dashed #62575e;z-index:5}
+dialog header b,.sheet small{font:700 14px/1.6 var(--mono),var(--cn);color:var(--tone);letter-spacing:.09em}
+dialog button{padding:0 5px;min-height:44px}
+.sheet{padding:clamp(18px,4vw,36px);line-height:1.85}
+.sheet h2,.sheet h3{line-height:1.4;margin:0 0 12px}
+.sheet h3{font-size:21px;overflow-wrap:anywhere}
+.sheet p{margin:8px 0;color:#ded5d1}
+.sheet article{padding:24px 0 12px;border-top:1px dashed #60505a}
+.sheet h2{font-size:26px;margin-bottom:20px}
+.sheet aside{color:var(--red);border-inline-start:3px solid;padding:2px 0 2px 14px;margin:16px 0 6px}
+.sheet aside:before{content:"批注  /  ";font-weight:700}
+.links{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:8px}
+.sheet ol{padding-left:24px}
+.sheet li{padding:7px}
+@media(min-width:1120px){.whisper:after{position:absolute;content:"";inset:-18px -16px -18px -50px;background:radial-gradient(ellipse,#0b161f 21%,#0b161f91 52%,transparent 73%);z-index:-1}}
+@media(max-width:1119px){
+.whisper{position:absolute;left:auto;top:calc(100% + 6px);transform:none;margin-top:0;text-align:center;font-size:16px;width:auto;line-height:1.5;padding:0 6px;background:#0b111ccc}
+.whisper:before{display:none}.whisper br{display:none}
+.center{margin:18px 0 10px}.center{padding-bottom:30px}.whisper{top:calc(100% - 24px)}
+}
+@media(max-width:660px){
+.rim{inset:7px}
+.screen{padding:18px max(22px,6vw) 20px}
+.top,.foot,.top strong{letter-spacing:.035em;font-size:13px}
+ .top strong{display:none}
+.reel{gap:9px}
+.brand{width:min(84%,354px)}
+.tagline{letter-spacing:.2em;margin:20px 0 clamp(28px,5vh,46px);font-size:16px}
+.menu{width:min(94%,312px)}
+.choice{padding:0 13px;gap:9px;grid-template-columns:18px 39px 1fr auto}
+.choice small{font-size:13px}
+.credit{display:none}
+.center{margin-bottom:clamp(32px,9vh,120px)}
+.foot,.foot nav{gap:14px}
+.toggle{margin-top:24px}
+.whisper{font-size:15px}
+}
+@media(max-width:360px){
+.screen{padding-inline:18px}.menu{width:100%}.choice{grid-template-columns:14px 34px 1fr auto;padding-inline:10px;gap:8px}
+.choice b{letter-spacing:0}.choice small{letter-spacing:.02em}.choice canvas{width:32px}.tagline{gap:10px;font-size:15px}
+}
+@media(max-height:670px){.center{margin:12px 0 16px}.screen{padding-block:14px}.brand{max-width:300px}.tagline{margin:14px 0 18px}.toggle{margin-top:14px}}
+@media(forced-colors:active){.choice.on,.choice.on small{color:CanvasText}.grid i,.toggle i{border:2px solid ButtonText}.toggle input{opacity:1;position:static}.toggle i{display:none}.brand canvas{display:none}h1 span{position:static!important;clip-path:none!important}}
+</style>
+</head>
+<body>
+<main class="screen">
+  <canvas id="land" aria-hidden="true"></canvas><div class="glass"></div><div class="vignette"></div><div class="rim"></div>
+  <header class="top"><span class="reel" aria-label="N–1124 个人放映室">N–1124 <strong>个人放映室</strong></span><span class="mode">正片 &nbsp; PLAY</span></header>
+  <div class="center">
+    <div class="brand">
+      <h1><span class="quiet">nineu</span><canvas id="word" aria-hidden="true"></canvas></h1>
+      <button type="button" class="grid" disabled aria-label="把第九颗像素放回右下角" aria-haspopup="dialog"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>
+    </div>
+    <p class="tagline">想把想法变成现实</p>
+    <nav class="menu" aria-label="栏目样稿"></nav>
+    <label class="toggle"><input type="checkbox" id="toggle"><i aria-hidden="true"></i>显示作者批注</label>
+    <div class="whisper" hidden>这一格空了。<br>点一下，送它回去。</div>
+    <div id="live" class="quiet" aria-live="polite"></div>
+  </div>
+  <footer class="foot"><nav><button data-page="archive"><i>▤</i> 档案室</button><button data-page="help"><i>?</i> 帮助</button></nav><span class="credit">NINEU &nbsp;/&nbsp; THE NINTH PIXEL</span><a href="https://github.com/Nineu1124" target="_blank" rel="noreferrer">GitHub <i>↗</i></a></footer>
+</main>
+<dialog aria-labelledby="title"><header><b>放映室 &nbsp; / &nbsp; 交互样稿</b><button id="close" autofocus>返回 ×</button></header><div class="sheet"></div></dialog>
+<noscript>这是交互设计样稿。请启用 JavaScript 预览，或阅读同目录的 SPEC.md。</noscript>
+<script>
+const $=s=>document.querySelector(s);
+const P='#f6efd8',R='#ff857b',A='#91e5dc';
+const glyphs={
+n:['00000000','00000000','00000000','11011110','11111111','11100111','11100111','11100111','11100111','11100111'],
+i:['111','111','000','111','111','111','111','111','111','111'],
+e:['00000000','00000000','00000000','01111110','11111111','11100111','11111111','11100000','11111110','01111111'],
+u:['00000000','00000000','00000000','11100111','11100111','11100111','11100111','11100111','11111111','01111011']};
+function title(){
+ const c=$('#word'),g=c.getContext('2d');c.width=43*8;c.height=80;let ox=0;
+ for(const l of 'nineu'){
+  glyphs[l].forEach((row,y)=>[...row].forEach((v,x)=>{
+   if(v==='0')return;
+   g.fillStyle=P;g.fillRect((ox+x)*8,y*8,8,8);
+   g.fillStyle='#d9cebd';for(let k=0;k<8;k+=4)g.fillRect((ox+x)*8,y*8+k,8,1)
+  }));ox+=glyphs[l][0].length+2
+ }
+}
+title();
+function planet(c,id){
+ c.width=24;c.height=18;const g=c.getContext('2d'),r=id===0?6:7;
+ function put(x,y,color){if(color){g.fillStyle=color;g.fillRect(x,y,1,1)}else g.clearRect(x,y,1,1)}
+ for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++){
+  const d=x*x+y*y,lim=r*r+1;if(d>lim)continue;
+  const border=d>lim-2*r+1;let k=border?P:null;
+  if(id===0 && (x+2*y===-6 || (x+y<-4 && (x+y)%2===0)))k=P;
+  if(id===1 && ((x+3)**2+(y-1)**2>31 || ((x+3)**2+(y-1)**2>22 && (x+y)%2===0)))k=A;
+  if(id===2 && (Math.abs(y+Math.round(Math.sin(x*.45)))%4<2 || (x>2 && (x-y)%2===0)))k=R;
+  if(id===3 && ((x+3)**2+(y+2)**2<6 || (x-3)**2+(y-2)**2<4 || x-y>6))k=P;
+  put(x+11,y+8,k)
+ }
+ if(id===0)for(let x=-11;x<=11;x++){
+  const y=8-Math.round(x*.42),q=Math.round(Math.sqrt(1-(x/11)**2)*2.3)
+  if(Math.abs(x)>5)put(x+11,y-q,P);
+  put(x+11,y+q-1,null);put(x+11,y+q,P);put(x+11,y+q+1,null)
+ }
+ if(id===3)for(let d=-2;d<=2;d++){put(19+d,2,A);put(19,2+d,A)}
+}
+// Original low-resolution landscape. Seeded so the stars stay put across cuts.
+function landscape(){
+ const c=$('#land'),ctx=c.getContext('2d'),small=c.clientWidth<700,back=$('#toggle').checked;
+ const step=small?2:Math.max(2,Math.round(c.clientWidth/500));
+ const w=c.width=Math.round(c.clientWidth/step),h=c.height=Math.round(c.clientHeight/step);
+ const pal=back?['#070e16','#0c1f27','#13333c','#245058','#346d75','#509890','#79c4b9','#91e5dc','#ddf2da']:['#0b0a13','#1c1b2b','#32283e','#50374b','#81505b','#af6968','#dd8880','#ffb391','#f8e7c6'];
+ const [ink,deep,slate,violet,mist,rose,berry,sun,milk]=pal;
+ let s=1124; const rand=()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
+ const {round:f,abs,min,max,sin,cos,floor,sqrt}=Math;
+ function dot(x,y,col,a=1,b=1){ctx.fillStyle=col;ctx.fillRect(f(x),f(y),f(a),f(b))}
+ function line(x1,y1,x2,y2,col){
+  const n=max(1,f(max(abs(x2-x1),abs(y2-y1))));
+  for(let i=0;i<=n;i++)dot(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,col)
+ }
+ function star(x,y,n,color){
+  line(x-n,y,x+n,y,color);line(x,y-n-1,x,y+n+1,color);
+  if(n>2){dot(x-1,y-1,color,3,3);dot(x,y,milk)}
+ }
+ const hor=f(h*(small?.87:.84)),cx=f(w/2);
+ const fade=ctx.createLinearGradient(0,hor-h*.3,0,hor+20);
+ fade.addColorStop(0,slate+'00');fade.addColorStop(.72,violet+'5c');fade.addColorStop(1,rose+'9a');dot(0,0,fade,w,h);
+ for(let i=0;i<w*h/185;i++){
+  const x=f(rand()*w),y=f(rand()*hor);
+  if(abs(cx-x)<(small?72:82)&&y>h*.08&&y<h*.72)continue;
+  const a=rand();if(a>.984)star(x,y,rand()*2+1,a>.992?milk:berry);
+  else dot(x,y,a>.90?sun:a>.73?mist:a>.49?violet:slate)
+ }
+ // Thin crescent with a stippled penumbra and streaks of cloud.
+ const r=small?(h<355?9:14):f(min(w*.082,h*.148)),mx=small?cx:f(.155*w),my=small?max(20,f(($(".brand").offsetTop+$(".center").offsetTop)/step*.53)):f(h*.37);
+ if(back){
+  for(let x=12;x<w;x+=18)for(let y=8;y<hor;y+=18){
+   if(abs(x-cx)>87||y<hor*.12){dot(x-1,y,slate,3);dot(x,y-1,slate,1,3)}
+  }
+  for(let i=0;i<360;i+=3)dot(mx+cos(i*Math.PI/180)*r*1.19,my+sin(i*Math.PI/180)*r*1.19,A)
+  line(mx-1.45*r,my,mx+1.45*r,my,rose);line(mx,my-1.46*r,mx,my+1.46*r,rose)
+ }
+ for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++){
+  const d=sqrt(x*x+y*y)/r,inside=sqrt((x/r-.38)**2+(y/r+.26)**2);
+  if(d>1)continue;
+  const had=(x+y)%2===0;
+  const v=inside>.88?1:inside>.77&&had?.7:inside>.71&&had?.38:0;
+  if(v>0){
+    let col=y/r>.67?(had?berry:rose):y/r>.29?(had?sun:berry):y/r>-.2?sun:milk;
+    if(d>.97)col=milk;
+    if(v<1)col=v>.5?rose:violet;
+    dot(mx+x,my+y,col)
+  }else if(back&&d>.965)dot(mx+x,my+y,mist)
+ }
+ star(mx+r*.52,my-r*.19,small?1:3,milk);
+ if(!small){star(.083*w,.21*h,2,sun);star(.928*w,.34*h,2,sun);star(.886*w,.195*h,3,milk);star(.241*w,.204*h,2,milk)}
+ function cloud(x,y,len,thick,color,edge){
+   for(let i=0;i<len;i++){
+    const t=i/len,o=Math.sin(t*3.14);
+    let dy=f(thick*o*(.42+.18*sin(17*t)+.13*cos(30*t)+.18*sin(8*t)+.07*sin(54*t)));
+    if(dy<1)continue;
+    if((i>>1)%6===2 && dy>3)dy++;
+    dot(x+i,y-dy,color,1,dy);if(dy>2&&i<len*.86)dot(x+i,y-dy,edge)
+   }
+   for(let j=0;j<5;j++)dot(x-6+rand()*len,y+rand()*5,edge,f(rand()*len*.32))
+ }
+ if(!small && w*step>=1120){
+  cloud(mx-r-24,my+r*.57,r*3.1,10,slate,violet);cloud(mx-r*.04,my+r*.73,r*2.1,8,slate,mist);
+  cloud(w*.69,h*.48,w*.34,18,slate,violet);cloud(w*.87,h*.43,w*.14,9,slate,mist)
+ }
+ for(let i=0;i<12;i++){
+   const x=rand()*w;
+   if(abs(x-cx)<w*.2 || (x<cx ? x+55>cx-82 : x-42<cx+82))continue;
+   cloud(x-40,hor-9-rand()*h*.18,30+rand()*60,rand()*12+5,slate,rand()>.4?violet:mist);
+ }
+ // Ridges, reservoir and mirrored highlights.
+ dot(0,hor,slate,w,h-hor);
+ for(let j=0;j<3;j++){
+  for(let x=0;x<w;x++){
+   const edge=Math.pow(abs(x/w-.5)*2,1.55),m=edge*(small?.56:1);
+   const slope=(.45+.23*cos(x*.07+j*16)+.17*sin(x*.115+j*12)+.09*sin(.27*x)+.036*sin(.83*x));
+   const y=f(hor+j*8-(h*(.032+.19*m)*slope+h*m*(.095-j*.014)+rand()*1.4));
+   dot(x,y,[violet,slate,deep][j],1,hor+1-y+j*8);
+   if(rand()>.25)dot(x,y,[rose,mist,violet][j]);
+   if(rand()>.58)dot(x,y+2,[mist,violet,slate][j],1,rand()*3);
+   if(j===1 && rand()>.96)dot(x,y+2,berry,2)
+  }
+ }
+ for(let i=0;i<w*.92;i++){
+   const x=rand()*w,y=f(hor+rand()*h*.16);
+   dot(x,y,rand()>.95?rose:rand()>.58?violet:deep,rand()*10)
+ }
+ function pine(x,y,n,col){
+  dot(x,y-n,col,1,n);
+  for(let i=2;i<n-1;i++){
+    const half=f(i*.22*(i%4===0?.5:1));
+    dot(x-half,y-n+i,col,half*2+1)
+  }
+ }
+ const ground=x=>f(h*(small?.933:.962)-h*(small?.078:.214)*Math.pow(abs((x-cx)/w*2),1.3)+sin(x*.045)*3+sin(x*.125)*1.5);
+ for(let x=0;x<w;x++){
+  const y=ground(x)+f(rand()*3);
+  dot(x,y,ink,1,h-y);dot(x,y,slate,1,rand()*2+1);
+  if(rand()>.55&&abs(x/w-.5)>.16)pine(x,y+2,f(3+rand()*(small?8:17)),ink)
+ }
+ // Hand plotted observatory with a split shutter, an aerial and tiny windows.
+ function observatory(ox,oy,scale){
+  const pt=(x,y,k,a=1,b=1)=>dot(ox+x*scale,oy+y*scale,k,max(1,a*scale),max(1,b*scale));
+  const ln=(x,y,z,v,k)=>line(ox+x*scale,oy+y*scale,ox+z*scale,oy+v*scale,k);
+  pt(-32,-18,ink,68,47);pt(-28,-23,ink,59,8);pt(-29,-20,slate,56,2);
+  for(let x=-24;x<=24;x++){
+    let dy=f(sqrt(24**2-x**2));
+    for(let y=0;y<=dy;y++){
+      let m=x-y*.28;
+      let col=m<-22?sun:m<-16?rose:m<-8?mist:m<0?violet:m<10?slate:deep;
+      if((x+y)%2===0 && m<0 && m>-15)col=m<-10?rose:mist;
+      if(m<-4&&m>-10)col=ink;
+      if(y===dy&&x<7)col=sun;
+      if(y%6===1&&x>0)col=deep;
+      pt(x,-24-y,col)
+    }
+  }
+  pt(-25,-24,ink,52,2);pt(-26,-22,rose,41,1);pt(-31,-18,mist,51,1);
+  pt(-27,-17,slate,7,17);pt(-26,-17,mist,2,20);
+  for(let i=0;i<8;i++){
+    pt(-22+i*6,-14,deep,4,8);pt(-22+i*6,-13,i%3?sun:rose,3,4)
+  }
+  pt(-46,-9,ink,30,26);pt(-46,-9,rose,25,1);pt(-43,-6,sun,6,3);pt(-34,-6,berry,3,3);
+  ln(29,-17,36,-68,mist);ln(42,-12,36,-68,slate);ln(36,-26,36,-76,rose);
+  for(let i=0;i<5;i++){ln(31+i,-26-7*i,40-i,-33-7*i,slate);ln(40-i,-26-7*i,31+i,-33-7*i,slate)}
+  ln(29,-62,42,-62,mist);ln(31,-57,40,-57,rose);pt(35,-77,R,3,3);
+  for(let i=0;i<4;i++)ln(24,-18+i*2,47,-18+i*2,deep);
+  if(back){
+   ln(-36,-24,-4,-80,rose);ln(-27,-24,5,-80,rose);
+   ln(-37,-53,33,-53,A);ln(-32,-56,-32,8,A);
+   for(let i=0;i<4;i++)pt(-36+i*4,-57,R,2,2)
+  }
+ }
+ const towerX=f(w*(small?.815:.86));
+ observatory(towerX,ground(towerX)-(small?4:12),small?(h<355?.45:.59):min(w/460,h/280));
+ // Telegraph lines droop between poles on the opposite shore.
+ let last=[-5,ground(0)-(small?32:72)];
+ for(const [portion,ht] of [[.084,64],[.197,37],[.277,22],[.339,12]]){
+   const x=f(w*portion),b=ground(x)+4,y=f(b-ht*(small?.44:min(w/500,h/310)));
+   const k=small?1:2;
+   dot(x,y,ink,k,b-y);dot(x-4*k,y+2,ink,9*k,k);dot(x-3*k,y+6,ink,7*k,k);dot(x,y,berry);
+   for(let t=0;t<2;t++){
+    const a=last[0],n=x-a;
+    for(let i=0;i<n;i++)dot(i+a,last[1]+(y-last[1])*i/n+2+4*t+sin(Math.PI*i/n)*n*(t?.14:.18),ink)
+   }
+   last=[x,y]
+ }
+ if(back){
+   for(const x of [w*.07,w*.93])for(const y of [h*.155,h*.81]){
+    line(x-5,y,x+5,y,R);line(x,y-5,x,y+5,R)
+   }
+ }
+}
+const menu=$('.menu'),toggle=$('#toggle'),grid=$('.grid'),modal=$('dialog'),sheet=$('.sheet');
+const sections=[['projects','作品集','PROJECTS'],['about','关于我','ABOUT'],['notes','笔记','NOTES'],['contact','联系我','CONTACT']];
+sections.forEach(([id,label,en],i)=>{
+ const el=document.createElement('button');el.className='choice'+(i===0?' on':'');el.dataset.page=id;
+ el.setAttribute('aria-haspopup','dialog');el.innerHTML='<i class="arrow"></i><canvas aria-hidden="true"></canvas><b>'+label+'</b><small lang="en">'+en+'</small>';
+ menu.append(el);planet(el.querySelector('canvas'),i);
+ const select=()=>{menu.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e===el))};
+ el.onfocus=select;el.onpointerenter=select;
+ el.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();menu.children[(i+(e.key==='ArrowUp'?3:1))%4].focus()
+ }
+});
+const lib='https://github.com/Nineu1124';
+const projects=[
+ ['01','已发布','NINEU PERSONAL RAY','个人网站。星图版把真实天象、四个内容世界和本地航行日志放进一艘飞船。','天空跟着时间走。把计算放在浏览器里，服务器只要送来静态文件。','myweb2'],
+ ['02','原型','MONUMENTS OF ECHOES','一座在人类文明失联后仍在运转的档案馆。六章叙事，另有公开项目索引。','六章故事太长？档案馆留了第二扇门，让赶时间的人直接看作品。','myweb'],
+ ['03','开发中','TALKING BOT / 小钉 AI','把对话、搜索和两套游戏接入同一个机器人控制台。','插件能被自动发现。加一种玩法时，先写插件，让控制台负责找到它。','talking-bot']
+];
+const link=(href,label)=>'<a rel="noreferrer" target="_blank" href="'+href+'">'+label+' ↗</a>';
+const note=s=>toggle.checked?'<aside>'+s+'</aside>':'';
+function openPage(key){
+ let html='',title='';
+ if(key==='projects'){
+  title='作品集';
+  html=projects.map(([id,status,name,copy,remark,repo])=>'<article><small>'+id+' / '+status+'</small><h3>'+name+'</h3><p>'+copy+'</p>'+note(remark)+'<div class="links">'+link(lib+'/'+repo,'源码')+(id==='01'?link('https://nineuu.xyz','访问本站'):'')+'</div></article>').join('')
+ }else if(key==='about'){
+  title='关于我';html='<h3>我是 nineu。</h3><p>我做交互网站，也做讲故事的网页和能一起玩的机器人。喜欢把一个想法做成可以亲手试试的东西。</p>'+note('第九颗像素离开格子的时候，一个想法就有了自己的去处。')+'<div class="links">'+link(lib,'查看 GitHub')+'</div>'
+ }else if(key==='notes'){
+  title='笔记';html='<small>2026.07.27 / 星图版建站记录</small><h3>这艘船是怎么造出来的</h3><p>星图版的天空、进近转场和航行日志，怎样在一个静态网站里一起运作。</p>'+note('这篇文章保留了飞船最初的样子。你现在看到的放映室，是另一张设计稿。')+'<div class="links">'+link('https://nineuu.xyz/notes/how-this-ship-was-built/','阅读原文')+'</div>'
+ }else if(key==='contact'){
+  title='联系我';html='<h3>一起把想法往前推进。</h3><p>在 GitHub 找到 @Nineu1124。Issue 对所有人公开，请不要填写私人信息。</p>'+note('说说你想做什么、试过什么，还有什么限制。')+'<div class="links">'+link(lib,'GitHub 主页')+link(lib+'/myweb2/issues/new','新建公开 Issue')+link(lib+'?tab=repositories','全部仓库')+'</div>'
+ }else if(key==='archive'){
+  title='档案室';html='<p>星图版留下的四个世界。下列链接会打开现站。</p><div class="links">'+[['soup','宇宙汤'],['horizon','地平世界'],['fog','迷雾中古'],['chess','棋盘室']].map(([id,name])=>link('https://nineuu.xyz/archive/?world='+id,name)).join('')+'</div>'
+ }else if(key==='egg'){
+  title='W-00 · 未命名世界';html='<small>放映机</small><h3>已归位。九格齐全。</h3><p style="color:var(--red)">第九格　／　数一数。我还在开关里。</p><p>1124　／　第一束光</p><p>样稿到这里结束。正式版会连接本站原有的隐藏档案。</p>'
+ }else{
+  title='样稿说明';html='<p>《第九格放映室》是 nineu 的个人站设计提案，未替换现站。四颗星球打开内容样片，正式版直接进入页面。带 ↗ 的链接会在新标签页打开真实网站。</p><ol><li>用 Tab 或菜单内的 ↑ ↓ 选星球，按回车进入。按 Esc 返回。</li><li>勾选「显示作者批注」，再看看作品集。</li><li>留意名字右下角，试着送回丢失的像素。</li></ol><p>本页不播放声音，不保存进度，也不会修改航行日志。</p>'
+ }
+ sheet.innerHTML='<h2 id="title">'+title+'</h2>'+html;
+ modal.showModal();modal.scrollTop=0;
+}
+document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>openPage(el.dataset.page));
+$('#close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}});
+grid.onclick=()=>openPage('egg');
+let flight;
+function change(animate){
+ const on=toggle.checked;
+ document.body.classList.toggle('back',on);grid.disabled=!on;$('.whisper').hidden=!on;
+ $('.mode').textContent=on?'校样  PROOF':'正片  PLAY';
+ $('#live').textContent=on?'已显示批注。标志右下角少了一格。':'已隐藏批注。';
+ landscape();
+ if(flight)flight.remove();document.body.classList.remove("flying");
+ if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const a=$('.grid i:last-child').getBoundingClientRect(),b=$('.toggle i').getBoundingClientRect();
+ const points=on?[a,b]:[b,a];
+ const x=p=>p.left+p.width/2-5.5,y=p=>p.top+p.height/2-5.5;
+ const fl=flight=document.createElement('i');fl.className='fleck';document.body.classList.add("flying");fl.ariaHidden='true';document.body.append(fl);
+ const pos=(u,v)=>({left:u+'px',top:v+'px'});
+ fl.animate([pos(x(points[0]),y(points[0])),pos(innerWidth/2+Math.min(innerWidth*.43,214),y(a)+(y(b)-y(a))*.6),pos(x(points[1]),y(points[1]))],{duration:420,easing:'cubic-bezier(.3,.1,.3,1)'}).onfinish=()=>{fl.remove();if(fl===flight)document.body.classList.remove("flying")}
+}
+toggle.onchange=()=>change(true);
+addEventListener('pageshow',()=>change(false));
+new ResizeObserver(landscape).observe($('.screen'));
+</script>
+</body>
+</html>

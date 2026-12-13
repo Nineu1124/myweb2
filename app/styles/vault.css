@@ -1,0 +1,355 @@
+.cutting {
+  width: min(100%, 940px);
+  margin: 12px auto 60px;
+  font-size: 18px;
+}
+.cut-head,
+.instructions,
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cut-head {
+  margin-bottom: 26px;
+}
+.cutting h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: 0.06em;
+}
+.cut-head .meta,
+.midnight .meta {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.ticket-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  text-decoration: none;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 5px 18px;
+  box-shadow: inset 0 -4px #bcaea4;
+}
+.ticket-link:hover {
+  color: var(--ink);
+  background: var(--aqua);
+}
+.perforations {
+  width: 100%;
+  height: 20px;
+  background:
+    repeating-linear-gradient(90deg, #272334 0 8px, #a09192 8px 19px, #272334 19px 30px) center/auto
+      8px repeat-x,
+    #272334;
+}
+.lightbox {
+  position: relative;
+}
+.negative {
+  width: 100%;
+  display: block;
+  height: auto;
+  background: #19121e;
+}
+.strip-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: absolute;
+  inset: 0;
+}
+.strip-buttons button {
+  position: relative;
+}
+.strip-buttons button + button {
+  border-left: 2px dashed #f6efd8bb;
+}
+.strip-buttons button:hover,
+.strip-buttons button:focus-visible {
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px var(--paper);
+  background: #ffe8bf0e;
+}
+.strip-buttons button span {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  background: linear-gradient(transparent 49%, #f6efd8 49%, #f6efd8 51%, transparent 51%);
+}
+.strip-buttons button i {
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%);
+  background: var(--red);
+  outline: 2px solid var(--ink);
+  position: absolute;
+  left: 1px;
+}
+.strip-buttons button:active {
+  box-shadow: inset 0 0 0 4px var(--red);
+}
+.dial-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  background: #100f17;
+  border-bottom: 3px solid #514458;
+}
+.dial-row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #211f2d;
+  min-height: 70px;
+  line-height: 1.4;
+}
+.dial-row button:hover {
+  background: #322e40;
+}
+.dial-row button i {
+  width: 24px;
+  height: 24px;
+  box-shadow:
+    0 -3px #99868b,
+    0 3px #99868b,
+    -3px 0 #99868b,
+    3px 0 #99868b;
+  position: relative;
+  background: var(--ink);
+}
+.dial-row button i:after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 4px;
+  transform: rotate(-45deg);
+  background: var(--red);
+  left: 4px;
+  top: 10px;
+}
+.dial-row button span {
+  font-size: 15px;
+  color: var(--red);
+}
+.dial-row .in-place i:after {
+  transform: rotate(90deg);
+  background: var(--aqua);
+}
+.dial-row .in-place span {
+  color: var(--aqua);
+}
+.repaired .strip-buttons {
+  display: none;
+}
+.repaired .dial-row button {
+  background: #162727;
+  cursor: default;
+}
+.repaired .negative {
+  animation: develop 0.38s steps(5) both;
+}
+@keyframes develop {
+  from {
+    filter: sepia(1);
+  }
+  to {
+    filter: sepia(0);
+  }
+}
+.instructions {
+  margin-top: 18px;
+}
+.tool-keys {
+  display: flex;
+  gap: 22px;
+}
+.tool-keys button,
+.privacy button,
+.midnight button:not(.action) {
+  color: var(--aqua);
+  font-size: 16px;
+}
+.tool-keys button:hover,
+.privacy button:hover,
+.midnight button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.clue {
+  margin: 8px 0 14px;
+  color: var(--tone);
+}
+.cutting .annotation {
+  margin-top: 22px;
+}
+.tickets {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px dashed var(--seam);
+}
+.tickets h2 {
+  margin-bottom: 12px;
+  font-size: 30px;
+}
+.tickets h2 small {
+  font-size: 17px;
+  color: var(--tone);
+}
+.tickets-row {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.tickets-row article:not(.punched) .stub {
+  background: #393345;
+  color: #d5c8c7;
+}
+.tickets-row article > p {
+  color: var(--aqua);
+  font-size: 16px;
+}
+.tickets summary {
+  color: var(--paper);
+  font-size: 16px;
+}
+.tickets details p,
+.privacy {
+  font-size: 16px;
+  color: var(--dim);
+}
+.tickets details a,
+.return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.privacy {
+  margin-top: 20px;
+  font-size: 15px;
+}
+.privacy button {
+  color: var(--dim);
+}
+.premiere {
+  margin-bottom: 10px;
+}
+.midnight .locked {
+  max-width: 580px;
+  text-align: center;
+  margin: 24px auto 48px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.midnight .locked h2 {
+  font-size: 28px;
+}
+.midnight h1 {
+  margin-bottom: 24px;
+}
+.midnight button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.subtitles {
+  padding-top: 28px;
+}
+.subtitles p {
+  font-size: clamp(18px, 2vw, 24px);
+  margin-top: 6px;
+  min-height: 2.2em;
+}
+.return {
+  margin-top: 30px;
+  font-size: 16px;
+  color: var(--dim);
+}
+@media (max-width: 740px) {
+  .cutting {
+    margin: 10px auto 40px;
+    font-size: 17px;
+  }
+  .cut-head {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .cut-head .meta,
+  .midnight .meta,
+  .ticket-link {
+    font-size: 14px;
+  }
+  .ticket-link {
+    padding: 3px 10px;
+  }
+  .tickets-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .perforations {
+    height: 14px;
+    background-size: auto 5px;
+  }
+  .dial-row button {
+    min-height: 66px;
+    flex-wrap: wrap;
+    font-size: 16px;
+    gap: 2px 8px;
+    padding: 10px 0;
+  }
+  .dial-row button i {
+    width: 14px;
+    height: 14px;
+    box-shadow:
+      0 -2px #99868b,
+      0 2px #99868b,
+      -2px 0 #99868b,
+      2px 0 #99868b;
+  }
+  .dial-row button i:after {
+    left: 2px;
+    top: 6px;
+    width: 10px;
+    height: 2px;
+  }
+  .dial-row button span {
+    width: 100%;
+    font-size: 14px;
+  }
+  .instructions {
+    gap: 4px;
+  }
+  .tickets {
+    margin-top: 22px;
+    padding-top: 28px;
+  }
+  .strip-buttons button span {
+    width: 6px;
+    right: 3px;
+  }
+  .strip-buttons button i {
+    width: 5px;
+    height: 5px;
+  }
+  .strip-buttons button + button {
+    border-width: 1px;
+  }
+  .subtitles p {
+    min-height: 3.6em;
+  }
+}
+@media (max-width: 380px) {
+  .cut-head .meta {
+    display: none;
+  }
+}
+
+.cinema:not([data-ready]) .cutting :is(.editor, .instructions, .privacy) {
+  display: none;
+}

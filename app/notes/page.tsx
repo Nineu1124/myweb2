@@ -1,99 +1,44 @@
-import Link from "next/link";
-import SectionShell from "../_components/SectionShell";
 import { createPageMetadata } from "../_lib/site-metadata";
-
+import { Passage } from "../_components/Projection";
+import SectionShell from "../_components/SectionShell";
+import { Emblem } from "../_components/Emblem";
+import { Margin } from "../_components/Print";
+import { OriginLink } from "../_components/NextScene";
 export const metadata = createPageMetadata({
-  title: "NOTES",
-  description: "nineu 的博客、技术笔记与随笔。",
-  socialDescription: "把探索过程沉淀成下一次可以复用的坐标。",
+  title: "笔记",
+  description: "nineu 的开发笔记，记录个人网站的实现、实验和设计取舍。",
+  socialDescription: "放映室制作手记，一颗像素的去向。",
   path: "/notes/",
 });
-
-// Published entries carry a real date and a real destination. Channels below
-// them describe what the archive will hold — they stay arrow-less so nothing
-// looks clickable that isn't.
-const NOTES = [
-  {
-    slug: "how-this-ship-was-built",
-    tag: "BUILD",
-    date: "2026.07.27",
-    dateTime: "2026-07-27",
-    title: "这艘船是怎么造出来的",
-    summary:
-      "数 MB 的字体如何在构建时缩成按需子集、像素画为什么不该按摄影编码、星图怎么按真实恒星时旋转，" +
-      "以及在 2GB 内存的机器上，帧预算为什么比字节预算更值钱。",
-  },
-] as const;
-
-const CHANNELS = [
-  {
-    tag: "IDEA",
-    note: "从灵感、原型到真实作品的过程",
-    description: "记录问题如何被定义、方案如何被取舍，以及原型走向公开作品的关键节点。",
-  },
-  {
-    tag: "LOG",
-    note: "阶段复盘与不受格式限制的随笔",
-    description: "保存构建之后仍值得回看的判断、失误与可复用方法。",
-  },
-] as const;
-
-export default function NotesPage() {
+export default function Notes() {
+  const href = "/notes/the-ninth-pixel/";
   return (
-    <SectionShell
-      index="N-03"
-      title="NOTES"
-      kicker="SIGNAL ARCHIVE"
-      description="博客、技术笔记和随笔。把探索过程沉淀成下一次可以复用的坐标。"
-      tone="notes"
-    >
-      <div className="content-stack">
-        <div className="content-heading-row page-intro-row">
-          <div>
-            <p className="content-label">ARCHIVE / CHANNELS</p>
-            <h2>信号频道</h2>
+    <SectionShell tone="notes" description="写写这个网站是怎么做出来的。">
+      <article className="cut">
+        <div className="cut-copy">
+          <div className="meta">
+            <time dateTime="2026-12-13">2026.12.13</time>　/　放映室制作手记
           </div>
-          <span className="placeholder-badge">RECORDING</span>
+          <h2>
+            <Passage className="anchor" href={href}>
+              第九颗像素逃到哪里去了
+            </Passage>
+          </h2>
+          <p>
+            一个坐不住的句号、一台爱撒谎的放映机，还有一位从不买票的观众。这个网站里的小机关是怎么做出来的？
+          </p>
+          <div className="actions">
+            <Passage className="action" href={href}>
+              读这篇笔记 →
+            </Passage>
+            <OriginLink />
+          </div>
         </div>
-
-        <div className="note-list">
-          {NOTES.map((note, index) => (
-            <Link key={note.slug} className="note-row note-row-link" href={`/notes/${note.slug}/`}>
-              <span className="note-sequence">0{index + 1}</span>
-              <div className="note-main">
-                <p className="note-meta">
-                  <span>{note.tag}</span>
-                  <time dateTime={note.dateTime}>{note.date}</time>
-                </p>
-                <h2>{note.title}</h2>
-                <p>{note.summary}</p>
-              </div>
-              <span className="note-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </Link>
-          ))}
-
-          {CHANNELS.map((channel, index) => (
-            <article key={channel.tag} className="note-row">
-              <span className="note-sequence">0{NOTES.length + index + 1}</span>
-              <div className="note-main">
-                <p className="note-meta">
-                  <span>{channel.tag}</span>
-                  <span>EDITORIAL TRACK</span>
-                </p>
-                <h2>{channel.note}</h2>
-                <p>{channel.description}</p>
-              </div>
-            </article>
-          ))}
+        <div className="edge">
+          <Emblem kind="book" />
+          <Margin>我把其中一个线索写进了最后一段。想自己找的话，读到第三节就好。</Margin>
         </div>
-
-        <aside className="notes-manifesto">
-          <span aria-hidden="true">“</span>
-          <p>写下来，不只是为了记住，也是为了让下一个想法走得更远。</p>
-        </aside>
-      </div>
+      </article>
     </SectionShell>
   );
 }

@@ -6,22 +6,24 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "predev": "node scripts/subset-font.mjs",
+    "predev": "node scripts/prepare-font.mjs",
     "dev": "next dev",
-    "prebuild:static": "node scripts/subset-font.mjs",
+    "prebuild:static": "node scripts/prepare-font.mjs",
     "build:static": "next build",
+    "postbuild:static": "node scripts/prepare-static-routes.mjs",
     "test": "npm run build:static && node --test \"tests/*.test.mjs\" && node scripts/check-payload.mjs",
     "lint": "eslint . --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "verify": "npm run audit:prod && npm run lint && npm run typecheck && npm test && npm run test:e2e"
+    "verify": "npm run audit:prod && npm run lint && npm run typecheck && npm test && npm run test:e2e",
+    "test:cross": "playwright test -c playwright.cross.config.ts"
   },
   "dependencies": {
-    "next": "16.2.12",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "next": "16.5.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@playwright/test": "1.62.0",
@@ -30,14 +32,13 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.12",
-    "subset-font": "^2.5.0",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3"
   },
   "overrides": {
     "postcss": "8.5.23",
-    "sharp": "0.35.3"
+    "sharp": "0.35.6"
   },
   "type": "module"
 }
