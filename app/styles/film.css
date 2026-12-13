@@ -228,6 +228,11 @@ dialog::backdrop {
 .foot button {
   min-width: 44px;
 }
+/* Keep the scrolling pages at the same width while a modal locks the body.
+   The full-screen title page still paints all the way to both edges. */
+html:has(.inside) {
+  scrollbar-gutter: stable;
+}
 body:has(dialog[open]) {
   overflow: hidden;
 }

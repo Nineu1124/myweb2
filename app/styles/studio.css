@@ -103,13 +103,11 @@
   width: 39px;
   filter: drop-shadow(1px 0 #ba8b83) drop-shadow(-1px 0 #846276);
 }
-.short button,
 .short a.cat-route,
 .folio a {
   min-height: 44px;
 }
-.short button:enabled:hover,
-.short button:focus-visible {
+.short button:enabled:where(:not(.action)):is(:hover, :focus-visible) {
   color: var(--aqua);
 }
 .short .cat-route,

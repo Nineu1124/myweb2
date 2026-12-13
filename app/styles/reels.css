@@ -1035,6 +1035,9 @@ button.cat-route {
   color: var(--paper);
   font-size: 18px;
 }
+.outtake + .action {
+  min-width: min(10em, 100%);
+}
 @media (max-width: 560px) {
   .outtake {
     flex-direction: column;

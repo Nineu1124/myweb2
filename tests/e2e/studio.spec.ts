@@ -42,6 +42,24 @@ test("studio highlights stay sharp while ordinary buttons retain the register ef
   await checkHighlight(photo);
 });
 
+test("petting the cat changes its expression without lifting its paws", async ({ page }) => {
+  await open(page, "/");
+  await page.locator(".perch").click();
+  const picture = page.locator(".pet-frame canvas");
+  const pose = () =>
+    picture.evaluate((canvas: HTMLCanvasElement) => {
+      const ctx = canvas.getContext("2d")!;
+      const strip = (y: number, h: number) =>
+        Array.from(ctx.getImageData(0, y, canvas.width, h).data);
+      return { face: strip(8, 20), feet: strip(46, 5) };
+    });
+  const sitting = await pose();
+  await page.getByText("摸摸头").click();
+  const happy = await pose();
+  expect(happy.face).not.toEqual(sitting.face);
+  expect(happy.feet).toEqual(sitting.feet);
+});
+
 test("studio cat links keep separate touch targets at desktop and phone widths", async ({ page }) => {
   await open(page, "/");
   await page.locator(".perch").click();

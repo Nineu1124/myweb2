@@ -5,7 +5,7 @@ import { remember, usePlayback, useWorld } from "./World";
 import { phases, times, type Phase } from "../_lib/light";
 import { ambientClock } from "../_lib/ambient";
 import { cue, songs } from "../_lib/score";
-import { kitten, pens, postcard } from "../_lib/art";
+import { catOnLedge, kitten, pens, postcard } from "../_lib/art";
 
 export function PrintView({
   phase,
@@ -27,7 +27,7 @@ export function PrintView({
     if (cat) {
       p.box(0, 50, 168, 8, "#131124");
       p.box(0, 50, 168, 1, "#f9ad86");
-      kitten(p, 66, 19, 0, false, pet, 2);
+      catOnLedge(p, pet);
     }
   }, [phase, view, cat, pet]);
   return <canvas className="postcard" ref={ref} width={168} height={58} aria-hidden="true" />;

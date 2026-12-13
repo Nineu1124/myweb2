@@ -139,6 +139,104 @@ export function postcard(
   }
   g.restore();
 }
+
+// Close-up for the 168 × 58 print. Keep the paws on the ledge when the cat
+// leans into a pat. The smaller, animated kitten below is for distant scenes.
+export function catOnLedge({ sprite, box, dot }: Pen, pet: boolean) {
+  const palette = {
+    "#": "#100f20",
+    v: "#262039",
+    t: "#59405d",
+    b: "#aa6975",
+    g: "#ffbd71",
+    w: "#ffebac",
+    p: "#ff9990",
+    r: "#f45d61",
+    d: "#a73350",
+  };
+
+  // Curled tail, hind legs and two slim forelegs.
+  sprite(57, 34, [
+    "   tttt",
+    "  t###b",
+    " t###v",
+    " ###",
+    "v##",
+    "###",
+    "###",
+    "v##v",
+    " ###t",
+    " v###t",
+    "  v####tt",
+    "   v######tttttttttt",
+    "     v###############",
+    "       v#############",
+    "          vvvvvvvvvvv",
+  ], palette);
+  sprite(74, 32, [
+    "    v#########t",
+    "    ###########",
+    "    ###########t",
+    "    ###########t",
+    "    ###########t",
+    "   v###########t",
+    "   v###########t",
+    "   ###v#####v###b",
+    "  v###v#####v###t",
+    "  ####v#####v####b",
+    " v####v#####v####t",
+    " ####v####v##v####b",
+    " ####v####v##v####t",
+    " v###v###vv##v####t",
+    " v###v###vv##v###vt",
+    "  vvv####vv###vvvt",
+    "  vvv#### v###vvvv",
+    "   t####v v####t",
+    "   ttttv   vtttt",
+  ], palette);
+  sprite(67, 29, [
+    "         drrrrrrrrrrrrrrp",
+    "        rprrrrrrrrrrrrrrr",
+    "       rrrrddddrrrrrrrddd",
+    "    rrrrrdd",
+    " prrrrdd",
+    "  rdd",
+    " dd",
+  ], palette);
+
+  const y = pet ? 9 : 10;
+  sprite(72, y, [
+    "  t                 b",
+    "  vt               vb",
+    "  ##t             v#b",
+    "  #bv#           vbtb",
+    "  #rtv#         vtr#b",
+    "  #rrv#vtttttttv#rr#b",
+    "  #rv############vr#b",
+    " v##################tb",
+    " v###################b",
+    " ####################b",
+    "v#####################b",
+    "######################t",
+    "######################t",
+    "######################t",
+    "v#####################b",
+    " v###################t",
+    " v##################tb",
+    "  v################tb",
+    "    vv###########vt",
+    "      vvvvvvvvvvv",
+  ], palette);
+  for (const x of [76, 87]) {
+    if (pet) sprite(x, y + 11, [" ww ", "w  w"], palette);
+    else sprite(x, y + 10, [" ww ", "wwwg", "wggg", " ggg"], palette);
+  }
+  dot(83, y + 14, palette.p);
+  box(81, y + 15, 2, 1, palette.t);
+  box(84, y + 15, 2, 1, palette.t);
+  if (pet) sprite(98, 8, [" rr  rr ", "rprrrrrr", "rrrrrrrr", " rrrrrr ", "  rrrr  ", "   rr   "], palette);
+}
+
 export function kitten(
   p: Pen,
   x: number,

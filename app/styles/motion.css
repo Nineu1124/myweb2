@@ -463,8 +463,7 @@
       border-color: var(--tone);
     }
   }
-  .short-copy h2,
-  .outtake p,
+  .short-copy:not(:has(.outtake)) h2,
   .subtitles p,
   .instructions .red,
   .tickets .punched p {
@@ -473,8 +472,7 @@
   .prop .sprite {
     transition: transform 0.15s steps(3);
   }
-  .prop:is(:hover, :focus-visible) .sprite,
-  .outtake .sprite {
+  .prop:is(:hover, :focus-visible) .sprite {
     animation: bob 370ms steps(5);
   }
   @keyframes bob {

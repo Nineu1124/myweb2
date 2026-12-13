@@ -1,10 +1,48 @@
 import { test, expect, type Page } from "@playwright/test";
 
+// Headless Chromium normally hides classic scrollbars, masking modal layout shifts.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 async function open(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator(".cinema")).toHaveAttribute("data-ready", "true");
   await page.evaluate(() => document.fonts.ready);
 }
+
+test("all three shelf props keep the page and dialogue controls in place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "/projects/");
+  const props = page.locator(".shelf-props .prop");
+  await expect(props).toHaveCount(3);
+  const positions = () =>
+    page.locator(".reel-tools, .shelf-top h1, .shelf-props, .shelf .work").evaluateAll((items) =>
+      items.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
+  const initial = await positions();
+  const dialog = page.getByRole("dialog");
+  const action = dialog.locator("button.action");
+  for (const prop of await props.all()) {
+    await prop.click();
+    await expect(dialog).toBeVisible();
+    expect(await positions()).toEqual(initial);
+    const bounds = await dialog.boundingBox();
+    const control = await action.boundingBox();
+    await action.hover();
+    expect(await dialog.boundingBox()).toEqual(bounds);
+    await expect(action).toHaveCSS("color", "rgb(16, 15, 23)");
+    await action.click();
+    await expect(action).toContainText("收好");
+    expect(await action.boundingBox()).toEqual(control);
+    expect(await dialog.boundingBox()).toEqual(bounds);
+    await action.click();
+    await expect(prop).toBeFocused();
+    expect(await positions()).toEqual(initial);
+  }
+});
+
 test("cartridges keep their order, real links and hands-on examples", async ({ page }) => {
   await open(page, "/projects/?view=proof");
   const cards = page.locator(".shelf .work");
