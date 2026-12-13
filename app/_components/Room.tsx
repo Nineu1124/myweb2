@@ -19,7 +19,7 @@ import { photoRoll, roomBits } from "../_lib/memories";
 import { calendarIndex } from "../_lib/history";
 import { useTickets } from "./Tickets";
 import "../styles/room-book.css";
-import { useWorld } from "./World";
+import { usePlayback, useWorld } from "./World";
 import { Cartridge } from "./Cartridge";
 
 const names: Record<ObjectId, string> = {
@@ -114,6 +114,7 @@ export function Room() {
   const { proof, room } = useProjection();
   const world = useWorld();
   const { phase, hour, mode, pinned, projected } = world;
+  const playing = usePlayback() === "running" && mode === "all" && world.volume > 0;
   const mask = roomBits(world, useTickets().mask);
   const roll = photoRoll(mask);
   const hanging = roll.includes(pinned) ? pinned : -1;
@@ -121,9 +122,9 @@ export function Room() {
   const [hot, focus] = useState<ObjectId | null>(null);
   useLayoutEffect(() => {
     const c = ref.current!;
-    const paint = drawRoom(c, phase, hour, mode === "all", proof, mask, hanging, projected);
+    const paint = drawRoom(c, phase, hour, playing, proof, mask, hanging, projected);
     if (paint) return ambientClock(c, 8, paint);
-  }, [phase, hour, mode, proof, mask, hanging, projected]);
+  }, [phase, hour, playing, proof, mask, hanging, projected]);
   function enter(id: ObjectId) {
     openObject(id === "photo" && hanging >= 0 ? "photo-" + (hanging + 1) : id);
     cue(id === "game" ? "fault" : id === "cat" ? "purr" : id === "record" ? "spool" : "wire");
@@ -179,7 +180,7 @@ export function Room() {
               onPointerEnter={() => focus(id)}
               onClick={() => enter(id)}
             >
-              <small>0{i + 1}</small>
+              <small>{String(i + 1).padStart(2, "0")}</small>
               {label}
             </button>
           ))}

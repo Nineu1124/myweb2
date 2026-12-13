@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -9,7 +9,85 @@ async function close(page: Page) {
   await page.getByRole("button", { name: "关闭" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
-test("studio sky syncs across the cover and room, tape only starts by request", async ({
+
+async function checkHighlight(button: Locator) {
+  // Sample the click frame directly. A retry would miss the transient shadow.
+  const style = await button.evaluate((el) => {
+    const css = getComputedStyle(el);
+    return [css.animationName, css.textShadow, css.color, css.backgroundColor];
+  });
+  expect(style[0]).not.toContain("register");
+  expect(style.slice(1)).toEqual(["none", "rgb(16, 15, 23)", "rgb(246, 239, 216)"]);
+}
+
+test("studio highlights stay sharp while ordinary buttons retain the register effect", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "/");
+  await page.locator(".tape").click();
+  const night = page.getByRole("button", { name: "夜晚", exact: true });
+  await night.hover();
+  await expect(night).toHaveCSS("animation-name", /register/);
+  await night.click();
+  await checkHighlight(night);
+  await close(page);
+
+  await page.locator(".perch").click();
+  for (let i = 0; i < 3; i++) await page.getByText("摸摸头").click();
+  const photo = page.locator(".cat-actions button").last();
+  await photo.focus();
+  await photo.press("Enter");
+  await expect(photo).toHaveText("收起照片");
+  await checkHighlight(photo);
+});
+
+test("studio cat links keep separate touch targets at desktop and phone widths", async ({ page }) => {
+  await open(page, "/");
+  await page.locator(".perch").click();
+  const routes = page.locator(".visit .cat-route");
+  await expect(routes).toHaveCount(1);
+  for (let i = 0; i < 3; i++) await page.getByText("摸摸头").click();
+  await expect(routes).toHaveCount(2);
+  await expect(routes.first()).toHaveAttribute("href", "/about/?room=photo-4#room");
+  await expect(routes.last()).toHaveAttribute("href", "/about/?room=game#room");
+  for (const width of [1440, 390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [a, b] = await routes.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().toJSON()),
+    );
+    expect(Math.min(a.height, b.height)).toBeGreaterThanOrEqual(44);
+    if (width === 1440) {
+      expect(a.top).toBe(b.top);
+      expect(b.left - a.right).toBeGreaterThanOrEqual(16);
+    } else {
+      expect(b.top - a.bottom).toBeGreaterThanOrEqual(8);
+      expect(Math.max(a.right, b.right)).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test("studio uses a single text node for each two-digit control number", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("nineu.room.v1", JSON.stringify({ endings: 7 })),
+  );
+  const checkNumber = async (button: Locator, number: string, title: string) => {
+    const label = button.locator("small");
+    expect(await label.evaluate((el) => Array.from(el.childNodes, (n) => n.nodeValue))).toEqual([
+      number,
+    ]);
+    // Narrow layouts hide some numeric prefixes.
+    await expect(button).toHaveAccessibleName((await label.isVisible()) ? number + " " + title : title);
+  };
+  await open(page, "/about/");
+  await checkNumber(page.locator("#key-books"), "01", "书架");
+  await page.locator("#key-record").click();
+  await checkNumber(page.locator(".tunes button").nth(2), "03", "猫的二重奏");
+  await open(page, "/projects/ninth-pixel/");
+  await checkNumber(page.locator(".study-keys button").first(), "01", "片名");
+});
+
+test("studio sky syncs across the cover and room, music and effects default on", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -23,7 +101,6 @@ test("studio sky syncs across the cover and room, tape only starts by request", 
   });
   await open(page, "/");
   const tones = async () => Number(await page.locator("html").getAttribute("data-tones"));
-  expect(await tones()).toBe(0);
   const modal = page.getByRole("dialog");
   await page.locator(".tape").click();
   for (const [key, name] of [
@@ -35,9 +112,13 @@ test("studio sky syncs across the cover and room, tape only starts by request", 
     await modal.getByRole("button", { name, exact: true }).click();
     await expect(page.locator(".cinema")).toHaveAttribute("data-phase", key);
   }
-  expect(await tones()).toBe(0);
-  await modal.getByText("音乐和音效", { exact: true }).click();
   if (await page.evaluate(() => !!window.AudioContext)) {
+    await expect(modal.getByRole("button", { name: "音乐和音效", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(modal.getByRole("slider")).toHaveValue("45");
+    await expect(modal).toContainText("正在播放");
     await expect.poll(tones).toBeGreaterThan(4);
     await modal.getByRole("button", { name: /趁灯还亮着/ }).click();
     await expect(modal.getByRole("button", { name: /趁灯还亮着/ })).toHaveAttribute(
@@ -64,6 +145,102 @@ test("studio sky syncs across the cover and room, tape only starts by request", 
   await page.getByRole("button", { name: "查看窗户" }).click();
   await modal.getByText("随时间", { exact: true }).click();
   await expect(modal).toContainText("当地时间");
+});
+
+test("tape preserves explicit mute and effects-only, and never shows playback at zero volume", async ({
+  page,
+}) => {
+  await open(page, "/");
+  test.skip(!(await page.evaluate(() => !!window.AudioContext)), "No Web Audio");
+  const tape = page.locator(".tape");
+  const modal = page.getByRole("dialog");
+  await tape.click();
+  const slider = modal.getByRole("slider");
+  await slider.press("Home");
+  await expect(modal).toContainText("音量为零");
+  await expect(tape.locator(".levels")).toHaveCount(0);
+  await slider.press("ArrowRight");
+  await expect(modal).toContainText("正在播放");
+  for (const name of ["仅音效", "静音"]) {
+    const button = modal.getByRole("button", { name, exact: true });
+    await button.click();
+    await open(page, "/");
+    await tape.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(tape.locator(".levels")).toHaveCount(0);
+  }
+});
+
+test("tape keeps the postcard and all controls in view on short screens", async ({ page }) => {
+  await open(page, "/");
+  await page.locator(".tape").click();
+  const panel = page.getByRole("dialog");
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        panel.evaluate((el) => el.scrollWidth - el.clientWidth + el.scrollHeight - el.clientHeight),
+      )
+      .toBe(0);
+    const card = await panel.locator(".postcard").boundingBox();
+    expect(Math.abs(card!.height - (card!.width * 58) / 168)).toBeLessThan(1);
+  }
+  const active = panel.locator('.deck-row [aria-pressed="true"]').first();
+  const restingColor = await active.evaluate((el) => getComputedStyle(el).color);
+  await active.hover();
+  await expect(active).toHaveCSS("color", restingColor);
+});
+
+test("tape waits for a gesture when autoplay is blocked", async ({ page }) => {
+  test.skip(!(await page.evaluate(() => !!window.AudioContext)), "No Web Audio");
+  await page.addInitScript(() => {
+    const NativeAudio = window.AudioContext;
+    let locked = true;
+    let activated = false;
+    window.addEventListener(
+      "keydown",
+      () => {
+        activated = true;
+      },
+      { capture: true, once: true },
+    );
+    window.AudioContext = class extends NativeAudio {
+      get state() {
+        return locked ? ("suspended" as const) : super.state;
+      }
+      resume() {
+        if (!activated) return Promise.reject(new Error("Waiting for user input"));
+        return super.resume().then(() => {
+          locked = false;
+          this.dispatchEvent(new Event("statechange"));
+        });
+      }
+    };
+  });
+  await open(page, "/");
+  await page.locator(".tape").click();
+  await expect(page.locator(".mixer")).toContainText("轻触启用");
+  await expect(page.locator(".levels")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".mixer")).toContainText("正在播放");
+});
+
+test("tape does not claim to play without Web Audio", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "AudioContext", { value: undefined }),
+  );
+  await open(page, "/");
+  await page.locator(".tape").click();
+  await expect(page.locator(".mixer [role=status]")).toHaveText("浏览器没有可用的声音输出。");
+  await expect(page.getByRole("button", { name: "静音", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".levels")).toHaveCount(0);
 });
 
 test("studio eight objects open with distinct content and restore focus", async ({ page }) => {
@@ -124,7 +301,10 @@ test("studio cartridge resumes, solves all chapters and tracks all three endings
   await expect(tiles.nth(0)).toHaveAttribute("aria-label", /右下/);
   await page.getByRole("button", { name: "复位" }).click();
   for (const i of [0, 2, 3, 4, 6, 8]) await tiles.nth(i).click();
-  await page.getByText("带它出去 →").click();
+  const next = page.getByText("带它出去 →");
+  await next.hover();
+  await checkHighlight(next);
+  await next.click();
   await expect(page.locator(".maze")).toBeVisible();
   await page.getByRole("button", { name: "向右" }).click();
   await close(page);
@@ -139,6 +319,7 @@ test("studio cartridge resumes, solves all chapters and tracks all three endings
   await expect(options.nth(2)).toBeDisabled();
   await options.nth(0).click();
   await expect(page.getByRole("dialog")).toContainText("回到第九格");
+  await expect(page.locator(".cartridge .cat-route")).toHaveCSS("margin-top", "12px");
   await page.getByText("重拨电话").click();
   await options.nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("出走");

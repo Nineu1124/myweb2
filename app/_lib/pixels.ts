@@ -61,65 +61,6 @@ export function paintTitle(c: HTMLCanvasElement) {
   }
   c.dataset.drawn = "";
 }
-export function paintPlanet(c: HTMLCanvasElement, id: number, phase = 0) {
-  if (c.width !== 24) c.width = 24;
-  if (c.height !== 18) c.height = 18;
-  const g = c.getContext("2d");
-  if (!g) return;
-  g.clearRect(0, 0, 24, 18);
-  const wave = Math.sin(phase * 2 * Math.PI);
-  const drift = Math.round(wave * 3);
-  const r = id === 0 ? 6 : 7;
-  function put(x: number, y: number, color: string | null) {
-    if (color) {
-      g!.fillStyle = color;
-      g!.fillRect(x, y, 1, 1);
-    } else g!.clearRect(x, y, 1, 1);
-  }
-  for (let x = -8; x <= 8; x++)
-    for (let y = -8; y <= 8; y++) {
-      const d = x * x + y * y,
-        lim = r * r + 1;
-      if (d > lim) continue;
-      const border = d > lim - 2 * r + 1;
-      let k: string | null = border ? P : null;
-      if (id === 0 && (x + 2 * y === -6 || (x + y < -4 && (x + y) % 2 === 0))) k = P;
-      if (
-        id === 1 &&
-        ((x + 3 + drift) ** 2 + (y - 1) ** 2 > 31 ||
-          ((x + 3 + drift) ** 2 + (y - 1) ** 2 > 22 && (x + y) % 2 === 0))
-      )
-        k = A;
-      if (
-        id === 2 &&
-        (Math.abs(y + Math.round(Math.sin(x * 0.45 + phase * 2 * Math.PI))) % 4 < 2 ||
-          (x > 2 && (x - y) % 2 === 0))
-      )
-        k = R;
-      if (
-        id === 3 &&
-        ((x + 3 + drift) ** 2 + (y + 2) ** 2 < 6 ||
-          (x - 3 + drift) ** 2 + (y - 2) ** 2 < 4 ||
-          x - y > 6)
-      )
-        k = P;
-      put(x + 11, y + 8, k);
-    }
-  if (id === 0)
-    for (let x = -11; x <= 11; x++) {
-      const y = 8 - Math.round(x * (0.42 + wave * 0.18)),
-        q = Math.round(Math.sqrt(1 - (x / 11) ** 2) * 2.3);
-      if (Math.abs(x) > 5) put(x + 11, y - q, P);
-      put(x + 11, y + q - 1, null);
-      put(x + 11, y + q, P);
-      put(x + 11, y + q + 1, null);
-    }
-  if (id === 3)
-    for (let d = -2; d <= 2; d++) {
-      put(19 + d, 2, A);
-      put(19, 2 + d, A);
-    }
-}
 
 type LandscapeSettings = {
   width: number;
@@ -414,6 +355,18 @@ function paintLandscape(
       rand() > 0.4 ? violet : mist,
     );
   }
+  // Also use the opaque pixels of this layer to mask the moving sky.
+  let foreground: HTMLCanvasElement | undefined;
+  if (layered) {
+    const layer = document.createElement("canvas");
+    layer.width = w;
+    layer.height = h;
+    const pen = layer.getContext("2d");
+    if (pen) {
+      foreground = layer;
+      brush = pen;
+    }
+  }
   // Ridges, reservoir and mirrored highlights.
   dot(0, hor, slate, w, h - hor);
   for (let j = 0; j < 3; j++) {
@@ -463,14 +416,24 @@ function paintLandscape(
   }
   // Hand plotted observatory with a split shutter, an aerial and tiny windows.
   function observatory(ox: number, oy: number, scale: number) {
-    const pt = (x: number, y: number, k: string, a = 1, b = 1) =>
-      dot(ox + x * scale, oy + y * scale, k, max(1, a * scale), max(1, b * scale));
+    // Snap shared edges together so fractional zoom cannot open seams in the dome.
+    const pt = (x: number, y: number, k: string, a = 1, b = 1) => {
+      const left = f(ox + x * scale),
+        top = f(oy + y * scale);
+      dot(
+        left,
+        top,
+        k,
+        max(1, f(ox + (x + a) * scale) - left),
+        max(1, f(oy + (y + b) * scale) - top),
+      );
+    };
     const ln = (x: number, y: number, z: number, v: number, k: string) =>
       line(ox + x * scale, oy + y * scale, ox + z * scale, oy + v * scale, k);
     // Fill down to the bottom, like the foreground ridge. The projecting wing
     // and the main block must meet solid rock even on very wide screens.
     const wing = f(ox - 46 * scale);
-    const base = f(oy - 9 * scale) + f(26 * scale);
+    const base = f(oy + 17 * scale);
     const rock = (x: number) => {
       const d = max(0, (wing - x) / scale - 5);
       const ledge = base - 2 + f(scale * (2 * Math.floor(d / 4) + (d * d) / 41 + sin(d) * 1.25));
@@ -522,17 +485,32 @@ function paintLandscape(
     pt(-46, -9, rose, 25, 1);
     pt(-43, -6, sun, 6, 3);
     pt(-34, -6, berry, 3, 3);
-    ln(29, -17, 36, -68, mist);
-    ln(42, -12, 36, -68, slate);
+    // The aerial straddles the main roof and a narrow service wing. Snap
+    // both edges before filling so even a half-scale wing meets the ridge.
+    const platform = f(oy - 18 * scale);
+    const wall = f(ox + 32 * scale);
+    const end = f(ox + 46 * scale);
+    dot(wall, platform, ink, end - wall, h - platform);
+    pt(37, -15, deep, 5, 10);
+    pt(38, -14, slate, 3, 1);
+    pt(38, -11, slate, 3, 1);
+    pt(38, -8, slate, 3, 1);
+    ln(29, -19, 36, -68, mist);
+    ln(42, -19, 36, -68, slate);
     ln(36, -26, 36, -76, rose);
-    for (let i = 0; i < 5; i++) {
-      ln(31 + i, -26 - 7 * i, 40 - i, -33 - 7 * i, slate);
-      ln(40 - i, -26 - 7 * i, 31 + i, -33 - 7 * i, slate);
+    for (let i = 0; i < 6; i++) {
+      ln(29 + i, -19 - 7 * i, 41 - i, -26 - 7 * i, slate);
+      ln(42 - i, -19 - 7 * i, 30 + i, -26 - 7 * i, slate);
     }
     ln(29, -62, 42, -62, mist);
     ln(31, -57, 40, -57, rose);
     pt(35, -77, R, 3, 3);
-    for (let i = 0; i < 4; i++) ln(24, -18 + i * 2, 47, -18 + i * 2, deep);
+    for (const foot of [29, 42]) {
+      pt(foot - 2, -20, deep, 5, 3);
+      pt(foot - 2, -20, mist, 4, 1);
+    }
+    pt(24, -18, deep, 24, 3);
+    ln(24, -18, 47, -18, slate);
     if (back) {
       ln(-36, -24, -4, -80, rose);
       ln(-27, -24, 5, -80, rose);
@@ -554,6 +532,7 @@ function paintLandscape(
   // Telegraph lines droop between poles on the opposite shore.
   let last = [-5, ground(0) - (small ? 32 : 72)];
   let perch = last;
+  let secondPerch = last;
   for (const [portion, ht] of [
     [0.084, 64],
     [0.197, 37],
@@ -565,7 +544,8 @@ function paintLandscape(
       y = f(b - ht * (small ? 0.44 : min(w / 500, h / 310)));
     const k = small ? 1 : 2;
     dot(x, y, ink, k, b - y);
-    dot(x - 4 * k, y + 2, ink, 9 * k, k);
+    const beam = portion === 0.084 ? 8 : 4 * k;
+    dot(x - beam, y + 2, ink, 2 * beam + k, k);
     dot(x - 3 * k, y + 6, ink, 7 * k, k);
     dot(x, y, berry);
     for (let t = 0; t < 2; t++) {
@@ -584,6 +564,11 @@ function paintLandscape(
     }
     last = [x, y];
     if (portion === 0.084) perch = [x, y + 2];
+    if (portion === 0.197) secondPerch = [x, y + 2];
+  }
+  if (foreground) {
+    ctx.drawImage(foreground, 0, 0);
+    brush = ctx;
   }
   if (back) {
     for (const x of [w * 0.07, w * 0.93])
@@ -603,12 +588,14 @@ function paintLandscape(
     daylit,
     phase,
     clouds,
+    foreground,
     mx,
     my,
     r,
     hor,
     ground,
     perch,
+    secondPerch,
     towerX,
     towerY,
     scale,

@@ -64,7 +64,7 @@ export function StudyStrip({ index }: { index: number }) {
             data-seen={!!(seen & (1 << i))}
             onClick={() => reveal(i)}
           >
-            <small>0{i + 1}</small>
+            <small>{String(i + 1).padStart(2, "0")}</small>
             {label}
             <i aria-hidden="true" />
           </button>

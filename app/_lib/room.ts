@@ -175,7 +175,8 @@ export function drawRoom(
   line(318, 33, 350, 21, ink);
   for (let i = 0; i < 3; i++) {
     const x = 269 + i * 24,
-      y = 27 + (i === 1 ? 7 : 3);
+      peg = x + 9,
+      y = r(peg <= 318 ? 24 + ((peg - 266) * 9) / 52 : 33 - ((peg - 318) * 12) / 32) + 3;
     frame(x, y, 19, 23, peach);
     box(x + 1, y, 18, 22, ivory);
     postcard(p, x + 2, y + 2, 15, 15, (["day", "dusk", "night"] as const)[i], i);

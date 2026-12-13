@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog, Passage } from "./Projection";
-import { remember, useWorld } from "./World";
+import { remember, usePlayback, useWorld } from "./World";
 import { phases, times, type Phase } from "../_lib/light";
 import { ambientClock } from "../_lib/ambient";
 import { cue, songs } from "../_lib/score";
@@ -39,13 +39,22 @@ export function Mixer({
   windowOnly?: boolean;
   player?: boolean;
 }) {
-  const { time, phase, mode, volume, song, endings } = useWorld();
-  const [unsupported, setUnsupported] = useState(false);
+  const { time, phase, mode: preferred, volume, song, endings } = useWorld();
+  const playback = usePlayback();
+  const unsupported = playback === "unavailable";
+  const mode = unsupported ? "off" : preferred;
+  const status =
+    mode === "off"
+      ? "静音"
+      : !volume
+        ? "音量为零"
+        : playback !== "running"
+          ? "轻触启用"
+          : mode === "fx"
+            ? "仅音效"
+            : "正在播放";
   const switchOn = (setting: Parameters<typeof remember>[0]) => {
-    if (!window.AudioContext) {
-      setUnsupported(true);
-      return;
-    }
+    if (!window.AudioContext) return;
     remember(setting);
     cue("wire");
   };
@@ -73,7 +82,12 @@ export function Mixer({
       {!windowOnly && (
         <div data-own-sound="">
           <div className="meter-label">
-            声音 <span>{mode === "off" ? "静音" : mode === "fx" ? "仅音效" : "正在播放"}</span>
+            声音{" "}
+            {unsupported ? (
+              <span role="status">浏览器没有可用的声音输出。</span>
+            ) : (
+              <span>{status}</span>
+            )}
           </div>
           <div className="deck-row" role="group" aria-label="声音">
             {(["off", "fx", "all"] as const).map((m, i) => (
@@ -91,7 +105,7 @@ export function Mixer({
               >
                 <i className="vinyl" aria-hidden="true" />
                 <span>
-                  <small>0{i + 1}</small> {name}
+                  <small>{String(i + 1).padStart(2, "0")}</small> {name}
                 </span>
               </button>
             ))}
@@ -108,7 +122,6 @@ export function Mixer({
             />
             <span>{volume}%</span>
           </label>
-          {unsupported && <p role="status">浏览器没有可用的声音输出。</p>}
         </div>
       )}
     </div>
@@ -116,7 +129,8 @@ export function Mixer({
 }
 export function Tape({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
-  const { mode } = useWorld();
+  const { mode, volume } = useWorld();
+  const playing = usePlayback() === "running" && mode === "all" && volume > 0;
   return (
     <>
       <button
@@ -131,7 +145,7 @@ export function Tape({ compact = false }: { compact?: boolean }) {
           <i />
         </i>
         {!compact && <span lang="en">TAPE 1124</span>}
-        {mode !== "off" && <i className="levels" aria-hidden="true" />}
+        {playing && <i className="levels" aria-hidden="true" />}
       </button>
       {open && (
         <Dialog title="声音与天色" code="TAPE 1124" onDismiss={() => setOpen(false)}>
@@ -259,15 +273,19 @@ export function CatVisit({ room = false }: { room?: boolean }) {
         )}
       </div>
       {follows && <p className="aside-print">我跟着你。换个页面也能在磁带旁边找到我。</p>}
-      {n >= 3 && (
-        <Passage className="cat-route" href="/about/?room=photo-4#room">
-          翻看黑猫留下的相片 →
-        </Passage>
-      )}
-      {!room && (
-        <Passage className="cat-route" href="/about/?room=game#room">
-          打开房间里的游戏机 →
-        </Passage>
+      {(n >= 3 || !room) && (
+        <div className="cat-routes">
+          {n >= 3 && (
+            <Passage className="cat-route" href="/about/?room=photo-4#room">
+              翻看黑猫留下的相片 →
+            </Passage>
+          )}
+          {!room && (
+            <Passage className="cat-route" href="/about/?room=game#room">
+              打开房间里的游戏机 →
+            </Passage>
+          )}
+        </div>
       )}
       {temporary && <p>浏览器没有保存这次相遇。</p>}
     </div>

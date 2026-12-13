@@ -72,10 +72,13 @@ test("four different section cuts replace each other without delaying input", as
   await expect(page.locator(".section-cut,.cat-cut")).toHaveCount(0);
 });
 
-test("the observatory wing is grounded across narrow, tall and wide covers", async ({ page }) => {
+test("the observatory wing and aerial stay grounded on every cover", async ({ page }) => {
   await open(page, "/");
   const sky = page.locator(".land:not(.night)");
   for (const [width, height] of [
+    [3817, 1852],
+    [3440, 1440],
+    [1920, 1080],
     [2205, 1751],
     [1193, 941],
     [390, 844],
@@ -95,10 +98,10 @@ test("the observatory wing is grounded across narrow, tall and wide covers", asy
             )
               return false;
             const scale = small ? (h < 355 ? 0.45 : 0.59) : Math.min(w / 460, h / 280);
-            const wing = Math.round(w * (small ? 0.815 : 0.86)) - Math.round(46 * scale);
-            const columns = el
-              .getContext("2d")!
-              .getImageData(wing, 0, Math.max(1, Math.floor(9 * scale)), h);
+            const center = Math.round(w * (small ? 0.815 : 0.86));
+            const wing = center - Math.round(46 * scale);
+            const ctx = el.getContext("2d")!;
+            const columns = ctx.getImageData(wing, 0, Math.max(1, Math.floor(9 * scale)), h);
             const pixels = new Uint32Array(columns.data.buffer);
             const ink = pixels[pixels.length - 1];
             // Find the wing's long uninterrupted dark wall, then check every pixel below.
@@ -113,9 +116,19 @@ test("the observatory wing is grounded across narrow, tall and wide covers", asy
               }
               if (!found) return false;
             }
-            return true;
+            // Locate the red beacon on the static layer. The right foot extends
+            // beyond the main block and needs its own wall down to the ridge.
+            const light = ctx.getImageData(center + Math.round(36 * scale), 0, 1, h).data;
+            const red = light.findIndex(
+              (r, i) => i % 4 === 0 && r === 255 && light[i + 1] === 133 && light[i + 2] === 123,
+            );
+            if (red < 0) return false;
+            // From just below the platform to the bottom of the canvas.
+            const start = red / 4 + Math.round(67 * scale);
+            const support = ctx.getImageData(center + Math.round(43 * scale), start, 1, h - start);
+            return new Uint32Array(support.data.buffer).every((pixel) => pixel === ink);
           }),
-        { message: "continuous foreground under wing at " + width },
+        { message: "continuous foreground under wing and aerial at " + width },
       )
       .toBe(true);
   }

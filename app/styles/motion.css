@@ -52,57 +52,6 @@
       -13px 15px;
   }
 }
-.shooting {
-  position: absolute;
-  z-index: -1;
-  color: var(--paper);
-  background: currentColor;
-  box-shadow:
-    -3px 0,
-    3px 0,
-    0 -3px,
-    0 3px,
-    5px -3px var(--tone),
-    10px -6px var(--tone),
-    15px -9px #ffe8cbad,
-    20px -12px #ffe8cb80,
-    30px -18px #ffe8cb66,
-    45px -27px #ffe8cb33;
-  animation: meteor 590ms steps(24) both;
-}
-@keyframes meteor {
-  from {
-    opacity: 0;
-    transform: translate(45px, -27px);
-  }
-  25%,
-  55% {
-    opacity: 1;
-  }
-  to {
-    transform: translate(-85px, 51px);
-    opacity: 0;
-  }
-}
-@media (max-width: 740px) {
-  .shooting {
-    animation-name: meteor-small;
-  }
-  @keyframes meteor-small {
-    from {
-      opacity: 0;
-      transform: translate(16px, -10px) scale(0.55);
-    }
-    30%,
-    55% {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-      transform: translate(-34px, 20px) scale(0.55);
-    }
-  }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* A highlight that draws itself down a line, then settles. */
@@ -119,7 +68,8 @@
       .moon,
       .prop,
       .action,
-      .ticket-link
+      .ticket-link,
+      :where(.short) :is([aria-pressed="true"], .shine-key)
     ):is(:hover, :focus-visible, :has(:focus-visible)) {
     animation: register 220ms steps(4);
     text-underline-offset: 7px;
@@ -139,7 +89,14 @@
       text-shadow: none;
     }
   }
-  .cinema :is(a, button:enabled, summary, label):not(.choice, .grid, .moon, .prop):active {
+  .cinema
+    :is(a, button:enabled, summary, label):not(
+      .choice,
+      .grid,
+      .moon,
+      .prop,
+      :where(.short) :is([aria-pressed="true"], .shine-key)
+    ):active {
     transition-duration: 0s;
     filter: brightness(1.32);
   }

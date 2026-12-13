@@ -1,6 +1,15 @@
 "use client";
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { configure, cue, listen, quiet, type Sound } from "../_lib/score";
+import {
+  configure,
+  cue,
+  defaultSound,
+  listen,
+  playbackState,
+  quiet,
+  subscribePlayback,
+  type Sound,
+} from "../_lib/score";
 import { type Phase, timeOfDay, times } from "../_lib/light";
 import { validBits } from "../_lib/memories";
 
@@ -26,15 +35,15 @@ const initial: Journal = {
   screened: false,
   pinned: -1,
   projected: false,
-  song: 0,
-  volume: 45,
-  mode: "off",
+  ...defaultSound,
 };
 const key = "nineu.room.v1",
   soundKey = "nineu.sound.v1";
 const blank = { ...initial, hour: 22, phase: "night" as Phase, temporary: false };
 const World = createContext(blank);
 export const useWorld = () => useContext(World);
+export const usePlayback = () =>
+  useSyncExternalStore(subscribePlayback, playbackState, () => "waiting" as const);
 let current = blank,
   saved: Journal = initial;
 const observers = new Set<() => void>();
@@ -57,17 +66,22 @@ function read() {
         pinned: bounded(s.pinned, 11, -1),
         projected: s.projected === true && s.endings === 7,
         song: bounded(s.song, validBits(s.endings, 7) & 4 ? 2 : 1),
-        volume: bounded(s.volume, 100, 45),
+        volume: bounded(s.volume, 100, defaultSound.volume),
       };
       break;
     } catch {
       /* Keep going in restricted webviews or after an interrupted write. */
     }
   }
-  try {
-    const mode = sessionStorage.getItem(soundKey);
-    if (mode === "all" || mode === "off" || mode === "fx") saved = { ...saved, mode };
-  } catch {}
+  for (const db of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const mode = window[db].getItem(soundKey);
+      if (mode === "all" || mode === "off" || mode === "fx") {
+        saved = { ...saved, mode };
+        break;
+      }
+    } catch {}
+  }
 }
 function update(temporary = current.temporary) {
   const hour = new Date().getHours(),
@@ -83,15 +97,13 @@ export function remember(change: Partial<Journal>) {
   for (const db of ["localStorage", "sessionStorage"] as const) {
     try {
       window[db].setItem(key, JSON.stringify(log));
+      if (change.mode) window[db].setItem(soundKey, mode);
       temporary = false;
       break;
     } catch {}
   }
-  try {
-    sessionStorage.setItem(soundKey, mode);
-  } catch {}
   update(temporary);
-  if (change.mode || change.song !== undefined) listen();
+  if (change.mode || change.song !== undefined || change.volume !== undefined) listen();
 }
 function subscribe(notify: () => void) {
   observers.add(notify);
@@ -129,8 +141,9 @@ export function WorldProvider({ children }: { children: ReactNode }) {
       else restore();
     }
     function sync(e: StorageEvent) {
-      if (e.key === key || e.key === null) {
-        if (e.newValue === null) saved = { ...initial, mode: saved.mode };
+      if (e.key === key || e.key === soundKey || e.key === null) {
+        if (e.newValue === null && e.key !== soundKey) saved = { ...initial, mode: saved.mode };
+        if (e.newValue === null && e.key !== key) saved = { ...saved, mode: initial.mode };
         read();
         update();
       }
@@ -160,6 +173,7 @@ export function WorldProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", sync);
     document.addEventListener("visibilitychange", visibility);
     document.addEventListener("pointerdown", listen, true);
+    document.addEventListener("pointerup", listen, true);
     document.addEventListener("keydown", listen, true);
     document.addEventListener("pointerover", hover);
     document.addEventListener("focusin", hover);
@@ -171,6 +185,7 @@ export function WorldProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", sync);
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("pointerdown", listen, true);
+      document.removeEventListener("pointerup", listen, true);
       document.removeEventListener("keydown", listen, true);
       document.removeEventListener("pointerover", hover);
       document.removeEventListener("focusin", hover);

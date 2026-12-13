@@ -1,10 +1,12 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { landscape, paintPlanet, paintTitle } from "../_lib/pixels";
+import { landscape, paintTitle } from "../_lib/pixels";
+import { paintSectionIcon } from "../_lib/section-icon";
+import type { SectionId } from "../_lib/site-content";
 import { ambientClock } from "../_lib/ambient";
 import { nightPainter } from "../_lib/night";
-import { meteor, sequence, still } from "../_lib/motion";
+import { sequence, still } from "../_lib/motion";
 import { useWorld } from "./World";
 import { useProjection } from "./Projection";
 
@@ -46,32 +48,31 @@ function paintWord(c: HTMLCanvasElement | null) {
   });
 }
 
-export function Planet({ index }: { index: number }) {
+export function SectionIcon({ section }: { section: SectionId }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const icon = ref.current;
     if (!icon) return;
-    paintPlanet(icon, index);
+    paintSectionIcon(icon, section);
     const link = icon.closest("a");
     if (!link) return;
     let end: (() => void) | undefined;
     let last = -Infinity;
-    const spin = () => {
+    const play = () => {
       if (still() || performance.now() - last < 180) return;
       last = performance.now();
       end?.();
-      meteor(link, index);
-      end = sequence(12, 570, (i) => paintPlanet(icon, index, i === 12 ? 0 : i / 12));
+      end = sequence(12, 570, (i) => paintSectionIcon(icon, section, i % 12));
     };
-    link.addEventListener("pointerenter", spin);
-    link.addEventListener("focus", spin);
+    link.addEventListener("pointerenter", play);
+    link.addEventListener("focus", play);
     return () => {
-      link.removeEventListener("pointerenter", spin);
-      link.removeEventListener("focus", spin);
+      link.removeEventListener("pointerenter", play);
+      link.removeEventListener("focus", play);
       end?.();
     };
-  }, [index]);
-  return <canvas ref={ref} className="planet" width={24} height={18} aria-hidden="true" />;
+  }, [section]);
+  return <canvas ref={ref} className="section-icon" width={20} height={18} aria-hidden="true" />;
 }
 
 // The two layers share one integer pixel grid, even after a phone rotates.

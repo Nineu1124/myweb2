@@ -90,16 +90,26 @@ export function postcard(
       1,
       i % 4 ? dark + "aa" : gold + "88",
     );
-  if (view === 1) {
+  if (view === 1 && w < 58) {
+    const z = r(h * 0.72);
+    box(0, z, w, 1, dark);
+    for (let i = 1; i < w; i += 6) box(i, z, 1, h - z, dark);
+    box(2, z - 3, w - 4, 3, dark);
+    for (let i = 3; i < w - 2; i += 3) box(i, z - 2, 1, 1, gold);
+  } else if (view === 1) {
     const z = r(h * 0.72);
     box(0, z, w, 3, dark);
     for (let i = 0; i < w; i += 18) {
       box(i, z, 3, h, dark);
       line(i, z + 12, i + 12, z, dark);
     }
+    const first = r((w - 56) * 0.6);
+    box(first, z - 2, 56, 1, dark);
     for (let i = 0; i < 3; i++) {
-      const a = w * 0.4 + i * 19;
-      box(a, z - 9, 18, 9, dark);
+      const a = first + i * 19;
+      box(a, z - 9, 18, 8, dark);
+      box(a + 2, z - 1, 3, 1, dark);
+      box(a + 13, z - 1, 3, 1, dark);
       box(a + 1, z - 9, 16, 1, "#fb8e75");
       box(a, z - 3, 18, 1, "#d26355");
       for (let j = 0; j < 4; j++) box(a + 2 + j * 4, z - 7, 2, 3, gold);

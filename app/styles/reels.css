@@ -259,8 +259,9 @@
   color: var(--tone);
   letter-spacing: 0.08em;
 }
-.slate .planet {
-  width: 36px;
+.slate .section-icon {
+  width: 32px;
+  height: auto;
 }
 .title-print p {
   font-size: 17px;

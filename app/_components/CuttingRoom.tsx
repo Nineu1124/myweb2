@@ -157,7 +157,7 @@ export default function CuttingRoom() {
               return (
                 <article className={punched ? "punched" : ""} key={id}>
                   <div className="stub">
-                    <span>NO. 0{i + 1}</span>
+                    <span>NO. {String(i + 1).padStart(2, "0")}</span>
                     <b>{punched ? clues[i][0] : "? ? ?"}</b>
                     <i aria-hidden="true" />
                   </div>

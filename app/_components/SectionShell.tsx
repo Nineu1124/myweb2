@@ -3,7 +3,7 @@ import { SECTIONS, MENU_ORDER, type SectionId } from "../_lib/site-content";
 import { ProofSwitch, Passage } from "./Projection";
 import { CatCall, Tape } from "./Studio";
 import { Filing, github } from "./Print";
-import { PixelSky, Planet } from "./PixelSky";
+import { PixelSky, SectionIcon } from "./PixelSky";
 
 export function ReelHeader({
   active,
@@ -87,7 +87,7 @@ export default function SectionShell({ front, tone, title, description, children
             <PixelSky strip />
             <div className="title-print">
               <div className="slate">
-                <Planet index={MENU_ORDER.indexOf(tone)} />
+                <SectionIcon section={tone} />
                 {info.index}　/　{article ? "BUILD LOG" : info.title}
               </div>
               <h1>{title ?? info.label}</h1>

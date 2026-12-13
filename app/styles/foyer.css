@@ -305,8 +305,10 @@ button.grid .matrix {
   letter-spacing: 0.06em;
   color: var(--dim);
 }
-.choice canvas {
+.choice .section-icon {
   width: 40px;
+  height: auto;
+  justify-self: center;
 }
 .choice.on {
   color: var(--ink);
@@ -337,9 +339,6 @@ button.grid .matrix {
 }
 .choice.on small {
   color: #514456;
-}
-.choice.on canvas {
-  filter: brightness(0) saturate(100%) invert(9%) sepia(7%) saturate(2606%) hue-rotate(215deg);
 }
 .center .toggle:before {
   content: "";
@@ -573,7 +572,7 @@ button.grid .matrix {
   .choice small {
     letter-spacing: 0.02em;
   }
-  .choice canvas {
+  .choice .section-icon {
     width: 32px;
   }
   .tagline {

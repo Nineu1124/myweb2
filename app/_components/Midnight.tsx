@@ -48,7 +48,7 @@ export default function Midnight() {
             <div className="perforations" />
             <div className="subtitles" aria-live="polite" aria-atomic="true">
               <div className="meta">
-                0{frame + 1} / 05　 {lines[frame][0]}
+                {String(frame + 1).padStart(2, "0")} / 05　 {lines[frame][0]}
               </div>
               <p key={frame}>{lines[frame][1]}</p>
             </div>

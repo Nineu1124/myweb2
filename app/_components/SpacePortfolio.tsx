@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SECTIONS, MENU_ORDER } from "../_lib/site-content";
 import { collect } from "./Tickets";
-import { Wordmark, Planet, PixelSky } from "./PixelSky";
+import { Wordmark, SectionIcon, PixelSky } from "./PixelSky";
 import { Dialog, Passage, ProofSwitch, replaceOption, useProjection } from "./Projection";
 import { Filing, github, Mark } from "./Print";
 import { Moon } from "./Moon";
@@ -37,7 +37,7 @@ function Menu() {
             onPointerEnter={() => select(i)}
           >
             <i className="arrow" aria-hidden="true" />
-            <Planet index={i} />
+            <SectionIcon section={key} />
             <b>{section.label}</b>
             <small lang="en" aria-hidden="true">
               {section.title}
@@ -264,7 +264,8 @@ export default function SpacePortfolio() {
       {dialog === "help" && (
         <Dialog code="TAPE 1124" title="怎么玩" onDismiss={close}>
           <ol>
-            <li>挑一颗星球，点进去。用键盘的话，按 Tab 进菜单，上下选，回车确定。</li>
+            <li>菜单里的卡带装着作品，黑猫头像通往我的房间。翻书读笔记，点信封联系我。</li>
+            <li>用键盘的话，按 Tab 进菜单，上下选，回车确定。</li>
             <li>左上角的磁带能调声音和天色。电线杆上那只黑猫知道游戏机在哪儿。</li>
             <li>点右上角的 SIDE A，把磁带翻个面。B 面藏着我写给自己的几句批注。</li>
             <li>名字旁边那九格，数过吗？再数一次。也可以试着敲出磁带上的四位数。</li>

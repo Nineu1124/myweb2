@@ -2,7 +2,7 @@
 
 > IDEAS IN MOTION
 
-个人网站的入口是一张可操作的像素电影海报。点星球进入作品集、关于我、笔记或联系页。勾选「显示作者批注」能看到幕后手记。想多留一会儿，就点「拼胶片」看看那截没接好的胶片。
+个人网站的入口是一张可操作的像素电影海报。卡带、黑猫、书本和信封分别通往作品集、关于我、笔记和联系页。勾选「显示作者批注」能看到幕后手记。想多留一会儿，就点「拼胶片」看看那截没接好的胶片。
 
 所有公开内容都能用真实链接直接打开。由 Next.js 16、React 19 和 TypeScript 构建，静态导出到 `out/`。线上无需数据库、Node.js 服务或登录。改版详情见[交付说明](docs/ninth-pixel/RELEASE.md)。
 
@@ -10,7 +10,7 @@
 
 | 地址 | 内容 |
 | --- | --- |
-| `/` | 片头、星球菜单、批注开关和操作说明 |
+| `/` | 片头、像素菜单、批注开关和操作说明 |
 | `/projects/` | 六张原创像素卡带、两笔开源贡献和叙事原型 |
 | `/projects/tsukiori/` | 本地多助手工作台、提交中断模拟、桌面截图 |
 | `/projects/white-sail-bay/` | 港口解谜、配重示意、实机截图和试玩 |
@@ -27,7 +27,7 @@
 | `/archive/after-hours/` | 集齐三张票根后开放的五帧短片 |
 | `/404.html` | 页面丢失时返回主页或作品集 |
 
-打开首页左上角的磁带可以开声音、换曲、调音量，或把天色固定为清晨、白天、黄昏、夜晚。默认静音，天色跟随访客的本地时间。点电线杆上的猫能和它交朋友。
+打开首页左上角的磁带可以切换声音、换曲、调音量，或把天色固定为清晨、白天、黄昏、夜晚。首次访问默认开启音乐和音效，音量为 45%。若浏览器限制自动播放，第一次点击或按键后开始播放。网站会记住手动选择的声音模式。天色跟随访客的本地时间。点电线杆上的猫能和它交朋友。
 
 首页左下角的「怎么玩」可以暂停当前标签页的待机动画。系统开启「减少动态」后，夜景、道具和放映机都会保持静止。键盘、菜单和票根照常使用。
 
@@ -62,7 +62,7 @@ npm run test:cross
 ## 维护
 
 - `app/_components/SpacePortfolio.tsx` 管理菜单、键盘和片头互动。
-- `app/_lib/pixels.ts` 绘制片名、星球、月亮和背景。修改 `app/_lib/cat.ts` 中的小猫像素图后，用 `node scripts/render-icon.mjs` 重新生成标签页和触屏图标。`node scripts/render-cover.mjs` 会一并生成图标和分享封面。
+- `app/_lib/pixels.ts` 绘制片名、月亮和背景。`app/_lib/section-icon.ts` 绘制栏目图标和互动帧。修改 `app/_lib/cat.ts` 中的小猫像素图后，用 `node scripts/render-icon.mjs` 重新生成标签页和触屏图标。`node scripts/render-cover.mjs` 会一并生成图标和分享封面。
 - `app/_components/Emblem.tsx` 保存六个道具的点阵和对白，`app/_lib/projects.ts` 保存作品目录与相片编号。详情文案和链接放在 `app/_lib/cases.ts`，卡带画面由 `app/_lib/label-art.ts` 绘制。
 - `app/_components/Projection.tsx` 管理批注、对话框和浏览器历史。
 - `app/_lib/film-frame.ts` 绘制胶片，`CuttingRoom.tsx` 与 `Midnight.tsx` 使用同一套画面坐标。

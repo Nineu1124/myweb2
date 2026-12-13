@@ -95,13 +95,13 @@ export function MemoryShelf({
               aria-label={id + 1 + " " + (found(mask, id) ? name : "未发现，查看线索")}
               onClick={() => choose(id)}
             >
-              {found(mask, id) ? <Token id={id} /> : <span>0{id + 1}</span>}
+              {found(mask, id) ? <Token id={id} /> : <span>{String(id + 1).padStart(2, "0")}</span>}
             </button>
           ))}
         </div>
         <div className="found-note" key={current} aria-live="polite">
           <small>
-            {visible ? "已带回" : "线索"}　/　0{current + 1}
+            {visible ? "已带回" : "线索"}　/　{String(current + 1).padStart(2, "0")}
           </small>
           <h3>
             {visible

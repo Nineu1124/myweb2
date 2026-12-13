@@ -38,11 +38,12 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
       for (let i = 0; i < 22; i++) {
         const q = sin(t * (1.1 + (i % 4) * 0.29) + i * 8.3);
         if (q < 0.36) continue;
-        const x = (0.045 + ((i * 0.137) % (small ? 0.04 : 0.24))) * w;
+        const offset = (0.045 + ((i * 0.137) % (small ? 0.04 : 0.24))) * w;
+        const x = i % 2 ? offset : w - offset;
         const y = (0.135 + ((i * 0.383) % 0.48)) * h;
         if (small && y > my + r) continue;
         if (Math.hypot(x - mx, y - my) < r * 1.1) continue;
-        glint(i % 2 ? x : w - x, y, 1, i % 3 ? sun : milk, (q - 0.36) / 0.64);
+        glint(x, y, 1, i % 3 ? sun : milk, (q - 0.36) / 0.64);
       }
     }
     if (back) {
@@ -56,10 +57,13 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
         pixel(mx + r * 1.19 * cos(angle) - 1, my + r * 1.19 * sin(angle) - 1, sun, 3, 3);
       }
     } else if (night.daylit && !strip) {
-      // The birds break formation briefly before the next upstroke.
-      for (let i = 0; i < 4; i++) {
-        const p = (t / 24 + i * 0.018) % 1;
-        const x = small ? w * (0.06 + p * 0.27) : w * (0.72 + p * 0.32);
+      // Keep at least a wingspan between silhouettes, including on phones.
+      const left = small ? 6 : w * 0.71;
+      const span = (small ? mx - r - 7 : w - 6) - left;
+      const count = min(4, Math.floor(span / 13));
+      for (let i = 0; i < count; i++) {
+        const p = (t / 24 + i * max(0.08, 13 / span)) % 1;
+        const x = left + span * p;
         const y = (small ? my : h * 0.34) + round((small ? 3 : 8) * sin(i * 2 + p * 6));
         const wing = round(1.65 * sin(t * 5 + i * 2));
         g.globalAlpha = Math.min(1, p * 9, (1 - p) * 10);
@@ -116,8 +120,8 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
   }
 
   function beacon(t: number) {
-    const x = round(towerX + 36 * scale),
-      y = round(towerY - 76 * scale);
+    const x = Math.floor((round(towerX + 35 * scale) + round(towerX + 38 * scale)) / 2),
+      y = Math.floor((round(towerY - 77 * scale) + round(towerY - 74 * scale)) / 2);
     const pulse = ((1 + cos((t * tau) / 3.6)) / 2) ** 4;
     const size = small || strip ? 1 : 2;
     for (let k = 4; k > 0; k--) {
@@ -126,14 +130,22 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
       pixel(x - n, y - n + 1, lamp, n * 2 + 1, n * 2 - 1);
     }
     g.globalAlpha = pulse;
-    pixel(x, y, milk, size, size);
+    pixel(x, y, milk);
     if (!strip && !small) {
       // Someone on the night shift crosses the row of lit windows.
       const step = (t % 23) - 6;
       for (let i = 0; i < 8; i++) {
         const shadow = max(0, 1 - Math.abs(step * 1.5 - i));
         g.globalAlpha = 0.84 * shadow;
-        pixel(towerX + (i * 6 - 22) * scale, towerY - 13 * scale, deep, 3 * scale, 4 * scale);
+        const left = round(towerX + (i * 6 - 22) * scale);
+        const top = round(towerY - 13 * scale);
+        pixel(
+          left,
+          top,
+          deep,
+          round(towerX + (i * 6 - 19) * scale) - left,
+          round(towerY - 9 * scale) - top,
+        );
       }
     }
     g.globalAlpha = 1;
@@ -160,9 +172,12 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
       pixel(x + 11, y - 8 - d, milk);
       pixel(x + 10, y - 7 - d, milk, 3);
       if (hour === 3 && t % 127 < 5) {
-        pixel(x - 22, y - 11, ink, 7, 7);
-        pixel(x - 21, y - 9, sun);
-        pixel(x - 18, y - 9, sun);
+        const [u, v] = night.secondPerch;
+        pixel(u - 3, v - 7, ink, 7, 7);
+        pixel(u - 3, v - 8, ink, 1, 2);
+        pixel(u + 3, v - 8, ink, 1, 2);
+        pixel(u - 2, v - 5, sun);
+        pixel(u + 1, v - 5, sun);
       }
       return;
     }
@@ -213,6 +228,11 @@ export function nightPainter(canvas: HTMLCanvasElement, night: Night, hour: numb
     const t = strip ? time * 0.48 : time;
     g.clearRect(0, 0, w, h);
     sky(t);
+    if (night.foreground) {
+      g.globalCompositeOperation = "destination-out";
+      g.drawImage(night.foreground, 0, 0);
+      g.globalCompositeOperation = "source-over";
+    }
     if (!strip) {
       lake(t);
       cat(t);

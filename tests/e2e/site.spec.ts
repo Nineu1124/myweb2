@@ -98,7 +98,9 @@ test("menu switches sections without reloading the document", async ({ page }) =
   expect((await cover()) === original).toBe(true);
 });
 
-test("each planet and label open the correct real route on first activation", async ({ page }) => {
+test("each section icon and label open the correct real route on first activation", async ({
+  page,
+}) => {
   const failed: string[] = [];
   page.on("response", (r) => {
     if (r.status() >= 400) failed.push(r.url());
@@ -108,7 +110,7 @@ test("each planet and label open the correct real route on first activation", as
     const row = page.locator(".menu #" + key);
     await expect(row).toHaveAttribute("href", "/" + key + "/");
     const title = await row.locator("b").innerText();
-    for (const target of [".planet", "b"]) {
+    for (const target of [".section-icon", "b"]) {
       await row.locator(target).click();
       await expect(page).toHaveURL(new RegExp("/" + key + "/$"));
       await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
@@ -171,6 +173,8 @@ test("keyboard selection, help, shortcut preferences and focus return", async ({
   await help.click();
   const panel = page.getByRole("dialog");
   await expect(panel).toBeVisible();
+  await expect(panel).toContainText("黑猫头像");
+  await expect(panel).not.toContainText("星球");
   await expect(panel.getByRole("button", { name: "关闭" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(panel.getByRole("link")).toBeFocused();
@@ -411,7 +415,7 @@ test("forced colors and a failed canvas do not block navigation", async ({ page 
   await expect(page.getByRole("heading", { name: "关于我" })).toBeVisible();
 });
 
-test("history remembers the selected planet and focus follows keyboard navigation", async ({
+test("history remembers the selected section and focus follows keyboard navigation", async ({
   page,
 }) => {
   await ready(page, "/");
@@ -500,7 +504,7 @@ test("menu, keyboard, pointer, switch and dialog play finite pixel effects", asy
   });
   const motion = (re: RegExp) => expect(page.locator("html")).toHaveAttribute("data-effects", re);
   await page.locator("#notes").focus();
-  await motion(/meteor/);
+  await motion(/select-cursor|nudge/);
   await page.locator(".mode").click();
   await motion(/punch/);
   await expect(page.locator(".mode")).toHaveText("SIDE B");
@@ -638,6 +642,29 @@ async function frozen(page: Page, selector: string) {
   await page.waitForTimeout(525);
   expect((await pixels(page, selector)) === before).toBe(true);
 }
+
+test("section icons animate once, stay distinct and respect reduced motion", async ({ page }) => {
+  await ready(page, "/");
+  const selectors = ["#projects", "#about", "#notes", "#contact"].map(
+    (id) => id + " .section-icon",
+  );
+  const resting = await Promise.all(selectors.map((selector) => pixels(page, selector)));
+  expect(new Set(resting).size).toBe(selectors.length);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [i, selector] of selectors.entries()) {
+    await page.locator(selector).evaluate((icon) => icon.closest("a")!.focus());
+    await page.waitForFunction(
+      ({ selector, before }) =>
+        document.querySelector<HTMLCanvasElement>(selector)!.toDataURL() !== before,
+      { selector, before: resting[i] },
+      { polling: 30 },
+    );
+    await expect.poll(async () => (await pixels(page, selector)) === resting[i]).toBe(true);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#about").focus();
+  await frozen(page, selectors[1]);
+});
 
 test("ambient sky moves independently, respects dialogs and live motion changes", async ({
   page,

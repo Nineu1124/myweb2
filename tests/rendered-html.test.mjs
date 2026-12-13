@@ -179,7 +179,7 @@ test("notes index links its published entry, and the entry is a real article", a
   assert.match(article, /<meta property="article:published_time" content="2026-12-13"/);
   assert.ok(text.length > 3000, `article body looks too short: ${text.length}`);
 
-  // Back-link points at the section, not the orbital index.
+  // The back link points at the section.
   assert.match(article, /href="\/notes\/?"/);
 
   const sitemap = await readFile(outputUrl("sitemap.xml"), "utf8");
@@ -213,7 +213,7 @@ test("home export contains the brand, navigation and public links", async () => 
     ]),
     ["projects", "about", "notes", "contact"].map((id) => [id, "/" + id + "/"]),
   );
-  assert.equal((html.match(/class="planet"/g) ?? []).length, 4);
+  assert.equal((html.match(/class="section-icon"/g) ?? []).length, 4);
   assert.match(html, /href="\/archive\/"/);
   assert.doesNotMatch(html, /role="menu"|<audio|<video|onclick=/i);
 });

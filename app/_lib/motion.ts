@@ -76,13 +76,3 @@ export function tap(target: EventTarget | null, x?: number, y?: number) {
     top: Math.round(y) + "px",
   });
 }
-
-export function meteor(anchor: Element, id: number) {
-  const sky = anchor.closest(".screen");
-  if (!sky || still()) return;
-  sky.querySelector(".shooting")?.remove();
-  const narrow = sky.clientWidth <= 740;
-  const left = narrow ? [88, 31, 76, 25] : [87, 35, 79, 25];
-  const top = narrow ? [19, 12, 10, 20] : [18, 11, 32, 17];
-  effect(sky, "shooting", { left: left[id] + "%", top: top[id] + "%" });
-}

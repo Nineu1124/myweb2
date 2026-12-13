@@ -32,8 +32,26 @@ const scores = [
 ];
 export type SoundMode = "off" | "fx" | "all";
 export type Sound = { mode: SoundMode; song: number; volume: number };
-let preferences: Sound = { mode: "off", song: 0, volume: 45 };
+export const defaultSound: Sound = { mode: "all", song: 0, volume: 45 };
+let preferences = defaultSound;
 let audio: AudioContext | undefined, master: GainNode | undefined, music: GainNode | undefined;
+let unavailable = false;
+const listeners = new Set<() => void>();
+export function subscribePlayback(notify: () => void) {
+  listeners.add(notify);
+  return () => {
+    listeners.delete(notify);
+  };
+}
+export function playbackState() {
+  if (!window.AudioContext || unavailable) return "unavailable";
+  return audio?.state === "running" ? "running" : "waiting";
+}
+function stateChanged() {
+  if (audio?.state === "running") start();
+  else if (music) halt();
+  listeners.forEach((notify) => notify());
+}
 let timer = 0,
   next = 0,
   beat = 0;
@@ -101,7 +119,15 @@ function halt() {
 // A document navigation rebuilds Web Audio. Continue on the same measure.
 const measureKey = "nineu.measure.v1";
 function start() {
-  if (!audio || !master || music || preferences.mode !== "all" || document.hidden) return;
+  if (
+    audio?.state !== "running" ||
+    !master ||
+    music ||
+    preferences.mode !== "all" ||
+    !preferences.volume ||
+    document.hidden
+  )
+    return;
   music = audio.createGain();
   music.connect(master);
   if (outdoors) {
@@ -121,13 +147,18 @@ function start() {
   schedule();
   timer = window.setInterval(schedule, 235);
 }
-// Called on a trusted input. Browsers can require a new gesture after a full navigation.
+// Try on entry, then retry on a gesture if the browser kept the context suspended.
 export function listen() {
-  if (document.hidden || preferences.mode === "off" || !window.AudioContext) return;
+  if (document.hidden || preferences.mode === "off" || !preferences.volume || !window.AudioContext)
+    return;
   if (!audio) {
     try {
       audio = new AudioContext();
+      unavailable = false;
+      audio.onstatechange = stateChanged;
     } catch {
+      unavailable = true;
+      stateChanged();
       return;
     }
     try {
@@ -138,12 +169,18 @@ export function listen() {
     master = audio.createGain();
     master.gain.value = preferences.volume / 50;
     master.connect(audio.destination);
+    stateChanged();
   }
   if (audio.state !== "running") void audio.resume().catch(() => {});
   start();
 }
 export function configure(sound: Sound, night: boolean) {
-  if (preferences.mode !== sound.mode || preferences.song !== sound.song || night !== outdoors)
+  if (
+    !sound.volume ||
+    preferences.mode !== sound.mode ||
+    preferences.song !== sound.song ||
+    night !== outdoors
+  )
     halt();
   if (preferences.song !== sound.song) beat = 0;
   preferences = sound;
@@ -154,7 +191,7 @@ export function configure(sound: Sound, night: boolean) {
       audio.currentTime,
       0.012,
     );
-    if (sound.mode === "off") void audio.suspend().catch(() => {});
+    if (sound.mode === "off" || !sound.volume) void audio.suspend().catch(() => {});
     else start();
   }
 }
@@ -186,7 +223,13 @@ export function cue(
     | "spool"
     | "finish",
 ) {
-  if (!audio || preferences.mode === "off" || document.hidden) return;
+  if (
+    audio?.state !== "running" ||
+    preferences.mode === "off" ||
+    !preferences.volume ||
+    document.hidden
+  )
+    return;
   const now = audio.currentTime;
   const play = (
     pitches: number[],

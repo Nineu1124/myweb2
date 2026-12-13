@@ -55,7 +55,7 @@ export default function Projects() {
                 >
                   <div className="cart-ribs" aria-hidden="true">
                     <i />
-                    <b>0{i + 1}</b>
+                    <b>{String(i + 1).padStart(2, "0")}</b>
                     <i />
                   </div>
                   <div className="cart-print">
