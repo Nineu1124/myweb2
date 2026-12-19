@@ -105,10 +105,7 @@ export const cases: Record<ProjectId, CaseStudy> = {
       "网站导出为静态页面，票根和相片记在当前浏览器里。试着用方向键选一张胶片，再用触屏接着看。开启减少动态效果后，文字和翻页键也能独立使用。",
     note: "我把一个按钮的勾借给了标题。现在标题还得追着它要回来。",
     primary: ["试试拼胶片", "/archive/"],
-    sources: [
-      ["制作手记", "/notes/the-ninth-pixel/"],
-      ["旧版源码", base + "myweb2"],
-    ],
+    sources: [["旧版源码", base + "myweb2"]],
   },
   echoes: {
     intro: studies.echoes.intro,

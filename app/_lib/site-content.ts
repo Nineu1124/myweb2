@@ -1,3 +1,5 @@
+import { noteSlugs } from "./note-routes";
+
 // Keep the public section ids independent of the menu order.
 export const SECTION_IDS = ["about", "projects", "notes", "contact"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
@@ -26,6 +28,6 @@ export const PROOF_ROUTES = new Set<string>([
   "/projects/talking-bot/",
   "/",
   "/archive/",
-  "/notes/the-ninth-pixel/",
+  ...Object.values(noteSlugs).map((slug) => `/notes/${slug}/`),
   ...MENU_ORDER.map((key) => SECTIONS[key].href),
 ]);

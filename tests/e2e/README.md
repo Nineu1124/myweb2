@@ -24,6 +24,7 @@ The test server expects `out/` in the project root. Port 3000 should be free. A 
 - Both tape sides, the ninth pixel, finite animations, keyboard and pointer effects, and motion suppression.
 - Idle canvas changes, a stable landscape layer, modal suspension, per-tab pause, live motion preference changes, props and projector playback.
 - Eight room objects, four skies, default music and effects, saved sound preferences and Web Audio fallback, cat memory, drag-and-drop wiring, maze checkpoints and three phone endings.
+- The desk lamp, six illustrated notes, their chapters and project links, motion settings, and keyboard and touch controls. Run just these with `npm run test:e2e -- notebook.spec.ts`.
 - Six prop conversations, their alternate drawings and the interrupted checkbox animation.
 - Room and desk history, contextual return links, section focus, bookmarkable objects, progress-sensitive links, and the route from the last film frame to the cartridge.
 

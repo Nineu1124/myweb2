@@ -189,6 +189,11 @@ export function CatVisit({ room = false }: { room?: boolean }) {
     "/archive/": "胶片卡住了？我刚才真的没碰它。",
     "/notes/": "我替你压着书页，你慢慢读。",
     "/contact/": "天线朝着湖那边，能收到你的信。",
+    "/notes/delete-the-universe/": "天上的球少了四个，倒是给我添了根电线杆。",
+    "/notes/a-cat-on-a-wire/": "那五行是我的爪子。借过一下，我想伸个懒腰。",
+    "/notes/one-free-slot/": "别急着把黄箱子挪走。下面压着我的鱼干。",
+    "/notes/two-agents/": "你们俩一人一份。键盘归我。",
+    "/notes/1440-cards/": "抽到鱼了叫我。",
     "/notes/the-ninth-pixel/": "这篇我看过。写到观众那段，说的肯定是我。",
   };
   const greet =

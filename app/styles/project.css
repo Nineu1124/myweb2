@@ -409,3 +409,21 @@
 .cinema:not([data-ready]) .case-bench {
   display: none;
 }
+
+.study-journal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  padding-block: 16px;
+  border-top: 1px dashed var(--seam);
+  font-size: 16px;
+}
+.study-journal span {
+  color: var(--tone);
+}
+.study-journal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

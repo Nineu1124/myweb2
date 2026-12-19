@@ -1,0 +1,236 @@
+:global(.reel-body.article):has(> .reading) {
+  max-width: none;
+  border-top: 1px solid var(--seam);
+  padding: clamp(24px, 4vw, 54px) 0 26px;
+}
+.reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  grid-template-areas: "title picture" "essay picture";
+  gap: 0 clamp(32px, 4.8vw, 72px);
+  align-items: start;
+}
+.title {
+  grid-area: title;
+}
+.folio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  line-height: 1.7;
+  color: var(--tone);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+.folio time {
+  color: var(--dim);
+  font-size: 15px;
+}
+.title h1 {
+  font-size: clamp(30px, 3.08vw, 41px);
+  margin: 14px 0 19px;
+  text-wrap: pretty;
+  line-height: 1.43;
+}
+.reading .title p:not(:global(.red)) {
+  color: var(--paper);
+  font-size: clamp(18px, 1.58vw, 20px);
+  line-height: 1.86;
+}
+.drawing {
+  grid-area: picture;
+  position: sticky;
+  top: 28px;
+}
+.essay {
+  grid-area: essay;
+}
+.essay :global(.annotation),
+.essay details {
+  margin-top: 24px;
+}
+.contents {
+  display: flex;
+  gap: 0 26px;
+  flex-wrap: wrap;
+  margin: 27px 0 0;
+  border-block: 1px dashed var(--seam);
+  padding: 5px 0;
+}
+.contents a {
+  display: inline-flex;
+  min-height: 44px;
+  text-decoration: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.contents a span {
+  color: var(--dim);
+  font-size: 14px;
+}
+.essay section {
+  padding: 32px 0 0;
+}
+.essay section + section {
+  margin-top: 32px;
+  border-top: 1px dashed var(--seam);
+}
+.essay section:focus {
+  outline: none;
+}
+.essay section:target h2 span {
+  background: var(--aqua);
+}
+.essay section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(22px, 2vw, 26px);
+  margin-bottom: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.essay h2 span {
+  display: inline-block;
+  background: var(--tone);
+  font-size: 16px;
+  color: var(--ink);
+  padding: 0 6px;
+  line-height: 1.5;
+  flex: none;
+}
+.essay section p {
+  text-wrap: pretty;
+}
+.essay section p + p {
+  margin-top: 18px;
+}
+.essay :global(.next-scene) {
+  margin-top: 30px;
+}
+.related,
+.browse {
+  display: flex;
+  align-items: center;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+}
+.related {
+  margin: 22px 0 14px;
+  font-size: 16px;
+}
+.related a,
+.browse a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.browse {
+  border-top: 1px solid var(--seam);
+  padding: 18px 0 0;
+  margin-top: 22px;
+  justify-content: space-between;
+}
+.browse a {
+  text-decoration: none;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 17px;
+}
+.browse a:last-child {
+  color: var(--paper);
+}
+.browse a:last-child:hover {
+  color: var(--aqua);
+}
+.browse span {
+  font-size: 15px;
+  color: var(--tone);
+}
+@media (max-height: 650px) {
+  .drawing {
+    position: static;
+  }
+}
+@media (max-width: 959px) {
+  :global(.reel-body.article):has(> .reading) {
+    max-width: 708px;
+  }
+  .reading {
+    grid-template-areas: "title" "picture" "essay";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drawing {
+    position: static;
+    width: 100%;
+    max-width: 576px;
+    margin: 22px auto 0;
+  }
+  .title h1 {
+    font-size: clamp(25px, 5.6vw, 36px);
+    margin: 10px 0 13px;
+  }
+}
+@media (max-width: 630px) {
+  :global(.reel-body.article):has(> .reading) {
+    padding-top: 16px;
+  }
+  .contents {
+    margin-top: 20px;
+    column-gap: 18px;
+  }
+  .contents a {
+    gap: 5px;
+    font-size: 15px;
+  }
+  .folio,
+  .folio time {
+    font-size: 14px;
+  }
+  .reading .title p:not(:global(.red)) {
+    font-size: 17px;
+    line-height: 1.75;
+  }
+  .browse {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .browse a:last-child {
+    display: block;
+    padding: 6px 0;
+  }
+  .browse a span {
+    display: block;
+  }
+  .essay section {
+    padding-top: 24px;
+  }
+  .essay section h2 {
+    font-size: 21px;
+  }
+}
+@media (scripting: none) {
+  .reading {
+    display: block;
+    max-width: 708px;
+    margin-inline: auto;
+  }
+  .drawing {
+    position: static;
+    margin: 18px 0;
+    font-size: 16px;
+    border-left: 3px solid var(--aqua);
+    padding-left: 15px;
+  }
+}
+@media print {
+  .reading {
+    display: block;
+  }
+  .drawing,
+  .browse,
+  .contents {
+    display: none;
+  }
+}

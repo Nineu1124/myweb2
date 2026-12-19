@@ -20,6 +20,11 @@ const pages = [
   "/about/",
   "/contact/",
   "/notes/",
+  "/notes/delete-the-universe/",
+  "/notes/a-cat-on-a-wire/",
+  "/notes/one-free-slot/",
+  "/notes/two-agents/",
+  "/notes/1440-cards/",
   article,
   "/archive/",
   "/archive/after-hours/",
@@ -421,7 +426,7 @@ test("history remembers the selected section and focus follows keyboard navigati
   await ready(page, "/");
   await page.locator("#notes").focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".title-print h1")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "笔记", exact: true })).toBeFocused();
   await page.goBack();
   await expect(page.locator("#notes")).toBeFocused();
   await expect(page.locator("#notes")).toHaveClass(/on/);

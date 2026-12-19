@@ -9,6 +9,8 @@ import { CaseBench } from "../../_components/CaseBench";
 import { PROJECTS, STUDY_IDS, featured, type StudyId, type ProjectId } from "../../_lib/projects";
 import { cases } from "../../_lib/cases";
 import { createPageMetadata } from "../../_lib/site-metadata";
+import { notebook } from "../../_lib/notebook";
+import { noteHref } from "../../_lib/note-routes";
 import "../../styles/project.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -56,6 +58,7 @@ export default async function ProjectPage(props: Props) {
           }
         : null;
   const [label, href] = entry.primary;
+  const notes = notebook.filter((note) => note.project === id);
   const next = PROJECTS[(index + 1) % PROJECTS.length];
   return (
     <SectionShell
@@ -113,6 +116,16 @@ export default async function ProjectPage(props: Props) {
             />
           </a>
         </figure>
+      )}
+      {notes.length > 0 && (
+        <aside className="study-journal">
+          <span>相关笔记</span>
+          {notes.map((note) => (
+            <Passage href={noteHref(note.id)} key={note.id}>
+              {note.title} →
+            </Passage>
+          ))}
+        </aside>
       )}
       <nav className="study-nav" aria-label="浏览作品">
         <Passage href={"/projects/#" + p.id}>← 回到作品集</Passage>

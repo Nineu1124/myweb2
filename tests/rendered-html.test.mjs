@@ -15,6 +15,11 @@ const routes = [
   ["projects/echoes/index.html", "MONUMENTS OF ECHOES"],
   ["projects/talking-bot/index.html", "Talking Bot"],
   ["notes/index.html", "NOTES"],
+  ["notes/delete-the-universe/index.html", "我删掉了自己的宇宙"],
+  ["notes/a-cat-on-a-wire/index.html", "为了让一只猫好好坐着"],
+  ["notes/one-free-slot/index.html", "最后一个空位，留给谁？"],
+  ["notes/two-agents/index.html", "两个 AI 同时改我的代码"],
+  ["notes/1440-cards/index.html", "做了 1440 张卡牌之后"],
   ["notes/the-ninth-pixel/index.html", "第九颗像素逃到哪里去了"],
   ["contact/index.html", "CONTACT"],
   ["archive/index.html", "剪辑台"],
@@ -83,6 +88,11 @@ test("public routes carry complete canonical and social metadata", async () => {
     "projects/echoes/index.html": "https://nineuu.xyz/projects/echoes/",
     "projects/talking-bot/index.html": "https://nineuu.xyz/projects/talking-bot/",
     "notes/index.html": "https://nineuu.xyz/notes/",
+    "notes/delete-the-universe/index.html": "https://nineuu.xyz/notes/delete-the-universe/",
+    "notes/a-cat-on-a-wire/index.html": "https://nineuu.xyz/notes/a-cat-on-a-wire/",
+    "notes/one-free-slot/index.html": "https://nineuu.xyz/notes/one-free-slot/",
+    "notes/two-agents/index.html": "https://nineuu.xyz/notes/two-agents/",
+    "notes/1440-cards/index.html": "https://nineuu.xyz/notes/1440-cards/",
     "notes/the-ninth-pixel/index.html": "https://nineuu.xyz/notes/the-ninth-pixel/",
     "contact/index.html": "https://nineuu.xyz/contact/",
     "archive/index.html": "https://nineuu.xyz/archive/",
@@ -103,8 +113,7 @@ test("public routes carry complete canonical and social metadata", async () => {
     assert.match(html, /<meta property="og:site_name" content="nineu"/);
     assert.match(html, /<meta property="og:locale" content="zh_CN"/);
     assert.match(html, /<meta property="og:image" content="https:\/\/nineuu\.xyz\/og\.png"/);
-    const expectedOgType =
-      relativePath === "notes/the-ninth-pixel/index.html" ? "article" : "website";
+    const expectedOgType = /^notes\/[^/]+\/index\.html$/.test(relativePath) ? "article" : "website";
     assert.ok(
       html.includes(`<meta property="og:type" content="${expectedOgType}"/>`),
       `${relativePath} has the wrong Open Graph type`,

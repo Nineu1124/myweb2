@@ -188,7 +188,8 @@ function RouteSync() {
       const proof = PROOF_ROUTES.has(pathname) && views.length === 1 && views[0] === "proof";
       if (from !== "/" && destination >= 0) {
         const key = MENU_ORDER[destination];
-        if (pathname === SECTIONS[key].href || key === "projects") return sectionCut(key, proof);
+        if (pathname === SECTIONS[key].href || key === "projects" || key === "notes")
+          return sectionCut(key, proof);
       }
       return catCut(reverse, proof);
     }
